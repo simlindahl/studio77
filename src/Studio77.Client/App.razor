@@ -319,7 +319,19 @@ else
                     {
                         <b class="award" aria-label="@($"{award} poäng på frågan")">@AwardText(award)</b>
                     }
-                    <strong>@(!player.Connected ? "Paus" : lobby ? "Klar" : player.Score.ToString())</strong>
+                    @if (lobby && state.Host && !player.Connected)
+                    {
+                        <button class="release-seat ghost" aria-label="Frigör plats för @player.Name"
+                                disabled="@(busy || !online)" @onclick="() => ReleaseSeat(player.Id)">Frigör plats</button>
+                    }
+                    else
+                    {
+                        @if (!player.Connected && !lobby)
+                        {
+                            <span class="offline">Paus</span>
+                        }
+                        <strong>@(lobby ? player.Connected ? "Klar" : "Paus" : player.Score.ToString())</strong>
+                    }
                 </div>
             }
         </aside>

@@ -28,6 +28,8 @@ public sealed class ShowHub(Rooms rooms) : Hub
 
     public Session Resume(string code, string key) => Run(id => rooms.Resume(id, code, key));
 
+    public bool ReleaseSeat(Guid playerId) => Run(id => rooms.ReleaseSeat(id, playerId));
+
     public State Advance() => Run(rooms.Advance);
 
     public State Read() => Run(rooms.Read);

@@ -22,3 +22,9 @@ Behåll den nya lobbyn. Samtliga tio kriterier uppfylldes i den lokala Release-v
 Kör `python tests/lobby.py` och `python tests/qr.py` mot den publicerade servern på 127.0.0.1 port 5188 med beroendena i tests/screens-requirements.txt. Två Chromium-körningar med en QR-väg och en manuell väg tog 5,69 respektive 5,80 sekunder till första frågan, inklusive felaktig kod och rättning. Ingen sidscroll på 320 × 568. Start var låst vid noll och en spelare. Vid två kom alla tre skärmarna till fråga ett.
 
 TV-bilder i 960 × 540, 1280 × 720, 1366 × 768 och 1920 × 1080 gick att avkoda i hel, halv, 37,5 och 25 procents storlek både före och efter ändringen. Startknappen syntes i alla fyra fallen. Vi behåller QR-storleken. Verkligt läsavstånd, mobilkameror och tid för två personer kvarstår enligt [speltestet](speltest.md).
+
+## Betaprov med övergiven plats
+
+En stängd mobilflik kunde blockera hela lobbyn. Värden kan nu välja **Frigör plats** för en frånkopplad deltagare före start. Den gamla nyckeln slutar då fungera. Om mobilen hinner ansluta igen först kan värden inte frigöra platsen. Efter spelstart ligger deltagarnas platser och poäng kvar även vid avbrott.
+
+I Chromium anslöt en extra mobilvy och stängdes. Värden frigjorde platsen och kunde sedan starta med två nya mobilvyer via samma rumskod. LobbySeatTests kontrollerar även återanslutning och behörighet.

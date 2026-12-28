@@ -91,6 +91,21 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
         return Connect(connection, new Member(room, Guid.NewGuid(), name, avatar.Trim()));
     }
 
+    public bool ReleaseSeat(string connection, Guid playerId)
+    {
+        var host = Current(connection);
+        var room = host.Room;
+        if (host.Id.HasValue || room.Board is not null)
+            throw new HubException("Bara värden kan frigöra platser före start.");
+
+        var player = room.Players.SingleOrDefault(p => p.Id == playerId);
+        if (player is null || player.Connection is not null) return false;
+
+        room.Members.Remove(player);
+        room.Dirty = true;
+        return true;
+    }
+
     public Session Resume(string connection, string code, string key)
     {
         EnsureFree(connection);

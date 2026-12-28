@@ -287,6 +287,12 @@ public partial class App : IAsyncDisposable
         });
     }
 
+    private Task ReleaseSeat(Guid playerId) => Run(async () =>
+    {
+        if (!await hub.InvokeAsync<bool>("ReleaseSeat", playerId))
+            error = "Platsen har ändrats. Kontrollera deltagarlistan.";
+    });
+
     private Task Start() => Run(() => hub.InvokeAsync("Advance"));
 
     private static string FirstRound(View state) => RoundTitle(state.ActNumber switch { 1 => "five", 2 => "intro", 3 => "bluff", 4 => "risk", _ => "picture" });

@@ -526,3 +526,12 @@ div.stakes {
   div.stakes + .choices button span { left: .3em }
   section:has(div.stakes) h2 { font-size: 1.35rem }
 }
+
+.player .release-seat {
+  width: auto;
+  margin: 0;
+  padding: .3em .55em;
+  font-size: .85em;
+  white-space: nowrap;
+}
+.player .offline { font-size: .8em; color: #ffda99 }
