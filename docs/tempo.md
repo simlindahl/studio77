@@ -45,8 +45,8 @@ Detta är ett realtidsprov med simulerade deltagare på baslinjen. Senare klient
 
 I den tidigare piloten började bildluckorna öppnas medan Rune hälsade. Hypotesen är att en egen scen gör det lättare att hinna lyssna och därefter läsa frågan. Speltestet får avgöra hur det upplevs.
 
-Servern håller inne fråga, bild och svarsalternativ under hälsningen. Öppning, svar och facit tar 4 + 35 + 11 sekunder. De elva återstående frågorna tar vardera 35 + 15 sekunder. TempoTests kontrollerar gränsen vid 600 sekunder med styrd klocka.
+Servern håller inne fråga, bild och svarsalternativ under hälsningen. Öppning, svar och facit tar 5 + 35 + 10 sekunder. De elva återstående frågorna tar vardera 35 + 15 sekunder. TempoTests kontrollerar gränsen vid 600 sekunder med styrd klocka.
 
-I Chromium med två simulerade mobiler slutade videon före första frågan. Från värdens klick syntes frågan efter 4,27 s, facit efter 39,46 s och nästa fråga efter 50,31 s. Mätningen avser första omgången. Vid pausad video och omladdad TV kom frågan efter 4,28 respektive 4,34 s utan kvarvarande video eller textning. TV:n söker upp den aktuella repliken vid omladdning. Om uppspelningen släpar avbryts klippet när frågan öppnar.
+Med fyra sekunders öppning hann Rune spela klart i ett första prov, men nästa prov slog larm när klippet på 4,008 sekunder bröts. Därför fick Rune fem sekunder. I Chromium med två simulerade mobiler spelades hela klippet och fråga ett syntes efter 5,35 s. Med pausad video och omladdad TV kom frågan efter 5,28 respektive 5,49 s utan kvarvarande video eller textning. TV:n söker upp den aktuella repliken vid omladdning. Om uppspelningen släpar avbryts klippet när frågan öppnar.
 
 Kör mot standardservern på port 5188 med FULL_SHOW=1 för hela avsnittet eller WELCOME=pause respektive WELCOME=reload för avbrottsproven i tests/screens.py. Förkortade tekniska prov och rökprov använder ingen separat öppning som standard. Show__WelcomeSeconds kan ändra detta och måste vara kortare än facit.

@@ -43,7 +43,7 @@ dotnet Studio77.Server.dll --urls http://127.0.0.1:5188
 
 Bygget ersätter katalogerna `artifacts/client` och `artifacts/show`. Öppna adressen på värdskärmen. Välj **Skapa spel**. För test på en dator kan två separata webbläsarprofiler gå med via rumskoden. För två mobiler på samma betrodda lokala nät behöver värden lyssna på datorns LAN-adress och TV:n öppna den adressen så att QR-koden blir rätt. Använd inga personuppgifter över okrypterad HTTP.
 
-Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i minnet och försvinner vid serveromstart. Rune öppnar i fyra sekunder innan första bilden visas. Pilotens fem bilder, sex sifferfrågor och minifinal får vardera 35 sekunder för svar. Första facit ligger kvar i 11 sekunder och övriga i 15. Vid facit 5 och 9 gör Rune korta inhopp på TV:n. Efter prisjingeln bugar han. Vid dubbla rätt, ledarbyte och delade poäng kan Rune även kommentera utfallet. På mindre värdskärmar får välkomsthälsningen enbart ljud och övriga videoinslag utgår. Show__Smoke=true väljer ett separat testavsnitt med tre frågor.
+Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i minnet och försvinner vid serveromstart. Rune öppnar i fem sekunder innan första bilden visas. Pilotens fem bilder, sex sifferfrågor och minifinal får vardera 35 sekunder för svar. Första facit ligger kvar i 10 sekunder och övriga i 15. Vid facit 5 och 9 gör Rune korta inhopp på TV:n. Efter prisjingeln bugar han. Vid dubbla rätt, ledarbyte och delade poäng kan Rune även kommentera utfallet. På mindre värdskärmar får välkomsthälsningen enbart ljud och övriga videoinslag utgår. Show__Smoke=true väljer ett separat testavsnitt med tre frågor.
 
 ## Kontroller
 

@@ -120,8 +120,8 @@ public class TempoTests
     public void Welcome_KeepsQuestionsPrivateAndPreservesAnswerTimeAndShowLength()
     {
         var clock = new Clock();
-        var rooms = Start(clock, welcome: 4);
-        clock.TickAt(rooms, 4, before: true);
+        var rooms = Start(clock, welcome: 5);
+        clock.TickAt(rooms, 5, before: true);
         foreach (var connection in new[] { "h", "a", "b" })
         {
             var intro = rooms.Read(connection);
@@ -132,11 +132,11 @@ public class TempoTests
             Assert.Null(intro.Image);
         }
 
-        clock.TickAt(rooms, 4);
+        clock.TickAt(rooms, 5);
         var first = rooms.Read("a");
         Assert.Equal("picture", first.Phase);
-        Assert.Equal(DateTimeOffset.UnixEpoch.AddSeconds(39), first.Deadline);
-        clock.TickAt(rooms, 39);
+        Assert.Equal(DateTimeOffset.UnixEpoch.AddSeconds(40), first.Deadline);
+        clock.TickAt(rooms, 40);
         Assert.Equal("reveal", rooms.Read("h").Phase);
         clock.TickAt(rooms, 50);
         Assert.Equal(2, rooms.Read("b").Number);

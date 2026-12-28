@@ -89,7 +89,7 @@ with sync_playwright() as pw:
         assert not tv.locator("#monitor video, #monitor .subtitle").count()
         elapsed = monotonic() - show_start
         print("First question", elapsed)
-        assert 4 <= elapsed < 6
+        assert 5 <= elapsed < 7
         if opening in ("pause", "reload"):
             assert not errors, errors
             browser.close()
@@ -123,7 +123,7 @@ with sync_playwright() as pw:
         photo(tv, f"{i:02}-question")
         tv.locator(".solution").wait_for(timeout=45000)
         if full:
-            deviation = monotonic() - show_start - ((i - 1) * 50 + 35 + (4 if i == 1 else 0))
+            deviation = monotonic() - show_start - ((i - 1) * 50 + 35 + (5 if i == 1 else 0))
             print("Reveal deviation", i, round(deviation, 3))
             assert abs(deviation) < 2
         if i <= len(labels):

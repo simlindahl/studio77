@@ -4,7 +4,7 @@ var builder = WebApplication.CreateBuilder(args);
 var questionSeconds = builder.Configuration.GetValue("Show:QuestionSeconds", 35);
 var revealSeconds = builder.Configuration.GetValue("Show:RevealSeconds", 15);
 var smoke = builder.Configuration.GetValue<bool>("Show:Smoke");
-var welcomeSeconds = !smoke && questionSeconds == 35 && revealSeconds == 15 ? 4 : 0;
+var welcomeSeconds = !smoke && questionSeconds == 35 && revealSeconds == 15 ? 5 : 0;
 var timing = new Timing(questionSeconds, revealSeconds,
     builder.Configuration.GetValue("Show:WelcomeSeconds", welcomeSeconds));
 ArgumentOutOfRangeException.ThrowIfNegativeOrZero(timing.QuestionSeconds);
