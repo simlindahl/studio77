@@ -79,3 +79,7 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 [Extranumret och dess tolv frågor](docs/extra.md)
 
 [Klocksynk och nätavbrott](docs/klocka.md)
+
+[Generalrepetition med två samtidiga rum](docs/generalrepetition.md)
+
+[Innehåll och verifiering av pilotpaketet](docs/pilotpaket.md)

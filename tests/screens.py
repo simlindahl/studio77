@@ -10,10 +10,11 @@ from zxingcpp import read_barcode
 from pilot import ANSWERS, CITIES
 
 encore = os.getenv("ENCORE") == "1"
+names = ("Cia", "Dan") if encore else ("Ada", "Bo")
 answers = (1, 3, 0, 2, 1, 84, 18, 125, 27, 42, 90, 777) if encore else ANSWERS
 labels = ("Radio", "Kamera", "Skrivmaskin", "Telefon", "Skivspelare") if encore else CITIES
 
-base = "http://127.0.0.1:5188/"
+base = os.environ.get("STUDIO_TEST_URL", "http://127.0.0.1:5188/")
 full = os.getenv("FULL_SHOW") == "1"
 folder = Path("artifacts/encore" if encore else "artifacts/full" if full else "artifacts/screens")
 folder.mkdir(exist_ok=True, parents=True)
@@ -38,6 +39,13 @@ with sync_playwright() as pw:
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
         page.on("console", lambda m: print(m.text[:300]) if m.type == "error" else None)
+        page.add_init_script("""window.mediaLog = [];
+            for (const event of ["playing", "ended"]) {
+                document.addEventListener(event, e => {
+                    if (e.target instanceof HTMLMediaElement && !e.target.muted)
+                        mediaLog.push([event, new URL(e.target.currentSrc).pathname]);
+                }, true);
+            }""")
     start = monotonic()
     tv.goto(base)
     tv.get_by_text("● DIREKT").wait_for()
@@ -45,7 +53,7 @@ with sync_playwright() as pw:
     click(tv, "Spela extranumret" if encore else "Skapa spel")
     qr = read_barcode(Image.open(io.BytesIO(tv.locator(".qr").screenshot())))
     assert qr and qr.text == base + "?rum=" + tv.locator("h1").inner_text()
-    for page, name in [(a, "Ada"), (b, "Bo")]:
+    for page, name in zip((a, b), names):
         page.goto(qr.text)
         page.get_by_label("Ditt namn").fill(name)
         if page == b:
@@ -53,10 +61,11 @@ with sync_playwright() as pw:
             photo(page, "join")
         click(page, "Gå med")
         page.get_by_text("Du är med!").wait_for()
-    tv.get_by_text("♥ Bo").wait_for()
+    tv.get_by_text("♥ " + names[1]).wait_for()
     photo(tv, "lobby")
     show_start = monotonic()
     click(tv, "Starta showen")
+    print("Began", monotonic())
     print("Lobby seconds", monotonic() - start)
     tv.wait_for_function("document.querySelector('video')?.currentTime > .5")
     photo(tv, "rune")
@@ -78,9 +87,12 @@ with sync_playwright() as pw:
             page.get_by_text("Svar låst", exact=False).wait_for()
         if i == 1:
             start = monotonic()
+            assert not a.evaluate("mediaLog.length")
             a.reload()
             a.get_by_text(f"Svar låst · {labels[0]}").wait_for()
-            print("Resume seconds", monotonic() - start)
+            resume = monotonic() - start
+            print("Resume seconds", resume)
+            assert resume < 5
             tv.locator("video").wait_for(state="detached")
         photo(tv, f"{i:02}-question")
         tv.locator(".solution").wait_for(timeout=45000)
@@ -91,14 +103,23 @@ with sync_playwright() as pw:
         if i <= len(labels):
             assert tv.locator(".scene").evaluate("img => img.naturalWidth > 0")
         expected = labels[i-1] if i <= len(labels) else str(correct)
-        assert tv.locator(".solution").inner_text() == expected
+        for page in [tv, a, b]:
+            page.locator(".solution").wait_for()
+            assert page.locator(".solution").inner_text() == expected
+            rows = page.locator(".player").evaluate_all("""rows => rows.map(row => [
+                row.querySelector("span").innerText.split(" ")[1], row.querySelector(".award").innerText
+            ])""")
+            award = "+200" if i == 12 else "+100"
+            assert len(rows) == 2 and dict(rows) == {names[0]: award if i % 2 else "+0",
+                                                     names[1]: "+0" if i % 2 else award}, rows
         photo(tv, f"{i:02}-reveal")
         photo(b, f"{i:02}-mobile")
         print(i, tv.locator(".solution").inner_text())
     for page in [tv, a, b]:
         page.get_by_text("Kvällens vinnare").wait_for()
-        assert "Bo" in page.locator("h2").inner_text()
+        assert page.locator("h2").inner_text() == "♥ " + names[1]
         assert page.locator(".player strong").all_text_contents() == ["700", "600"]
+    print("Finished", monotonic())
     elapsed = monotonic() - show_start
     print("Elapsed seconds from start", elapsed)
     if full:
@@ -108,11 +129,18 @@ with sync_playwright() as pw:
         assert page.evaluate("!document.querySelector('#prize')?.currentTime")
     photo(tv, "result")
     photo(a, "result-mobile")
+    tv.wait_for_function("mediaLog.some(([e,f]) => e==='ended' && f==='/tack.webm')", timeout=16000)
+    assert tv.evaluate("mediaLog.slice(-4)") == [
+        ["playing", "/pris.mp3"], ["ended", "/pris.mp3"],
+        ["playing", "/tack.webm"], ["ended", "/tack.webm"]]
+    assert all(not phone.evaluate("mediaLog.length") for phone in (a, b))
     if encore:
         click(tv, "Till starten")
         click(tv, "Skapa spel")
         tv.locator(".qr").wait_for()
-        assert tv.locator("h1").inner_text() != qr.text.split("=")[-1]
+        new_qr = read_barcode(Image.open(io.BytesIO(tv.locator(".qr").screenshot())))
+        assert new_qr and new_qr.text != qr.text
+        assert new_qr.text == base + "?rum=" + tv.locator("h1").inner_text()
         assert tv.locator(".player").count() == 0
     assert not errors, errors
     browser.close()

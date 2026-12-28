@@ -23,6 +23,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install -r tests/requirements.txt
+      - name: Speltesta uppackat pilotpaket via startskriptet
+        run: timeout 90 bash tests/portable.sh
       - name: Prova en hel sändning med två simulerade deltagare
         env:
           Show__Smoke: 'true'
