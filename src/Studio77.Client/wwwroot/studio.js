@@ -3,6 +3,7 @@ window.studio = (() => {
     let sound;
     let loading;
     let started = false;
+    let welcoming = false;
     const subtitles = new Map([
         ["rune.webm", { opening: "God afton!", punchline: "Rune här. I färg.", at: 1.82 }],
         ["bulle.webm", { opening: "Bulle?", punchline: "Vilken bulle?", at: 2.17 }],
@@ -85,10 +86,27 @@ window.studio = (() => {
         const monitor = document.getElementById("monitor");
         const prize = document.getElementById("prize");
         if (!monitor || !prize) return;
-        if (phase !== "picture" || number !== 1) {
+        if (phase === "welcome") {
+            if (!monitor.querySelector("video")) {
+                // A reloaded TV rejoins the current line without replaying the opening.
+                const video = clip(monitor, "rune.webm", "greeting");
+                video.onloadedmetadata = () => {
+                    if (!video.isConnected) return;
+                    const remaining = (Date.parse(deadline) - Date.now()) / 1000;
+                    if (remaining <= 0) return video.remove();
+                    video.currentTime = Math.max(0, video.duration - remaining);
+                    video.play().catch(() => {
+                        video.muted = true;
+                        video.play().catch(() => video.remove());
+                    });
+                };
+            }
+        } else if (welcoming || phase !== "picture" || number !== 1) {
             monitor.querySelector("video")?.pause();
             monitor.replaceChildren();
         }
+
+        welcoming = phase === "welcome";
 
         if (phase === "lobby" || deadline) {
             loading ??= import("./sound.js").then(module => {

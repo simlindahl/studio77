@@ -68,7 +68,33 @@ with sync_playwright() as pw:
     print("Began", monotonic())
     print("Lobby seconds", monotonic() - start)
     tv.wait_for_function("document.querySelector('video')?.currentTime > .5")
+    opening = os.getenv("WELCOME")
+    if full or opening:
+        for page in [tv, a, b]:
+            page.get_by_text("Först ut · Bit för bit", exact=True).wait_for(timeout=2000)
+            assert not page.locator("section button").count()
+        photo(a, "welcome")
     photo(tv, "rune")
+    if opening == "reload":
+        tv.reload()
+        tv.wait_for_function("""() => {
+            const v = document.querySelector("#monitor video");
+            return v && !v.paused && v.currentTime > .6;
+        }""", timeout=3500)
+        photo(tv, "resumed")
+    elif opening == "pause":
+        tv.locator("#monitor video").evaluate("v => v.pause()")
+    if full or opening:
+        tv.get_by_text("FRÅGA 1 / 12", exact=True).wait_for()
+        assert not tv.locator("#monitor video, #monitor .subtitle").count()
+        elapsed = monotonic() - show_start
+        print("First question", elapsed)
+        assert 4 <= elapsed < 6
+        if opening in ("pause", "reload"):
+            assert not errors, errors
+            browser.close()
+            raise SystemExit(0)
+        assert ["ended", "/rune.webm"] in tv.evaluate("mediaLog")
     for i, correct in enumerate(answers, 1):
         tv.get_by_text(f"FRÅGA {i} / 12", exact=True).wait_for()
         for page, wins in [(a, i % 2), (b, not i % 2)]:
@@ -97,7 +123,7 @@ with sync_playwright() as pw:
         photo(tv, f"{i:02}-question")
         tv.locator(".solution").wait_for(timeout=45000)
         if full:
-            deviation = monotonic() - show_start - ((i - 1) * 50 + 35)
+            deviation = monotonic() - show_start - ((i - 1) * 50 + 35 + (4 if i == 1 else 0))
             print("Reveal deviation", i, round(deviation, 3))
             assert abs(deviation) < 2
         if i <= len(labels):

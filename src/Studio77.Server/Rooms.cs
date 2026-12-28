@@ -4,7 +4,7 @@ using Studio77.Domain;
 
 namespace Studio77.Server;
 
-public sealed record Timing(int QuestionSeconds = 35, int RevealSeconds = 15);
+public sealed record Timing(int QuestionSeconds = 35, int RevealSeconds = 15, int WelcomeSeconds = 0);
 public sealed record Player(Guid Id, string Name, string Avatar, int Score, bool Connected, int? Award = null);
 public sealed record State(string Code, string Phase, Player[] Players, Guid? Me, bool Host, Guid? QuestionId,
     string? Kind, DateTimeOffset? Deadline, AnswerReceipt? Receipt, int? CorrectAnswer, Guid[] Winners,
@@ -198,6 +198,13 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
         public void Next(DateTimeOffset start)
         {
             Dirty = true;
+            if (_phase == "lobby" && duration.WelcomeSeconds > 0)
+            {
+                _phase = "welcome";
+                Deadline = start.AddSeconds(duration.WelcomeSeconds);
+                return;
+            }
+
             if (_phase == _kind)
             {
                 var scores = Board!.CloseQuestion(QuestionId!.Value);
@@ -205,7 +212,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
                 _reaction = _director?.Choose(_index + 1, questions[_index].Kind, Board.Winners,
                     Players.All(player => player.Receipt is not null), scores.Values.All(points => points > 0));
                 _phase = "reveal";
-                Deadline = start.AddSeconds(duration.RevealSeconds);
+                Deadline = start.AddSeconds(duration.RevealSeconds - (_index == 0 ? duration.WelcomeSeconds : 0));
                 return;
             }
 

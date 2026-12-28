@@ -1,12 +1,17 @@
 using Studio77.Server;
 
 var builder = WebApplication.CreateBuilder(args);
-var timing = new Timing(builder.Configuration.GetValue("Show:QuestionSeconds", 35),
-    builder.Configuration.GetValue("Show:RevealSeconds", 15));
+var questionSeconds = builder.Configuration.GetValue("Show:QuestionSeconds", 35);
+var revealSeconds = builder.Configuration.GetValue("Show:RevealSeconds", 15);
+var smoke = builder.Configuration.GetValue<bool>("Show:Smoke");
+var welcomeSeconds = !smoke && questionSeconds == 35 && revealSeconds == 15 ? 4 : 0;
+var timing = new Timing(questionSeconds, revealSeconds,
+    builder.Configuration.GetValue("Show:WelcomeSeconds", welcomeSeconds));
 ArgumentOutOfRangeException.ThrowIfNegativeOrZero(timing.QuestionSeconds);
 ArgumentOutOfRangeException.ThrowIfNegativeOrZero(timing.RevealSeconds);
+ArgumentOutOfRangeException.ThrowIfNegative(timing.WelcomeSeconds);
+ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(timing.WelcomeSeconds, timing.RevealSeconds);
 
-var smoke = builder.Configuration.GetValue<bool>("Show:Smoke");
 var original = Episode.Load(smoke);
 var encore = smoke ? null : Episode.LoadEncore();
 

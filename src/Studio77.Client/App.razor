@@ -86,6 +86,12 @@ else
             <p role="status">@(connected < 2 ? "Väntar på en spelare till." : "Båda är redo. Titta på TV:n.")</p>
         }
     }
+    else if (state.Phase == "welcome")
+    {
+        <small>KVÄLLENS VÄRD · RUNE</small>
+        <h1>@(state.Host ? "Välkommen!" : "Titta på TV:n")</h1>
+        <p>Först ut · Bit för bit</p>
+    }
     else if (result)
     {
         <small>★ PRISUTDELNING ★</small>

@@ -256,6 +256,7 @@ public partial class App : IAsyncDisposable
 
     private static string Announce(View state) => state.Phase switch
     {
+        "welcome" => "Rune hälsar välkommen. Först ut är Bit för bit.",
         "picture" or "closest" or "final" =>
             $"Fråga {state.Number}. {state.Prompt} {(state.Kind == "final" ? 200 : 100)} poäng.",
         "reveal" when state.CorrectAnswer is int answer =>

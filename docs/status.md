@@ -9,7 +9,7 @@ Två avsnitt om tio minuter har tekniska prov. En tv och två separata mobiler i
 | Krav | Underlag | Återstår |
 |---|---|---|
 | M1-01 | [QR och lobby](lobby.md) | Två personer till start på under 60 sekunder |
-| M1-02 | [Rune](tajming.md) och [textning](tillganglighet.md) | Hälsningen överlappar första frågan. Prova separat introduktion och kontrollera läsbarheten |
+| M1-02 | [Rune](tajming.md) och [textning](tillganglighet.md) | Kontrollera läsbarheten i soffan efter [separat öppning](tempo.md#runes-öppning) |
 | M1-03–05 | [Luckor](luckor.md), [mobil](mobil.md) och [poäng](poang.md) | Svårighetsgrad och begriplighet i soffan |
 | M1-06 | [Klocka och avbrott](klocka.md) | Verkligt nätbortfall och återställning under fem sekunder |
 | M1-07 | [Generalrepetition](generalrepetition.md) | Upplevd final och prisutdelning |
