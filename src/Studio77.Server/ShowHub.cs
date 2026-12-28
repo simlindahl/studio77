@@ -9,6 +9,8 @@ public sealed class ShowHub(Rooms rooms) : Hub
 
     public Session Create() => Run(rooms.Create);
 
+    public Session CreateSecondAct() => Run(rooms.CreateSecondAct);
+
     public Session CreateFirstAct() => Run(rooms.CreateFirstAct);
 
     public Session CreateEncore() => Run(rooms.CreateEncore);

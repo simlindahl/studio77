@@ -4,7 +4,7 @@
 
 Pilotens källkod på GitHub är [15b2a1c](https://github.com/simlindahl/studio77/commit/15b2a1c42673c2103f581841b8a244fd6d5dc77c). [Byggkörningen](https://github.com/simlindahl/studio77/actions/runs/52333556982) innehåller tester och paketsteget. GitHub testar en sammanfogad PR-version. Ange därför alltid revisionen från paketets VERSION.txt i testanteckningarna.
 
-Två avsnitt om tio minuter har tekniska prov. En tv och två separata mobiler i ett riktigt vardagsrum återstår. En tidig pilot spelades genom i realtid med simulerade klienter. De senare avsnitten provades parallellt i förkortat tempo. Pilotens faktiska användarupplevelse kan inte godkännas utifrån automatiska prov.
+Två avsnitt om tio minuter har tekniska prov. En tv och två separata mobiler i ett riktigt vardagsrum återstår. Efter ändringen till fem sekunders öppning tog piloten 600,12 sekunder i Chromium med två simulerade mobilklienter. Samtliga tolv facit kom inom en halv sekund från planerad tid. De senare avsnitten provades parallellt i förkortat tempo. Pilotens faktiska användarupplevelse kan inte godkännas utifrån automatiska prov.
 
 | Krav | Underlag | Återstår |
 |---|---|---|
@@ -17,6 +17,6 @@ Två avsnitt om tio minuter har tekniska prov. En tv och två separata mobiler i
 
 ## Produktionsplattform
 
-Första steget är en [körplan](korplan.md) med fyra akter. Körplanen kan repeteras i terminalen med paus och återstart från valfri sekund. Den ligger separat från pilotens två avsnitt. [Akt 1](akt1.md) använder nu körplanens tider i spelrummen. De nio grenarna i akt 2–4 behöver innehåll, regler och kontrollvyer innan hela programmet kan provas. Stöd för upp till 16 deltagare, gruppbeta och verifierad leverans av 1.0 återstår.
+Första steget är en [körplan](korplan.md) med fyra akter. Körplanen kan repeteras i terminalen med paus och återstart från valfri sekund. Den ligger separat från pilotens två avsnitt. [Akt 1](akt1.md) använder nu körplanens tider i spelrummen. [Akt 2](akt2.md) kan spelas separat med sex originalintro. De sex grenarna i akt 3–4 behöver innehåll, regler och kontrollvyer innan hela programmet kan provas. Stöd för upp till 16 deltagare, gruppbeta och verifierad leverans av 1.0 återstår.
 
 Ändra inte pilotens facit för att fylla ut timmen. Bevara originalmaterial och ge nya frågor och spelmoment egna kontroller. Musikgrenar behöver klarerat material. Säkerställ återupptagning före längre speltest.

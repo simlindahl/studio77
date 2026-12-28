@@ -17,7 +17,7 @@ public partial class App : IAsyncDisposable
         Guid? QuestionId, string? Kind, DateTimeOffset? Deadline, Receipt? Receipt,
         int? CorrectAnswer, Guid[] Winners, int Number, int Count, string Prompt, string[] Options,
         string? Image, int QuestionSeconds, string? Explanation, string? Reaction, string? NextKind,
-        string? Memory, bool FirstAct);
+        string? Memory, int ActNumber);
     private record Session(string Code, string Key, View State);
     private record Ticket(string Code, string Key);
 
@@ -50,7 +50,8 @@ public partial class App : IAsyncDisposable
         }
     }
 
-    private bool joining, online, busy, muted, prefilled, rehearse;
+    private bool joining, online, busy, muted, prefilled;
+    private int rehearsal;
     private bool ValidCode => code.Length == 6 && code[0] != '0' && code.All(char.IsAsciiDigit);
     private bool CodeError => code.Length > 0 && !ValidCode;
     private bool CanJoin => online && !busy && ValidCode && !string.IsNullOrWhiteSpace(name);
@@ -79,7 +80,7 @@ public partial class App : IAsyncDisposable
     {
         var query = System.Web.HttpUtility.ParseQueryString(new Uri(Nav.Uri).Query);
         code = query["rum"] ?? "";
-        rehearse = query["akt"] == "1";
+        rehearsal = query["akt"] switch { "1" => 1, "2" => 2, _ => 0 };
         joining = code.Length > 0;
         prefilled = ValidCode;
         hub = new HubConnectionBuilder().WithUrl(Nav.ToAbsoluteUri("show")).Build();
@@ -105,7 +106,7 @@ public partial class App : IAsyncDisposable
         if (directed == scene) return;
         directed = scene;
         await JS.InvokeVoidAsync("studio.direct", host.Phase, host.Number, muted, host.Reaction,
-            LocalDeadline(host), host.QuestionSeconds, host.FirstAct);
+            LocalDeadline(host), host.QuestionSeconds, host.ActNumber, host.QuestionId);
     }
 
     private async Task ToggleSound()
@@ -227,7 +228,12 @@ public partial class App : IAsyncDisposable
         finally { busy = false; }
     }
 
-    private Task Create() => Run(async () => await Enter(await hub.InvokeAsync<Session>(rehearse ? "CreateFirstAct" : "Create")));
+    private Task Create() => Run(async () => await Enter(await hub.InvokeAsync<Session>(rehearsal switch
+    {
+        1 => "CreateFirstAct",
+        2 => "CreateSecondAct",
+        _ => "Create"
+    })));
     private Task CreateEncore() => Run(async () => await Enter(await hub.InvokeAsync<Session>("CreateEncore")));
     private void ClearError() => error = null;
 
@@ -257,13 +263,13 @@ public partial class App : IAsyncDisposable
 
     private Task Start() => Run(() => hub.InvokeAsync("Advance"));
 
-    private static string FirstRound(View state) => state.FirstAct ? "Fem sekunder" : "Bit för bit";
+    private static string FirstRound(View state) => RoundTitle(state.ActNumber switch { 1 => "five", 2 => "intro", _ => "picture" });
 
     private static string Announce(View state) => state.Phase switch
     {
         "welcome" => $"Rune hälsar välkommen. Först ut är {FirstRound(state)}.",
         "five" when state.Prompt.Length == 0 => state.Host ? "Kom ihåg det du ser på TV:n." : "Titta på TV:n.",
-        "five" or "picture" or "closest" or "final" =>
+        "five" or "picture" or "intro" or "timeline" or "connection" or "closest" or "final" =>
             $"Fråga {state.Number}. {state.Prompt} {(state.Kind == "final" ? 200 : 100)} poäng.",
         "reveal" when state.CorrectAnswer is int answer =>
             $"Rätt svar på fråga {state.Number} är {AnswerText(state, answer)}.",
@@ -276,6 +282,14 @@ public partial class App : IAsyncDisposable
     {
         null => "Prisutdelning",
         var next when next == state.Kind => "Nästa fråga",
+        _ => RoundTitle(state.NextKind)
+    };
+
+    private static string RoundTitle(string? kind) => kind switch
+    {
+        "intro" => "Gissa introt",
+        "timeline" => "Före eller efter",
+        "connection" => "Röda tråden",
         "five" => "Fem sekunder",
         "picture" => "Bit för bit",
         "closest" => "På håret",
@@ -293,7 +307,7 @@ public partial class App : IAsyncDisposable
         };
 
     private static string AnswerText(View state, int answer) =>
-        state.Kind is "picture" or "five" ? state.Options[answer] : answer.ToString();
+        state.Options.Length > 0 ? state.Options[answer] : answer.ToString();
 
     private void FlipSign()
     {
@@ -340,9 +354,9 @@ public partial class App : IAsyncDisposable
 
     private async Task Restart()
     {
-        var firstAct = view is { Host: true, FirstAct: true };
+        var act = view is { Host: true } host ? host.ActNumber : 0;
         await Forget();
-        Nav.NavigateTo(firstAct ? Nav.BaseUri + "?akt=1" : Nav.BaseUri, true);
+        Nav.NavigateTo(act > 0 ? Nav.BaseUri + $"?akt={act}" : Nav.BaseUri, true);
     }
 
     public async ValueTask DisposeAsync()

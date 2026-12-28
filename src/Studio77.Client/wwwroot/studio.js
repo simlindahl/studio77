@@ -3,6 +3,8 @@ window.studio = (() => {
     let sound;
     let loading;
     let started = false;
+    let secondAct = false;
+    let introId = null;
     let welcoming = false;
     const subtitles = new Map([
         ["rune.webm", { opening: "God afton!", punchline: "Rune här. I färg.", at: 1.82 }],
@@ -19,6 +21,7 @@ window.studio = (() => {
     function mute(value) {
         muted = value;
         sound?.mute(value);
+        if (secondAct) window.studioIntro.mute(value);
         if (!value) sound?.unlock();
         document.querySelectorAll("#monitor video, #prize").forEach(media => media.muted = value);
     }
@@ -63,6 +66,10 @@ window.studio = (() => {
 
     // Use the host's actual start click to unlock playback.
     document.addEventListener("click", event => {
+        if (introId !== null && event.target.closest("#replay")) {
+            window.studioIntro.play(introId, muted);
+            return;
+        }
         if (!event.target.closest("#start:enabled")) return;
         started = true;
         sound?.unlock();
@@ -76,13 +83,21 @@ window.studio = (() => {
         }).catch(() => {});
 
         const monitor = document.getElementById("monitor");
+        if (secondAct) {
+            window.studioIntro.unlock();
+            return;
+        }
         const greeting = monitor.querySelector("video") || clip(monitor, "rune.webm", "greeting");
         greeting.currentTime = 0;
         greeting.play().catch(() => greeting.remove());
     }, true);
 
-    function direct(phase, number, silent, reaction, deadline, questionSeconds, firstAct = false) {
+    function direct(phase, number, silent, reaction, deadline, questionSeconds, actNumber = 0, questionId = null) {
         muted = silent;
+        secondAct = actNumber === 2;
+        if (introId !== null) window.studioIntro.stop();
+        introId = phase === "intro" ? questionId : null;
+        if (introId !== null) window.studioIntro.play(introId, muted);
         const monitor = document.getElementById("monitor");
         const prize = document.getElementById("prize");
         if (!monitor || !prize) return;
@@ -115,7 +130,7 @@ window.studio = (() => {
                 return sound.ready;
             }).catch(() => {});
         }
-        const hasClip = (!firstAct && (number === 5 || number === 9)) || reactions.has(reaction);
+        const hasClip = (!actNumber && (number === 5 || number === 9)) || reactions.has(reaction);
         sound?.direct(phase, number, deadline, questionSeconds, hasClip, silent);
 
         function cutaway(file, caption) {
@@ -136,11 +151,11 @@ window.studio = (() => {
         }
 
         if (phase === "lobby") {
-            clip(monitor, "rune.webm", "greeting");
+            if (!secondAct) clip(monitor, "rune.webm", "greeting");
             return loading;
         } else if (phase === "reveal") {
-            if (!firstAct && number === 5) cutaway("bulle.webm");
-            else if (!firstAct && number === 9) cutaway("klipp.webm");
+            if (!actNumber && number === 5) cutaway("bulle.webm");
+            else if (!actNumber && number === 9) cutaway("klipp.webm");
             else if (reactions.has(reaction)) cutaway(reaction + ".webm", reactions.get(reaction));
         } else if (phase === "result") {
             prize.dataset.played = "true";

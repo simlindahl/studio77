@@ -7,7 +7,26 @@ public enum QuestionKind
     Picture,
     Closest,
     Final,
-    Five
+    Five,
+    Intro,
+    Timeline,
+    Connection
+}
+
+public static class QuestionKindExtensions
+{
+    public static int ChoiceCount(this QuestionKind kind) => kind switch
+    {
+        QuestionKind.Picture or QuestionKind.Five or QuestionKind.Intro or QuestionKind.Connection => 4,
+        QuestionKind.Timeline => 2,
+        _ => 0
+    };
+
+    public static bool Accepts(this QuestionKind kind, int answer)
+    {
+        var count = kind.ChoiceCount();
+        return count == 0 || (answer >= 0 && answer < count);
+    }
 }
 
 public sealed record AnswerReceipt(Guid QuestionId, Guid PlayerId, int Answer, DateTimeOffset ReceivedAt);
@@ -55,7 +74,7 @@ public sealed class Scoreboard
             throw new ArgumentOutOfRangeException(nameof(kind));
         }
 
-        if (kind is QuestionKind.Picture or QuestionKind.Five && correctAnswer is < 0 or > 3)
+        if (!kind.Accepts(correctAnswer))
         {
             throw new ArgumentOutOfRangeException(nameof(correctAnswer));
         }
@@ -86,7 +105,7 @@ public sealed class Scoreboard
             }
 
             if (question.Scores is not null || receivedAt >= question.Deadline ||
-                (question.Kind is QuestionKind.Picture or QuestionKind.Five && answer is < 0 or > 3))
+                !question.Kind.Accepts(answer.Value))
             {
                 return null;
             }
@@ -128,7 +147,7 @@ public sealed class Scoreboard
         {
             long Distance(AnswerReceipt receipt) => Math.Abs((long)receipt.Answer - correctAnswer);
 
-            var best = Kind is QuestionKind.Picture or QuestionKind.Five ? 0 : Answers.Values.Select(Distance).DefaultIfEmpty().Min();
+            var best = Kind.ChoiceCount() > 0 ? 0 : Answers.Values.Select(Distance).DefaultIfEmpty().Min();
             var points = Kind == QuestionKind.Final ? 200 : 100;
 
             return players.ToFrozenDictionary(player => player, player =>

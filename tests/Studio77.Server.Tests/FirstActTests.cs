@@ -8,12 +8,12 @@ public class FirstActTests
     public void Rehearsal_PlaysAllThreeSegmentsWithNoEarlyAnswersOrLostReceipts()
     {
         var clock = new Clock();
-        var rooms = new Rooms(clock, new Timing(3, 1), Episode.Load(true), firstAct: FirstAct.Load());
+        var rooms = new Rooms(clock, new Timing(3, 1), Episode.Load(true), firstAct: ScheduledAct.Load(1));
         var host = rooms.CreateFirstAct("h");
         var a = rooms.Join("a", host.Code, "Ada", "A");
         rooms.Join("b", host.Code, "Bo", "B");
         var intro = rooms.Advance("h");
-        Assert.True(intro.FirstAct);
+        Assert.Equal(1, intro.ActNumber);
         Assert.Equal("welcome", intro.Phase);
         Assert.Equal(22, intro.Count);
         Assert.Empty(intro.Prompt);

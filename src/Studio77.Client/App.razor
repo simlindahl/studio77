@@ -13,8 +13,8 @@
     {
         <div class="logo" aria-hidden="true">77</div>
         <h1>Välkommen till studion</h1>
-        <p>En TV, två mobiler och @(rehearse ? "15" : "tio") minuter med Rune.</p>
-        <button disabled="@(!online || busy)" @onclick="Create">@(rehearse ? "Repetera akt 1" : "Skapa spel")</button>
+        <p>En TV, två mobiler och @(rehearsal > 0 ? "15" : "tio") minuter med Rune.</p>
+        <button disabled="@(!online || busy)" @onclick="Create">@(rehearsal > 0 ? $"Repetera akt {rehearsal}" : "Skapa spel")</button>
         <button class="ghost" @onclick="() => joining = true">Gå med på mobilen</button>
         <button class="encore" disabled="@(!online || busy)" @onclick="CreateEncore">Spela extranumret</button>
     }
@@ -105,7 +105,7 @@ else
         <button @onclick="Restart">Till starten</button>
         @if (state.Host)
         {
-            <p class="episode-tip">@(state.FirstAct ? "På startsidan kan du repetera akten igen." : "På startsidan kan du välja extranumret.")</p>
+            <p class="episode-tip">@(state.ActNumber > 0 ? "På startsidan kan du repetera akten igen." : "På startsidan kan du välja extranumret.")</p>
         }
     }
     else
@@ -128,7 +128,7 @@ else
         }
         else
         {
-            <small>@(five ? "FEM SEKUNDER" : picture ? "BIT FÖR BIT" : state.Kind == "closest" ? "PÅ HÅRET" : "MINIFINAL") · @(state.Kind == "final" ? 200 : 100) POÄNG</small>
+            <small>@RoundTitle(state.Kind).ToUpperInvariant() · @(state.Kind == "final" ? 200 : 100) POÄNG</small>
         }
         @if (memorizing)
         {
@@ -148,6 +148,10 @@ else
             {
                 <p class="memory">@state.Memory</p>
             }
+        }
+        @if (state.Host && state.Phase == "intro")
+        {
+            <button id="replay" class="ghost">Spela igen</button>
         }
         @if (state.Host && state.Phase == "final" && state.Players is [var first, var second])
         {
@@ -178,7 +182,7 @@ else
                 <div class="comparison" role="status">
                     <p class="my-answer">@(state.Receipt is { } own
                         ? $"Ditt svar · {AnswerText(state, own.Answer)}" : "Inget svar")</p>
-                    @if (!picture && !five && state.Receipt is { } submitted)
+                    @if (state.Options.Length == 0 && state.Receipt is { } submitted)
                     {
                         var distance = Math.Abs((long)submitted.Answer - correct);
                         <span class="distance">@(distance == 0 ? "Mitt i prick!" : $"Avstånd · {distance}")</span>
@@ -197,7 +201,7 @@ else
             {
                 <p class="pending" role="status">Väntar på kvitto …</p>
             }
-            else if (picture || five)
+            else if (state.Options.Length > 0)
             {
                 <div class="choices" @key="question">
                 @for (int i = 0; i < state.Options.Length; i++)

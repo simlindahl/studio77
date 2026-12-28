@@ -50,16 +50,21 @@ public static class Episode
                 throw new InvalidDataException("Only the last question may be a final.");
             }
 
-            if (question.Kind is not (QuestionKind.Picture or QuestionKind.Five))
+            var count = question.Kind.ChoiceCount();
+            if (count == 0)
             {
+                if (question.Options is { Length: > 0 })
+                    throw new InvalidDataException($"Numeric question {index + 1} cannot have choices.");
+
                 continue;
             }
 
             var options = question.Options;
-            if (options is not { Length: 4 } || options.Any(string.IsNullOrWhiteSpace) ||
-                options.Select(option => option.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != 4 ||
-                string.IsNullOrWhiteSpace(question.Kind == QuestionKind.Picture ? question.Image : question.Memory) ||
-                question.Answer is < 0 or > 3)
+            if (options?.Length != count || options.Any(string.IsNullOrWhiteSpace) ||
+                options.Select(option => option.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != count ||
+                (question.Kind == QuestionKind.Picture && string.IsNullOrWhiteSpace(question.Image)) ||
+                (question.Kind == QuestionKind.Five && string.IsNullOrWhiteSpace(question.Memory)) ||
+                !question.Kind.Accepts(question.Answer))
             {
                 throw new InvalidDataException($"Invalid multiple-choice question: {question.Prompt}");
             }
