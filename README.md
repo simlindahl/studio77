@@ -51,3 +51,5 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 - Se GitHub Actions för integrationstest med två samtidiga SignalR-klienter och en värd.
 - För webbläsartestet, sätt miljövariablerna `Show__QuestionSeconds=6` och `Show__RevealSeconds=2` före serverstart på port 5188. Installera `python -m pip install -r tests/screens-requirements.txt` och `python -m playwright install chromium`. Kör `python tests/screens.py` från projektroten. Skärmbilder hamnar i `artifacts/screens`.
 - [Första kontrastförsöket](docs/lab-01.md) jämför två sätt att placera text vid rampljuset.
+
+[Packa upp och speltesta piloten](docs/speltest.md)
