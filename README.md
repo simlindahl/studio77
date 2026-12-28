@@ -53,3 +53,5 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 - [Första kontrastförsöket](docs/lab-01.md) jämför två sätt att placera text vid rampljuset.
 
 [Packa upp och speltesta piloten](docs/speltest.md)
+
+[Scenprov med TV och mobiler](docs/scenprov.md)
