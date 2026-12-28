@@ -72,13 +72,21 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Kontrollera budget och tom resursgrupp före första installation
+        env:
+          BETA_LOCATION: ${{ vars.BETA_LOCATION }}
+          BETA_AMOUNT: ${{ vars.BETA_AMOUNT }}
+          BETA_CURRENCY: ${{ vars.BETA_CURRENCY }}
         run: |
           python infra/preflight.py
           url=$(az deployment group create --resource-group rg-studio77-beta --template-file "$RUNNER_TEMP/azure.json" --parameters digest="$DIGEST" --query properties.outputs.url.value -o tsv)
           [[ "$url" =~ ^https://[a-z0-9.-]+\.azurecontainerapps\.io$ ]]
+          actual=$(az resource show -g rg-studio77-beta --resource-type Microsoft.App/containerApps -n studio77-beta --api-version 2025-01-01 --query 'properties.template.containers[0].image' -o tsv)
+          test "$actual" = "ghcr.io/simlindahl/studio77@$DIGEST"
           echo "STUDIO_TEST_URL=$url" >> "$GITHUB_ENV"
           echo "$url" >> "$GITHUB_STEP_SUMMARY"
       - name: Kontrollera HTTPS, QR och WSS
         run: |
+          start=$(date +%s%3N)
           curl -fsS --retry 8 --retry-all-errors --max-time 30 "$STUDIO_TEST_URL/healthz" -o /dev/null
+          echo "Första hälsokontroll inklusive eventuella omförsök $(( $(date +%s%3N) - start )) ms"
           python tests/cloud_https.py

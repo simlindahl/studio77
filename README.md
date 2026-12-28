@@ -2,6 +2,8 @@
 
 Rune leder en svensk frågeshow från en miniatyrstudio i valnöt, mässing och sammet. TV:n visar showen. Varje spelare eller lag svarar med sin mobil.
 
+[Studio i molnet](docs/azure.md) · Förberedelser för Azure Container Apps och manuella driftkontroller.
+
 ## Spela hela kvällen
 
 Välj **Spela hela kvällen** för [fyra akter med Rune](docs/helkvall.md). Samma rum och poängställning följer 2–16 spelare genom tolv grenar och 76 frågor. Speltiden är en timme plus tre pauser som värden avslutar.

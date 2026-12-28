@@ -11,9 +11,16 @@ from outage import disconnect
 import feedback
 
 from contextlib import contextmanager
+from urllib.parse import urlparse
 
 realtime = os.getenv("REALTIME") == "1"
 url = "http://127.0.0.1:5294"
+if realtime and os.getenv("STUDIO_TEST_URL"):
+    url = os.environ["STUDIO_TEST_URL"].rstrip("/")
+    target = urlparse(url)
+    if (target.scheme != "https" or not target.hostname or target.path or target.username
+            or target.password or target.query or target.fragment):
+        raise ValueError("Expected the HTTPS origin of a dedicated test server")
 out = Path("artifacts/all-rounds")
 out.mkdir(parents=True, exist_ok=True)
 plan = json.loads(Path("shows/kvall.json").read_text())
@@ -41,7 +48,7 @@ def play(server, pw):
             click(phone, label)
 
     for page in pages:
-        page.set_default_timeout(15000 if mixed else 7000)
+        page.set_default_timeout(60000 if realtime else 15000 if mixed else 7000)
         if probe:
             feedback.install(page, delayed)
         if outages:
