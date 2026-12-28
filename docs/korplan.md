@@ -27,6 +27,20 @@ dotnet run --project tools/Studio77.Schedule -c Release -- shows/kvall.json
 
 Varje gren behöver ett eget id, en rubrik och positiva heltal för antal omgångar, svarstid och facittid. Verktyget avvisar bland annat okända fält, dubbletter och akter som blir för långa eller korta. Varje tidsintervall inkluderar sin start och slutar precis där nästa börjar. Vid 900 sekunder gäller första omgången i andra akten. Vid 3 600 sekunder är programmet slut.
 
+## Repetera ett avsnitt
+
+Börja en sekund före första aktbytet med följande kommando.
+
+```sh
+dotnet run --project tools/Studio77.Schedule -c Release -- shows/kvall.json --repetera 14:59
+```
+
+Klockan står i paus tills du trycker Enter. Tryck Enter igen för paus. Skriv q och tryck Enter för att få en tid att starta från i samma körplan. Vid omstart avrundas tiden nedåt till hel sekund. Om du utelämnar tiden börjar repetitionen vid 00:00.
+
+Terminalen skriver ut akt, gren, omgång och om den visar svarstid eller facit. Varje rad anger tiden då läget ändrades. Repetitionen stannar vid 60:00. Den styr inga spelrum och sparar inga deltagaruppgifter.
+
+Kör `bash tests/rehearsal.sh` efter Release-bygget för att prova paus, aktbyte, avslut och ogiltig starttid. Domäntesterna i RehearsalClockTests använder styrd tid för bland annat 100 pauser och återställning efter ett avbrott.
+
 ## Status
 
 Körplanen är en förhandskontroll för produktionen. Den lägger inga nya val på pilotens startsida. Nästa steg är att koppla varje gren till sina uppgifter, serverns regler, mobilens kontroller och TV:ns regi. Först därefter kan hela timmen spelas.

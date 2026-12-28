@@ -2,9 +2,10 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Studio77.Domain;
 
-if (args.Length != 1)
+var rehearse = args is [_, "--repetera"] or [_, "--repetera", _];
+if (args.Length != 1 && !rehearse)
 {
-    Console.Error.WriteLine("Ange en körplan, till exempel shows/kvall.json.");
+    Console.Error.WriteLine("Ange en körplan, till exempel shows/kvall.json [--repetera [mm:ss]].");
     return 2;
 }
 
@@ -20,6 +21,11 @@ try
     var acts = JsonSerializer.Deserialize<Act[]>(input, settings)
         ?? throw new InvalidDataException("Körplanen saknas.");
     var order = new RunningOrder(acts);
+    if (rehearse)
+    {
+        return await Rehearsal.Run(order, acts, args.Length == 3 ? args[2] : "00:00");
+    }
+
     foreach (var group in order.Cues.GroupBy(c => c.SegmentId))
     {
         var first = group.First();
