@@ -20,12 +20,17 @@ public partial class App : IAsyncDisposable
     private record Session(string Code, string Key, View State);
     private record Ticket(string Code, string Key);
 
-    private static readonly string[] Avatars = ["★", "♠", "♥", "☀", "♫", "◆"];
+    private static readonly (string Icon, string Label)[] Avatars =
+    [
+        ("★", "Stjärna"), ("♠", "Spader"), ("♥", "Hjärta"),
+        ("☀", "Sol"), ("♫", "Not"), ("◆", "Ruter")
+    ];
     private readonly CancellationTokenSource lifetime = new();
     private HubConnection hub = null!;
     private Ticket? ticket;
     private View? view;
-    private string code = "", name = "", avatar = Avatars[0], guess = "", qr = "";
+    private string code = "", name = "", avatar = Avatars[0].Icon, guess = "", qr = "";
+    private string announcement = "";
     private string? error;
     private Guid? pendingQuestion;
     private int? NumericAnswer => int.TryParse(guess, System.Globalization.NumberStyles.AllowLeadingSign,
@@ -156,6 +161,7 @@ public partial class App : IAsyncDisposable
     {
         if (view?.QuestionId != state.QuestionId || view?.Phase != state.Phase)
         {
+            announcement = Announce(state);
             guess = "";
             error = null;
         }
@@ -210,6 +216,17 @@ public partial class App : IAsyncDisposable
     }
 
     private Task Start() => Run(() => hub.InvokeAsync("Advance"));
+
+    private static string Announce(View state) => state.Phase switch
+    {
+        "picture" or "closest" or "final" =>
+            $"Fråga {state.Number}. {state.Prompt} {(state.Kind == "final" ? 200 : 100)} poäng.",
+        "reveal" when state.CorrectAnswer is int answer =>
+            $"Rätt svar på fråga {state.Number} är {AnswerText(state, answer)}.",
+        "result" => $"Segern går till {string.Join(" och ", state.Players
+            .Where(player => state.Winners.Contains(player.Id)).Select(player => player.Name))}.",
+        _ => ""
+    };
 
     private static string NextScene(View state) => state.NextKind switch
     {
@@ -271,6 +288,7 @@ public partial class App : IAsyncDisposable
     {
         ticket = null;
         view = null;
+        announcement = "";
         qr = "";
         await JS.InvokeVoidAsync("sessionStorage.removeItem", "studio77");
     }

@@ -4,6 +4,7 @@
     <button id="sound" class="ghost" aria-label="Tyst läge" aria-pressed="@(muted ? "true" : "false")" @onclick="ToggleSound">@(muted ? "Ljud av" : "Ljud på")</button>
 }
 <small>@(online ? "● DIREKT" : "ANSLUTER …")</small></header>
+<div class="announcement" aria-live="polite" aria-atomic="true">@announcement</div>
 <main>
 @if (view == null)
 {
@@ -41,9 +42,9 @@
                 <div id="code-help" aria-live="polite">@(CodeError ? "Sex siffror, börja med 1–9." : "")</div>
             }
             <fieldset><legend>Välj symbol</legend>
-            @foreach (var icon in Avatars)
+            @foreach (var (icon, label) in Avatars)
             {
-                <button type="button" aria-pressed="@(avatar == icon ? "true" : "false")" @onclick="() => avatar = icon">@icon</button>
+                <button type="button" aria-label="@label" aria-pressed="@(avatar == icon ? "true" : "false")" @onclick="() => avatar = icon">@icon</button>
             }
             </fieldset>
             <button type="submit" disabled="@(!CanJoin)">@(busy ? "Ansluter …" : "Gå med")</button>

@@ -45,7 +45,7 @@ with sync_playwright() as pw:
         page.goto(qr.text)
         page.get_by_label("Ditt namn").fill(name)
         if page == b:
-            click(page, "♥")
+            click(page, "Hjärta")
             photo(page, "join")
         click(page, "Gå med")
         page.get_by_text("Du är med!").wait_for()

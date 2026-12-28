@@ -3,6 +3,12 @@ window.studio = (() => {
     let sound;
     let loading;
     let started = false;
+    const subtitles = new Map([
+        ["rune.webm", { opening: "God afton!", punchline: "Rune här. I färg.", at: 1.82 }],
+        ["bulle.webm", { opening: "Bulle?", punchline: "Vilken bulle?", at: 2.17 }],
+        ["klipp.webm", { opening: "Ja …", punchline: "det här klipper vi bort.", at: 1.25 }],
+        ["tack.webm", { opening: "Tack för ikväll.", punchline: "Och god natt.", at: 2.42 }]
+    ]);
     const reactions = new Map([
         ["jubel", { opening: "Båda rätt!", punchline: "Dubbel konfetti.", at: 1.80 }],
         ["lika", { opening: "Lika nära.", punchline: "Jag har mätt.", at: 2.11 }],
@@ -16,6 +22,30 @@ window.studio = (() => {
         document.querySelectorAll("#monitor video, #prize").forEach(media => media.muted = value);
     }
 
+    function attachCaption(video, text, className) {
+        const line = document.createElement("span");
+        line.className = className;
+        line.setAttribute("role", "status");
+        line.textContent = text.opening;
+
+        function syncLine() {
+            if (!video.isConnected) return;
+            if (video.currentTime >= text.at) line.textContent = text.punchline;
+            else requestAnimationFrame(syncLine);
+        }
+
+        // A preloaded lobby preview must not speak or show its first line yet.
+        video.addEventListener("playing", () => {
+            if (!video.isConnected) return;
+            video.after(line);
+            syncLine();
+        }, { once: true });
+        video.onended = video.onerror = () => {
+            video.remove();
+            line.remove();
+        };
+    }
+
     function clip(monitor, file, kind) {
         const video = document.createElement("video");
         video.className = kind;
@@ -26,6 +56,7 @@ window.studio = (() => {
         video.setAttribute("aria-label", kind === "greeting" ? "Rune hälsar välkommen" : "Rune kommenterar");
         video.onended = video.onerror = () => video.remove();
         monitor.replaceChildren(video);
+        if (subtitles.has(file)) attachCaption(video, subtitles.get(file), "subtitle");
         return video;
     }
 
@@ -74,22 +105,7 @@ window.studio = (() => {
             const video = clip(monitor, file, "cutaway");
             if (caption) {
                 video.dataset.reaction = reaction;
-                const line = document.createElement("span");
-                line.className = "reaction";
-                line.textContent = caption.opening;
-                line.setAttribute("role", "status");
-                monitor.append(line);
-
-                function syncLine() {
-                    if (!video.isConnected) return;
-                    if (video.currentTime >= caption.at) line.textContent = caption.punchline;
-                    else requestAnimationFrame(syncLine);
-                }
-                video.addEventListener("playing", syncLine, { once: true });
-                video.onended = video.onerror = () => {
-                    video.remove();
-                    line.remove();
-                };
+                attachCaption(video, caption, "reaction");
             }
             video.play().catch(error => {
                 if (caption && video.isConnected && !video.muted && error.name === "NotAllowedError") {

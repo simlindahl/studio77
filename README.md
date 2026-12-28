@@ -73,3 +73,5 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 [Poängbalans och fyra finallägen](docs/poang.md)
 
 [Tempo och övergångar](docs/tempo.md)
+
+[Textning och tangentbordsstöd](docs/tillganglighet.md)
