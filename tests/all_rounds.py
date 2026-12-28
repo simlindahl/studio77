@@ -3,13 +3,16 @@ import json
 import os
 import subprocess
 from pathlib import Path
-from time import monotonic
+from time import monotonic, sleep
 from playwright.sync_api import sync_playwright, expect
 from first_act import click
 from skew import SKEW
 from outage import disconnect
 import feedback
 
+from contextlib import contextmanager
+
+realtime = os.getenv("REALTIME") == "1"
 url = "http://127.0.0.1:5294"
 out = Path("artifacts/all-rounds")
 out.mkdir(parents=True, exist_ok=True)
@@ -45,9 +48,24 @@ def play(server, pw):
             page.add_init_script("""window.WebSocket = class extends WebSocket {
                 constructor(...args) { super(...args); window.gameSocket = this; }
             };""")
-        page.add_init_script("window.shiftMs = 0;" + SKEW.replace("OFFSET_MS", "window.shiftMs"))
+        if not realtime:
+            page.add_init_script("window.shiftMs = 0;" + SKEW.replace("OFFSET_MS", "window.shiftMs"))
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
+    if realtime:
+        tv.add_init_script("""
+        window.completedIntros = [];
+        const OriginalAudio = window.Audio;
+        window.Audio = class extends OriginalAudio {
+            constructor(...args) {
+                super(...args);
+                this.addEventListener("ended", () => {
+                    if (this.currentSrc.includes("/intro/"))
+                        completedIntros.push([this.currentSrc, this.currentTime, this.duration, this.muted]);
+                });
+            }
+        };
+        """)
     tv.goto(url)
     click(tv, "Spela hela kvällen")
     tv.locator(".qr").wait_for()
@@ -58,8 +76,11 @@ def play(server, pw):
         click(phone, "Gå med")
         phone.get_by_text("Du är med!").wait_for()
 
-    def jump(target):
+    def advance(target):
         nonlocal skipped
+        if realtime:
+            sleep(max(0, started + target - monotonic() - 0.5))
+            return
         delta = target - int(monotonic() - started) - skipped + 1
         assert delta > 0, (target, skipped)
         for page in pages:
@@ -71,6 +92,7 @@ def play(server, pw):
     if probe:
         for page in pages:
             page.evaluate("beginFrames()")
+    timing_faults = []
     for act, prefix in enumerate(("first", "second", "third", "fourth"), 1):
         questions = json.loads(Path(f"src/Studio77.Server/Episodes/{prefix}-act.json").read_text())
         timing = [s for s in plan[act-1]["segments"] for _ in range(s["rounds"])]
@@ -78,13 +100,13 @@ def play(server, pw):
         started, skipped, elapsed = monotonic(), 0, 0
         if act == 1:
             tv.get_by_text("Först ut · Fem sekunder", exact=True).wait_for()
-            jump(5)
+            advance(5)
         for n, (item, segment) in enumerate(zip(questions, timing, strict=True), 1):
             kind, key = segment["id"], item["answer"]
             expect(tv.locator(".cue small")).to_have_text(f"FRÅGA {n} / {len(questions)}")
             if kind == "five":
                 expect(tv.locator(".memory")).to_have_text(item["memory"])
-                jump(elapsed + (10 if n == 1 else 5))
+                advance(elapsed + (10 if n == 1 else 5))
             expect(tv.locator("section h2")).to_have_text(item["prompt"])
             for phone in (a, b):
                 if kind == "closest":
@@ -105,12 +127,17 @@ def play(server, pw):
                 expect(tv.locator(".player")).to_have_count(2)
             if kind == "intro":
                 tv.wait_for_function("n => performance.getEntriesByType('resource').filter(r=>r.name.includes('/intro/')).length >= n", arg=n)
+                if realtime:
+                    tv.wait_for_function("n => completedIntros.length >= n", arg=n, timeout=16000)
+                    track, position, duration, muted = tv.evaluate("completedIntros.at(-1)")
+                    print("Intro ended", n, round(position, 3), round(duration, 3), muted)
+                    assert not muted and duration > 7 and abs(position - duration) < .15
             drop_tv = outages and act == 4 and n == 2
             if drop_tv:
                 tv.context.set_offline(True)
                 tv.evaluate("window.gameSocket.close()")
                 expect(tv.locator("header small")).to_contain_text("ANSLUTER")
-            jump(elapsed + segment["answerSeconds"] + (5 if act == 1 and n == 1 else 0))
+            advance(elapsed + segment["answerSeconds"] + (5 if act == 1 and n == 1 else 0))
             if drop_tv:
                 a.locator(".solution").wait_for()
                 reset = monotonic()
@@ -122,6 +149,13 @@ def play(server, pw):
             expected = "Ada" if kind == "room" else str(key) if kind == "closest" else item["options"][key]
             for page in pages:
                 expect(page.locator(".solution")).to_have_text(expected)
+            if realtime:
+                drift = monotonic() - started - elapsed - segment["answerSeconds"]
+                if act == 1 and n == 1:
+                    drift -= 5
+                print("Reveal drift", act, n, round(drift, 3))
+                if abs(drift) > (5 if drop_tv else 1):
+                    timing_faults.append(("reveal", act, n, drift))
             aside = {(2, 13): ("bulle", "Vilken bulle?"), (3, 3): ("klipp", "det här klipper vi bort.")}.get((act, n))
             if aside:
                 clip, line = aside
@@ -135,9 +169,14 @@ def play(server, pw):
                 tv.screenshot(path=out / f"{act}-{n}.png")
             print(act, n, kind, expected)
             elapsed += segment["answerSeconds"] + segment["revealSeconds"]
-            jump(elapsed)
+            advance(elapsed)
+        tv.locator("#next-act" if act < 4 else ".winner").wait_for()
+        if realtime:
+            duration = monotonic() - started
+            print("Act seconds", act, round(duration, 3))
+            if abs(duration - 900) > 1:
+                timing_faults.append(("act", act, duration))
         if act < 4:
-            tv.locator("#next-act").wait_for()
             expect(tv.locator("section .interval ~ h2")).to_have_css("animation-duration", "0.46s")
             if outages and act == 3:
                 b.context.set_offline(True)
@@ -152,21 +191,35 @@ def play(server, pw):
                 assert monotonic() - reset < 5
                 expect(b.locator(".act-label")).to_have_text("AKT 3 / 4")
                 print("Pause protected")
+            if realtime:
+                sleep(15)
         assert elapsed == 900
     for page in pages:
         expect(page.locator(".winner")).to_contain_text("Ada")
         expect(page.locator(".player strong")).to_have_text(["9500", "1000"])
+    if realtime:
+        intros = tv.evaluate("completedIntros")
+        assert len(intros) == len({row[0] for row in intros}) == 6
     assert not errors, errors
+    assert not timing_faults, timing_faults
     if probe:
         feedback.summarize(pages, delayed)
     print("ALL 76 OK")
 
 
-with subprocess.Popen(["dotnet", "tests/Studio77.Stage/bin/Release/net10.0/Studio77.Stage.dll",
-                       "--urls", url], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as host:
-    try:
-        assert host.stdout.readline().strip() == "ready"
-        with sync_playwright() as pw:
-            play(host, pw)
-    finally:
-        host.terminate()
+@contextmanager
+def stage():
+    if realtime:
+        yield None  # The extracted server is started separately with production timings.
+        return
+    with subprocess.Popen(["dotnet", "tests/Studio77.Stage/bin/Release/net10.0/Studio77.Stage.dll",
+                           "--urls", url], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as host:
+        try:
+            assert host.stdout.readline().strip() == "ready"
+            yield host
+        finally:
+            host.terminate()
+
+
+with stage() as host, sync_playwright() as pw:
+    play(host, pw)

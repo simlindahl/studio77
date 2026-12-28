@@ -7,7 +7,6 @@ window.studioIntro = (() => {
     function stop() {
         if (!player) return;
         player.pause();
-        player.currentTime = 0;
     }
     function mute(value) {
         if (player) player.muted = value;
@@ -18,6 +17,9 @@ window.studioIntro = (() => {
         if (track.dataset.take !== String(id)) {
             track.dataset.take = String(id);
             track.src = "intro/" + id;
+        } else {
+            // Seeking may issue a range request. Only replay while this question is live.
+            track.currentTime = 0;
         }
         track.muted = muted;
         track.play().catch(() => {

@@ -56,3 +56,25 @@ I det första provet utan spärr var medianen 14,4 ms på båda mobilerna. 95:e 
 Klockhoppen gäller spelets tid. Mätningen använder webbläsarens monotona klocka. Testet mäter när webbläsaren är redo att rita, utan att mäta själva skärmens uppdatering, fingertryck eller en timmes kontinuerlig belastning. Kontrollera de momenten på fysiska enheter.
 
 Med 120 ms spärr visade båda mobilerna väntestatus innan meddelandena släpptes fram för samtliga 152 svar. Medianerna var 14,3 och 14,4 ms, 95:e percentilen 14,9 och 15,0 ms och maxima 26,9 och 23,7 ms. Ingen observation över 50 ms. Samtliga 9 959 bildintervall var högst 33,33 ms i denna körning. Vi behåller den befintliga återkopplingen och använder provet vid framtida ändringar av svarsknapparna.
+
+## Generalrepetition med ordinarie serverklocka
+
+På Beta 2 (samma spelkod som i main vid a30c9af) körde vi det uppackade paketet med tre Chromium-vyer och simulerade svar utan ändrad klocka. Från att klicket på start slutfördes till observerad paus eller final gick 900,287, 900,285, 900,288 och 900,291 sekunder. Pauserna låg utanför mätningen. Sista avläsningen av respektive facit på de tre skärmarna låg som mest 0,355 sekunder efter körplanen. Tiderna inkluderar testverktygets väntan.
+
+Alla 76 facit stämde. Ada vann med 9500 mot 1000. Alla sex intro nådde slutet efter åtta sekunder med ljudet aktiverat. Trots detta underkändes körningen i den avslutande nätkontrollen. Efter en lyckad hämtning av tredje introt fick en extra hämtning av samma fil HTTP 404. Servern ska bara lämna ut ett intro under dess egen fråga.
+
+För att upprepa provet, starta det uppackade paketet utan tidsinställningar på 127.0.0.1:5294. Kör sedan från projektroten med samma manus och webbläsarberoenden som ovan.
+
+```sh
+REALTIME=1 python tests/all_rounds.py
+```
+
+Testet väntar 15 sekunder i varje paus. Det mäter uppspelningsposition och att elementet inte är tystat. Det bedömer varken ljudet från högtalarna eller om deltagarna tycker att tempot fungerar.
+
+## Följdprov på återspolning
+
+När frågan stängdes spolade klienten tillbaka klippet. Det kan starta en ny hämtning efter att länken blivit ogiltig. I `tests/second_act.py` krävde vi att det färdigspelade klippet låg kvar vid slutet utan någon sökning i samband med facit. Beta 2 underkändes på den kontrollen. När enbart knappen för omspelning fick spola tillbaka passerade provet, inklusive tyst läge, omspelning, 404 vid en avsiktlig kontroll av den gamla länken, nästa intro och tysta mobiler. Det riktade provet omfattar övergången mellan de två första frågorna. Det ersätter inte en ny timmes generalrepetition.
+
+## Gränser vid kommande realtidsprov
+
+Vi använder en sekunds tolerans för avläst aktlängd och facit. Det ger utrymme för avläsningen i tre webbläsarkontexter. När tv:n avsiktligt kopplas från just vid facit används fem sekunder för det facitet. Testet sparar avvikelser och underkänner körningen efter finalen. Aktens tid läses av när pausknappen eller vinnaren syns, före eventuell avbrottsövning i pausen. Gränserna gäller det automatiserade provet på samma dator.

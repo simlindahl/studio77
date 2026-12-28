@@ -43,11 +43,15 @@ with sync_playwright() as pw:
     click(a, "Dragspel")
     click(b, "Banjo")
     tv.wait_for_function("tracks[0].ended", timeout=12000)
+    tv.evaluate("""window.seeksAfterEnd = 0;
+        tracks[0].addEventListener('seeking', () => seeksAfterEnd++);""")
     print("Intro 1, mute, replay OK")
     tv.locator(".solution").wait_for(timeout=30000)
     for page in [tv, a, b]:
         expect(page.locator(".solution")).to_have_text("Dragspel")
     tv.screenshot(path=out / "facit.png")
+    tv.wait_for_timeout(300)
+    assert tv.evaluate("tracks[0].ended && seeksAfterEnd === 0"), "Expired intro was rewound"
     assert tv.request.get(first).status == 404
     tv.wait_for_function("first => tracks[0].src !== first && tracks[0].currentTime > .5", arg=first)
     for phone in [a, b]:
