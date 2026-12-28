@@ -61,3 +61,5 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 [Runes tre reaktioner på spelarnas svar](docs/reaktioner.md)
 
 [Runes röst och komiska tajming](docs/tajming.md)
+
+[Finalmusik och ljudsignaler](docs/ljud.md)

@@ -14,7 +14,7 @@ try {
     Copy-Item artifacts/client/wwwroot/* artifacts/show/wwwroot -Recurse -Force
     Copy-Item media/rune.webm, media/bulle.webm, media/klipp.webm, media/tack.webm artifacts/show/wwwroot
     Copy-Item media/jubel.webm, media/lika.webm, media/vandning.webm artifacts/show/wwwroot
-    Copy-Item media/pris.mp3 artifacts/show/wwwroot
+    Copy-Item media/pris.mp3, media/final.mp3, media/tick.mp3, media/facit.mp3 artifacts/show/wwwroot
 }
 finally {
     Pop-Location

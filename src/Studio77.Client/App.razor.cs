@@ -57,7 +57,8 @@ public partial class App : IAsyncDisposable
         var scene = (host.Code, host.Phase, host.Number);
         if (directed == scene) return;
         directed = scene;
-        await JS.InvokeVoidAsync("studio.direct", host.Phase, host.Number, muted, host.Reaction);
+        await JS.InvokeVoidAsync("studio.direct", host.Phase, host.Number, muted, host.Reaction,
+            host.Deadline, host.QuestionSeconds);
     }
 
     private async Task ToggleSound()

@@ -1,5 +1,8 @@
 window.studio = (() => {
     let muted = false;
+    let sound;
+    let loading;
+    let started = false;
     const reactions = new Map([
         ["jubel", { opening: "Båda rätt!", punchline: "Dubbel konfetti.", at: 1.80 }],
         ["lika", { opening: "Lika nära.", punchline: "Jag har mätt.", at: 2.11 }],
@@ -8,6 +11,8 @@ window.studio = (() => {
 
     function mute(value) {
         muted = value;
+        sound?.mute(value);
+        if (!value) sound?.unlock();
         document.querySelectorAll("#monitor video, #prize").forEach(media => media.muted = value);
     }
 
@@ -27,6 +32,8 @@ window.studio = (() => {
     // Use the host's actual start click to unlock playback.
     document.addEventListener("click", event => {
         if (!event.target.closest("#start:enabled")) return;
+        started = true;
+        sound?.unlock();
         const prize = document.getElementById("prize");
         prize.muted = true;
         prize.play().then(() => {
@@ -42,15 +49,25 @@ window.studio = (() => {
         greeting.play().catch(() => greeting.remove());
     }, true);
 
-    function direct(phase, number, silent, reaction) {
+    function direct(phase, number, silent, reaction, deadline, questionSeconds) {
         muted = silent;
         const monitor = document.getElementById("monitor");
         const prize = document.getElementById("prize");
         if (!monitor || !prize) return;
-        if (phase === "picture" && number === 1) return;
+        if (phase !== "picture" || number !== 1) {
+            monitor.querySelector("video")?.pause();
+            monitor.replaceChildren();
+        }
 
-        monitor.querySelector("video")?.pause();
-        monitor.replaceChildren();
+        if (phase === "lobby" || deadline) {
+            loading ??= import("./sound.js").then(module => {
+                sound = module;
+                if (started) sound.unlock();
+                return sound.ready;
+            }).catch(() => {});
+        }
+        const hasClip = number === 5 || number === 9 || reactions.has(reaction);
+        sound?.direct(phase, number, deadline, questionSeconds, hasClip, silent);
 
         function cutaway(file, caption) {
             if (!monitor.isConnected || !monitor.offsetWidth) return;
@@ -86,6 +103,7 @@ window.studio = (() => {
 
         if (phase === "lobby") {
             clip(monitor, "rune.webm", "greeting");
+            return loading;
         } else if (phase === "reveal") {
             if (number === 5) cutaway("bulle.webm");
             else if (number === 9) cutaway("klipp.webm");
