@@ -1,6 +1,17 @@
 # STUDIO 77 – vägen till 1.0
 
-## Spelbar helkväll
+## Kontrollpunkt efter Premium Labs XVI–XX
+
+[Betakoden](https://github.com/simlindahl/studio77/commit/5162d841c4a14d4e9d12e64667e2ed62eda1150d) och [godkänd CI](https://github.com/simlindahl/studio77/actions/runs/52340697006) är utgångspunkt för speltest. Den lokalt byggda Studio77-Betaprov.zip har versionsrad `80e1b246f57091a7c34cba12294a0b9e0f81b45c`. Båda kodrevisionerna har samma Git-träd `2c7a4f9c59db3ec2b7f049f29ec638ab96050958`. Den lokala zip-filens SHA-256 är `3b0180fd0f9c0f09bd016f4b93f406a83aa1ad20d3af3f750cfaa146d1bd32a7`.
+
+| Steg | Status och nästa kontroll |
+|---|---|
+| Spelbar beta | 70 server- och 82 domäntester passerade. [Alla 76 frågor och tre nätavbrott](lab-20.md) genomförda med styrd tid. Två kortade pilotspel överlappade i 132 sekunder. |
+| Publikprov | [Pilot med två mobiler](speltest.md) och helkväll med riktiga deltagare saknas. Dokumentera hjälpbehov, hörbarhet och läsbarhet per akt. |
+| Gruppbeta | Jämför [Duellen](lab-17.md) med få och många spelare. Kontrollera förståelsen av delad röstning och poäng innan regeländring. |
+| Leverans | Öppna PR:er. Ingen extern driftmiljö vald. Verifiera den levererade versionen med QR, ljud, återanslutning och final i målmiljön före 1.0. |
+
+## Tidigare spelbar helkväll
 
 [Repetitionsversionen](https://github.com/simlindahl/studio77/commit/0849ad79baae15371478d260551d7301c62d5709) innehåller hela programmet. [Testprotokollet](helkvall.md) skiljer de 1 000 simuleringarna från kontrollen av alla 76 frågor i Chromium. Båda använde styrd tid. I ett annat prov deltog en TV-vy, en mobilvy och 15 SignalR-klienter. Riktiga deltagare och fysiska enheter återstår inför beta.
 

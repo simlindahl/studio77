@@ -8,12 +8,15 @@ from playwright.sync_api import sync_playwright, expect
 from first_act import click
 from skew import SKEW
 from outage import disconnect
+import feedback
 
 url = "http://127.0.0.1:5294"
 out = Path("artifacts/all-rounds")
 out.mkdir(parents=True, exist_ok=True)
 plan = json.loads(Path("shows/kvall.json").read_text())
 errors = []
+probe = os.getenv("FEEDBACK") in ("1", "delay")
+delayed = os.getenv("FEEDBACK") == "delay"
 outages = os.getenv("OUTAGES") == "1"
 
 
@@ -22,6 +25,8 @@ def play(server, browser):
                         for w, h in [(1280, 720), (390, 844), (320, 568)]]
     for page in pages:
         page.set_default_timeout(7000)
+        if probe:
+            feedback.install(page, delayed)
         if outages:
             page.add_init_script("""window.WebSocket = class extends WebSocket {
                 constructor(...args) { super(...args); window.gameSocket = this; }
@@ -49,6 +54,9 @@ def play(server, browser):
         assert server.stdout.readline().strip() == "advanced"
         skipped += delta
 
+    if probe:
+        for page in pages:
+            page.evaluate("beginFrames()")
     for act, prefix in enumerate(("first", "second", "third", "fourth"), 1):
         questions = json.loads(Path(f"src/Studio77.Server/Episodes/{prefix}-act.json").read_text())
         timing = [s for s in plan[act-1]["segments"] for _ in range(s["rounds"])]
@@ -135,6 +143,8 @@ def play(server, browser):
         expect(page.locator(".winner")).to_contain_text("Ada")
         expect(page.locator(".player strong")).to_have_text(["9500", "1000"])
     assert not errors, errors
+    if probe:
+        feedback.summarize(pages, delayed)
     print("ALL 76 OK")
 
 
