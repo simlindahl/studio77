@@ -19,4 +19,8 @@ jobs:
           curl -fsS --max-time 30 -o /dev/null -w "Second HTTP %{http_code} total %{time_total}s\n" https://studio77-beta.ambitiousmushroom-b60a2653.swedencentral.azurecontainerapps.io/healthz
           sed -i 's|ws://127.0.0.1:5187/show|wss://studio77-beta.ambitiousmushroom-b60a2653.swedencentral.azurecontainerapps.io/show|' tests/cloud_load.py
           grep -F 'wss://studio77-beta.ambitiousmushroom-b60a2653.swedencentral.azurecontainerapps.io/show' tests/cloud_load.py
-          python -u tests/cloud_load.py
+          sed -i 's/connect(url, open_timeout=5)/connect(url, open_timeout=5, max_queue=256)/' tests/live.py
+          grep -F 'max_queue=256' tests/live.py
+          set -o pipefail
+          python -u tests/cloud_load.py 2>&1 | tee "$RUNNER_TEMP/rooms.log"
+          if grep -E 'keepalive ping failed|TimeoutError|ConnectionClosedError|Traceback' "$RUNNER_TEMP/rooms.log"; then exit 1; fi
