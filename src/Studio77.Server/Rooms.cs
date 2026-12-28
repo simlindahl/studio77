@@ -9,7 +9,7 @@ public sealed record Player(Guid Id, string Name, string Avatar, int Score, bool
 public sealed record State(string Code, string Phase, Player[] Players, Guid? Me, bool Host, Guid? QuestionId,
     string? Kind, DateTimeOffset? Deadline, AnswerReceipt? Receipt, int? CorrectAnswer, Guid[] Winners,
     int Number, int Count, string Prompt, string[] Options, string? Image, int QuestionSeconds, string? Explanation,
-    string? Reaction);
+    string? Reaction, string? NextKind = null);
 public sealed record Session(string Code, string Key, State State);
 
 public sealed class Rooms(TimeProvider clock, Timing timing, Question[] questions)
@@ -235,7 +235,10 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
                 _index + 1, questions.Length, question?.Prompt ?? "", question?.Options ?? [],
                 member.Id is null || _phase == "reveal" ? question?.Image : null,
                 duration.QuestionSeconds, _phase == "reveal" ? question?.Explanation : null,
-                member.Id is null && _phase == "reveal" ? _reaction : null);
+                member.Id is null && _phase == "reveal" ? _reaction : null,
+                _phase == "reveal" && _index + 1 < questions.Length
+                    ? questions[_index + 1].Kind.ToString().ToLowerInvariant()
+                    : null);
         }
     }
 }

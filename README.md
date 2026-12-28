@@ -71,3 +71,5 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 [Bit för bit och avståndet till rätt svar](docs/luckor.md)
 
 [Poängbalans och fyra finallägen](docs/poang.md)
+
+[Tempo och övergångar](docs/tempo.md)

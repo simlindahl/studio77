@@ -107,7 +107,14 @@ else
                 <i class="@(i < state.Number || (i == state.Number && reveal) ? "past" : i == state.Number ? "current" : "")"></i>
             }
         </div>
-        <small>@(picture ? "BIT FÖR BIT" : state.Kind == "closest" ? "PÅ HÅRET" : "MINIFINAL") · @(state.Kind == "final" ? 200 : 100) POÄNG</small>
+        @if (reveal && seconds <= 5)
+        {
+            <small class="up-next" role="timer" aria-live="off">@NextScene(state)@(seconds > 0 ? $" om {seconds} s" : "")</small>
+        }
+        else
+        {
+            <small>@(picture ? "BIT FÖR BIT" : state.Kind == "closest" ? "PÅ HÅRET" : "MINIFINAL") · @(state.Kind == "final" ? 200 : 100) POÄNG</small>
+        }
         <h2>@state.Prompt</h2>
         @if (state.Host && state.Phase == "final" && state.Players is [var first, var second])
         {

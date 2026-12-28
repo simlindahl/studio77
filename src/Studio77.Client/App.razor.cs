@@ -16,7 +16,7 @@ public partial class App : IAsyncDisposable
     private record View(string Code, string Phase, Player[] Players, Guid? Me, bool Host,
         Guid? QuestionId, string? Kind, DateTimeOffset? Deadline, Receipt? Receipt,
         int? CorrectAnswer, Guid[] Winners, int Number, int Count, string Prompt, string[] Options,
-        string? Image, int QuestionSeconds, string? Explanation, string? Reaction);
+        string? Image, int QuestionSeconds, string? Explanation, string? Reaction, string? NextKind);
     private record Session(string Code, string Key, View State);
     private record Ticket(string Code, string Key);
 
@@ -134,8 +134,9 @@ public partial class App : IAsyncDisposable
         (int Seconds, int Visible) previous = default;
         while (!lifetime.IsCancellationRequested)
         {
-            var showingPicture = view is { Host: true, Phase: "picture" };
-            await Task.Delay(showingPicture ? 100 : 500, lifetime.Token);
+            var precise = view is { Host: true, Phase: "picture" } ||
+                view is { Phase: "reveal", Deadline: { } end } && (end - DateTimeOffset.UtcNow).TotalSeconds <= 6;
+            await Task.Delay(precise ? 100 : 500, lifetime.Token);
             if (view?.Deadline == null) continue;
             var clock = ReadClock(view);
             if (clock == previous) continue;
@@ -209,6 +210,16 @@ public partial class App : IAsyncDisposable
     }
 
     private Task Start() => Run(() => hub.InvokeAsync("Advance"));
+
+    private static string NextScene(View state) => state.NextKind switch
+    {
+        null => "Prisutdelning",
+        var next when next == state.Kind => "Nästa fråga",
+        "picture" => "Bit för bit",
+        "closest" => "På håret",
+        "final" => "Minifinal",
+        _ => "Nästa fråga"
+    };
 
     private static string FinalStakes(Player first, Player second) =>
         Math.Abs(first.Score - second.Score) switch

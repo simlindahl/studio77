@@ -26,6 +26,7 @@ def scene(client, previous, expected):
         assert pair in (previous, expected), (pair, previous, expected)
         if state["phase"] != "reveal":
             assert state.get("explanation") is None
+            assert state.get("nextKind") is None
         if state["phase"] == "picture" and client.me:
             assert state.get("image") is None
         if pair == expected:
@@ -94,7 +95,9 @@ def pilot(stack, url):
         verify(reveals, scores)
         assert reveals[0]["questionId"] == question and reveals[0]["correctAnswer"] == answer
         assert reveals[0]["explanation"].strip()
+        following = (["picture"] * 5 + ["closest"] * 6 + ["final", None])[number]
         for state in reveals:
+            assert state.get("nextKind") == following
             assert {p["id"]: p["award"] for p in state["players"]} == {
                 winner.me: 200 if kind == "final" else 100, loser.me: 0
             }

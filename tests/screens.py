@@ -1,4 +1,4 @@
-"""Local published show with 6-second questions and 2-second reveals."""
+"""Use 6+2 s for screenshots or set FULL_SHOW=1 with default 35+15 s for a ten-minute run."""
 import io
 import os
 from pathlib import Path
@@ -10,7 +10,8 @@ from zxingcpp import read_barcode
 from pilot import ANSWERS, CITIES
 
 base = "http://127.0.0.1:5188/"
-folder = Path("artifacts/screens")
+full = os.getenv("FULL_SHOW") == "1"
+folder = Path("artifacts/full" if full else "artifacts/screens")
 folder.mkdir(exist_ok=True, parents=True)
 errors = []
 
@@ -50,11 +51,11 @@ with sync_playwright() as pw:
         page.get_by_text("Du är med!").wait_for()
     tv.get_by_text("♥ Bo").wait_for()
     photo(tv, "lobby")
+    show_start = monotonic()
     click(tv, "Starta showen")
     print("Lobby seconds", monotonic() - start)
     tv.wait_for_function("document.querySelector('video')?.currentTime > .5")
     photo(tv, "rune")
-    show_start = monotonic()
     for i, correct in enumerate(ANSWERS, 1):
         tv.get_by_text(f"FRÅGA {i} / 12", exact=True).wait_for()
         for page, wins in [(a, i % 2), (b, not i % 2)]:
@@ -79,6 +80,10 @@ with sync_playwright() as pw:
             tv.locator("video").wait_for(state="detached")
         photo(tv, f"{i:02}-question")
         tv.locator(".solution").wait_for(timeout=45000)
+        if full:
+            deviation = monotonic() - show_start - ((i - 1) * 50 + 35)
+            print("Reveal deviation", i, round(deviation, 3))
+            assert abs(deviation) < 2
         if i <= len(CITIES):
             assert tv.locator(".scene").evaluate("img => img.naturalWidth > 0")
         photo(tv, f"{i:02}-reveal")
@@ -88,7 +93,10 @@ with sync_playwright() as pw:
         page.get_by_text("Kvällens vinnare").wait_for()
         assert "Bo" in page.locator("h2").inner_text()
         assert page.locator(".player strong").all_text_contents() == ["700", "600"]
-    print("Elapsed seconds from greeting sample", monotonic() - show_start)
+    elapsed = monotonic() - show_start
+    print("Elapsed seconds from start", elapsed)
+    if full:
+        assert abs(elapsed - 600) < 2
     tv.wait_for_function("document.querySelector('#prize')?.currentTime > .4")
     for page in [a, b]:
         assert page.evaluate("!document.querySelector('#prize')?.currentTime")
