@@ -1,0 +1,62 @@
+[
+  {
+    "kind": "Picture", "answer": 1, "image": "06.svg",
+    "prompt": "Vad har Rune på köksbordet?", "options": ["Brödrost", "Radio", "Bandspelare", "TV"],
+    "explanation": "En radio. Jag rattar helst in ett program där jag själv är med."
+  },
+  {
+    "kind": "Picture", "answer": 3, "image": "07.svg",
+    "prompt": "Vad hade Rune med sig på semestern?", "options": ["Kikare", "Kompass", "Projektor", "Kamera"],
+    "explanation": "En kamera. Trettiosex bilder av min tumme."
+  },
+  {
+    "kind": "Picture", "answer": 0, "image": "08.svg",
+    "prompt": "Vad står på redaktionens skrivbord?", "options": ["Skrivmaskin", "Kassaregister", "Räknemaskin", "Pärm"],
+    "explanation": "En skrivmaskin. Bokstaven ä fastnar. Det r ett problem."
+  },
+  {
+    "kind": "Picture", "answer": 2, "image": "09.svg",
+    "prompt": "Vad har vi fått låna av växeln?", "options": ["Väckarklocka", "Portfölj", "Telefon", "Mikrofon"],
+    "explanation": "En telefon. När det ringde satt jag redan i luren."
+  },
+  {
+    "kind": "Picture", "answer": 1, "image": "10.svg",
+    "prompt": "Vilken apparat gömmer sig i danssalongen?", "options": ["Förstärkare", "Skivspelare", "Högtalare", "Ljusorgel"],
+    "explanation": "En skivspelare. Nu tar vi en sväng med siffrorna."
+  },
+  {
+    "kind": "Closest", "answer": 84,
+    "prompt": "Vi har sju kartonger med ett dussin glödlampor i varje. Hur många lampor har vi?",
+    "explanation": "7 gånger 12 blir 84. Det börjar ljusna."
+  },
+  {
+    "kind": "Closest", "answer": 18,
+    "prompt": "Ett band på 45 minuter fylls med inslag på 2 minuter och 30 sekunder. Hur många får plats?",
+    "explanation": "2 700 sekunder delat med 150 blir 18 inslag. Inga pauser."
+  },
+  {
+    "kind": "Closest", "answer": 125,
+    "prompt": "I studion finns fem hyllor med fem lådor var. I varje låda ligger fem flugor. Hur många flugor har Rune?",
+    "explanation": "5 gånger 5 gånger 5 blir 125. Alla är bruna."
+  },
+  {
+    "kind": "Closest", "answer": 27,
+    "prompt": "En filmrulle har plats för 36 bilder. En fjärdedel blir suddig. Hur många blir skarpa?",
+    "explanation": "36 minus 9 blir 27. Fotografen ber att få återkomma."
+  },
+  {
+    "kind": "Closest", "answer": 42,
+    "prompt": "I publiken sitter 56 gäster. Var fjärde gäst går till fiket. Hur många sitter kvar?",
+    "explanation": "56 minus 14 blir 42. Det är kö till kaffet."
+  },
+  {
+    "kind": "Closest", "answer": 90,
+    "prompt": "Vi spelar in sex avsnitt på en kvart vardera. Hur många minuter blir det totalt?",
+    "explanation": "Sex kvartar är 90 minuter. Vi har fortfarande inte hittat kaffet."
+  },
+  {
+    "kind": "Final", "answer": 777,
+    "prompt": "Var och en av sju studior får elva buntar med tio biljetter i varje bunt och en extra biljett. Hur många biljetter är det totalt?",
+    "explanation": "Sju gånger 111 blir 777. Där fick vi en sjua över."
+  }
+]

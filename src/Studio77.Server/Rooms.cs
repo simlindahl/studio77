@@ -1,0 +1,251 @@
+using System.Security.Cryptography;
+using Microsoft.AspNetCore.SignalR;
+using Studio77.Domain;
+
+namespace Studio77.Server;
+
+public sealed record Timing(int QuestionSeconds = 35, int RevealSeconds = 15);
+public sealed record Player(Guid Id, string Name, string Avatar, int Score, bool Connected, int? Award = null);
+public sealed record State(string Code, string Phase, Player[] Players, Guid? Me, bool Host, Guid? QuestionId,
+    string? Kind, DateTimeOffset? Deadline, AnswerReceipt? Receipt, int? CorrectAnswer, Guid[] Winners,
+    int Number, int Count, string Prompt, string[] Options, string? Image, int QuestionSeconds, string? Explanation,
+    string? Reaction, string? NextKind = null);
+public sealed record Session(string Code, string Key, State State);
+
+public sealed class Rooms(TimeProvider clock, Timing timing, Question[] questions, Question[]? encore = null)
+{
+    private readonly Dictionary<string, Room> _rooms = [];
+    private readonly Dictionary<string, Member> _connections = [];
+
+    public long ServerTime() => clock.GetUtcNow().ToUnixTimeMilliseconds();
+
+    public Session Create(string connection) => CreateRoom(connection, questions);
+
+    public Session CreateEncore(string connection) =>
+        CreateRoom(connection, encore ?? throw new HubException("Extranumret är inte tillgängligt."));
+
+    private Session CreateRoom(string connection, Question[] episode)
+    {
+        EnsureFree(connection);
+        string code;
+        do
+        {
+            code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
+        } while (_rooms.ContainsKey(code));
+
+        var room = new Room(code, episode, timing);
+        _rooms.Add(code, room);
+        return Connect(connection, new Member(room, null, "", ""));
+    }
+
+    public Session Join(string connection, string code, string name, string avatar)
+    {
+        EnsureFree(connection);
+        var room = Find(code);
+        if (room.Members.Count >= 3 || string.IsNullOrWhiteSpace(name) || name.Length > 24 ||
+            string.IsNullOrWhiteSpace(avatar) || avatar.Length > 32)
+        {
+            throw new HubException("Rummet är fullt eller uppgifterna är ogiltiga.");
+        }
+
+        return Connect(connection, new Member(room, Guid.NewGuid(), name.Trim(), avatar.Trim()));
+    }
+
+    public Session Resume(string connection, string code, string key)
+    {
+        EnsureFree(connection);
+        var member = Find(code).Members.SingleOrDefault(m => m.Key == key)
+            ?? throw new HubException("Ogiltig nyckel.");
+        if (member.Connection is not null)
+        {
+            _connections.Remove(member.Connection);
+        }
+
+        return Connect(connection, member);
+    }
+
+    public void Disconnect(string connection)
+    {
+        if (_connections.Remove(connection, out var member))
+        {
+            member.Connection = null;
+            member.Room.Dirty = true;
+            member.Room.LastDisconnect = clock.GetUtcNow();
+        }
+    }
+
+    public State Advance(string connection)
+    {
+        var member = Current(connection);
+        var room = member.Room;
+        if (member.Id.HasValue || room.Board is not null || room.Members.Count != 3 ||
+            room.Members.Any(m => m.Connection is null))
+        {
+            throw new HubException("Bara värden kan starta när båda spelarna är anslutna.");
+        }
+
+        room.Board = new Scoreboard(room.Players.Select(m => m.Id!.Value));
+        room.Next(clock.GetUtcNow());
+        return Read(connection);
+    }
+
+    public AnswerReceipt? Submit(string connection, Guid questionId, int? answer)
+    {
+        var member = Current(connection);
+        var player = member.Id ?? throw new HubException("Värden kan inte svara.");
+        var room = member.Room;
+        var receipt = room.Board?.Submit(questionId, player, answer, clock.GetUtcNow());
+        if (receipt is not null && questionId == room.QuestionId && member.Receipt is null)
+        {
+            member.Receipt = receipt;
+            room.Dirty = true;
+        }
+
+        return receipt;
+    }
+
+    public State Read(string connection)
+    {
+        var member = Current(connection);
+        return member.Room.Snapshot(member);
+    }
+
+    public void Tick()
+    {
+        var now = clock.GetUtcNow();
+        foreach (var room in _rooms.Values)
+        {
+            if (room.LastDisconnect < now.AddMinutes(-30) && room.Members.All(m => m.Connection is null))
+            {
+                _rooms.Remove(room.Code);
+                continue;
+            }
+
+            while (room.Deadline is { } deadline && deadline <= now)
+            {
+                room.Next(deadline);
+            }
+        }
+    }
+
+    public IEnumerable<(string Connection, State State)> Changes()
+    {
+        foreach (var room in _rooms.Values.Where(r => r.Dirty))
+        {
+            room.Dirty = false;
+            foreach (var member in room.Members)
+            {
+                if (member.Connection is { } connection)
+                {
+                    yield return (connection, room.Snapshot(member));
+                }
+            }
+        }
+    }
+
+    private Room Find(string code) => code is not null && _rooms.TryGetValue(code, out var room)
+        ? room : throw new HubException("Okänt rum.");
+
+    private Member Current(string connection) => _connections.GetValueOrDefault(connection)
+        ?? throw new HubException("Anslut till ett rum först.");
+
+    private void EnsureFree(string connection)
+    {
+        if (_connections.ContainsKey(connection))
+        {
+            throw new HubException("Redan ansluten.");
+        }
+    }
+
+    private Session Connect(string connection, Member member)
+    {
+        member.Room.Members.Add(member);
+        member.Connection = connection;
+        _connections.Add(connection, member);
+        member.Room.Dirty = true;
+        return new Session(member.Room.Code, member.Key, Read(connection));
+    }
+
+    private sealed class Member(Room room, Guid? id, string name, string avatar)
+    {
+        public Room Room { get; } = room;
+        public Guid? Id { get; } = id;
+        public string Name { get; } = name;
+        public string Avatar { get; } = avatar;
+        public string Key { get; } = RandomNumberGenerator.GetHexString(64);
+        public string? Connection { get; set; }
+        public AnswerReceipt? Receipt { get; set; }
+    }
+
+    private sealed class Room(string code, Question[] questions, Timing duration)
+    {
+        private readonly ReactionDirector? _director = questions.Length == 12 ? new() : null;
+        private string? _reaction;
+        private IReadOnlyDictionary<Guid, int>? _awards;
+        private int _index = -1;
+        private string _phase = "lobby";
+        private string? _kind;
+
+        public string Code { get; } = code;
+        public HashSet<Member> Members { get; } = [];
+        public IEnumerable<Member> Players => Members.Where(m => m.Id.HasValue);
+        public Scoreboard? Board { get; set; }
+        public Guid? QuestionId { get; private set; }
+        public DateTimeOffset? Deadline { get; private set; }
+        public DateTimeOffset? LastDisconnect { get; set; }
+        public bool Dirty { get; set; }
+
+        public void Next(DateTimeOffset start)
+        {
+            Dirty = true;
+            if (_phase == _kind)
+            {
+                var scores = Board!.CloseQuestion(QuestionId!.Value);
+                _awards = scores;
+                _reaction = _director?.Choose(_index + 1, questions[_index].Kind, Board.Winners,
+                    Players.All(player => player.Receipt is not null), scores.Values.All(points => points > 0));
+                _phase = "reveal";
+                Deadline = start.AddSeconds(duration.RevealSeconds);
+                return;
+            }
+
+            if (_index == questions.Length - 1)
+            {
+                _phase = "result";
+                Deadline = null;
+                return;
+            }
+
+            foreach (var player in Players)
+            {
+                player.Receipt = null;
+            }
+
+            var question = questions[++_index];
+            _phase = _kind = question.Kind.ToString().ToLowerInvariant();
+            QuestionId = Guid.NewGuid();
+            Deadline = start.AddSeconds(duration.QuestionSeconds);
+            Board!.OpenQuestion(QuestionId.Value, question.Kind, question.Answer, Deadline.Value);
+        }
+
+        public State Snapshot(Member member)
+        {
+            var totals = Board?.Totals;
+            var question = _index < 0 ? null : questions[_index];
+            var players = Players.Select(p => new Player(p.Id!.Value, p.Name, p.Avatar,
+                totals?[p.Id.Value] ?? 0, p.Connection is not null,
+                _phase == "reveal" ? _awards?[p.Id.Value] : null)).ToArray();
+
+            return new State(Code, _phase, players, member.Id, member.Id is null, QuestionId, _kind,
+                Deadline, member.Receipt, _phase == "reveal" ? question?.Answer : null,
+                _phase == "result" ? Board!.Winners.ToArray() : [],
+                _index + 1, questions.Length, question?.Prompt ?? "", question?.Options ?? [],
+                member.Id is null || _phase == "reveal" ? question?.Image : null,
+                duration.QuestionSeconds, _phase == "reveal" ? question?.Explanation : null,
+                member.Id is null && _phase == "reveal" ? _reaction : null,
+                _phase == "reveal" && _index + 1 < questions.Length
+                    ? questions[_index + 1].Kind.ToString().ToLowerInvariant()
+                    : null);
+        }
+    }
+}

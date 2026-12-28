@@ -1,0 +1,50 @@
+@media (min-width:741px) and (min-height:540px) {
+  main:has(#start) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "join rune" "join guests";
+    gap: 2.2svh 4vw;
+    align-items: center;
+    padding: 3svh 5vw;
+    background:
+      radial-gradient(ellipse at 75% 16%, #b6753640, transparent 37%),
+      radial-gradient(ellipse at 28% 22%, #254259, #0e2131 76%);
+  }
+  main:has(#start) .stage { display: contents }
+  main:has(#start) section { grid-area: join }
+  main:has(#start) .qr {
+    width: min(34svh, 25vw);
+    margin: 2svh auto;
+    border-radius: .65rem;
+    box-shadow: 0 0 0 4px #17202d, 0 0 0 6px #d59853, 0 .45rem 1rem #020812a1;
+  }
+  main:has(#start) h1 {
+    margin: 2.2svh 0;
+    font: bold 7svh/1 Georgia, serif;
+    font-variant-numeric: lining-nums tabular-nums;
+    letter-spacing: .12em;
+    text-indent: .12em;
+  }
+  main:has(#start) section p { margin: .8rem 0 0 }
+  main:has(#start) video:not(.greeting) {
+    grid-area: rune;
+    position: static;
+    justify-self: center;
+    width: min(48svh, 100%);
+    max-height: none;
+    aspect-ratio: 640/540;
+    border: .13rem solid #f2bf75;
+    border-radius: 12% / 15%;
+    box-shadow: 0 0 0 .24rem #2d170e, 0 0 0 .33rem #926f48, 0 .6rem 1.4rem #0009;
+  }
+  main:has(#start) aside {
+    grid-area: guests;
+    justify-self: center;
+    width: 100%;
+    max-width: 24rem;
+    padding: .8rem 1.1rem;
+    border-color: #b9854a;
+  }
+  main:has(#start) .player { padding-top: .42rem; margin-top: .42rem }
+  main:has(#start) .player strong { white-space: nowrap }
+  main:has(#start) [role="alert"] { grid-column: 1 / -1; margin: 0 }
+}

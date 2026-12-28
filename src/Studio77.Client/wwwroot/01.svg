@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#773e59"/><stop offset=".6" stop-color="#e57245"/><stop offset="1" stop-color="#f8c575"/></linearGradient>
+ <pattern id="houses" width="73" height="90" patternUnits="userSpaceOnUse"><path fill="#422e40" d="M0 90V28h8V16h34v22h9V5h9v33h13v52z"/><path stroke="#f6ad4d" stroke-width="8" stroke-dasharray="6 8" d="M8 50h58M8 65h58"/></pattern>
+</defs>
+<path fill="url(#sky)" d="M0 0h640v360H0z"/>
+<circle cx="397" cy="196" r="118" fill="#ffe2a1"/>
+<path fill="url(#houses)" d="M0 270h640v90H0z"/>
+<g fill="#191f31">
+ <path d="M320 27l-6 69q-11 138-98 222h41q63-108 126 0h41q-87-84-98-222z" fill-rule="evenodd"/>
+ <path d="M246 248h148v13H246zM280 179h80v10h-80zM309 77h22v12h-22zM0 317h640v43H0z"/>
+</g>
+<path stroke="#ef9a56" stroke-width="4" fill="none" d="M285 245l65-51h-60l65 51zM303 174l28-28h-20l26 28z"/>
+<path stroke="#191f31" stroke-width="3" fill="none" d="M121 105q11-5 19 7q8-11 21-7M172 86q8-5 15 5q9-10 15-6"/>
+</svg>

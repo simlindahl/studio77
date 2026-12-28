@@ -1,4 +1,4 @@
-name: Spelregler
+name: Studio 77
 on:
   pull_request:
   push:
@@ -17,3 +17,44 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet test tests/Studio77.Domain.Tests -c Release
+      - run: dotnet test tests/Studio77.Server.Tests -c Release
+      - run: pwsh -NoProfile -File publish.ps1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/requirements.txt
+      - name: Speltesta uppackat pilotpaket via startskriptet
+        run: timeout 90 bash tests/portable.sh
+      - name: Prova en hel sändning med två simulerade deltagare
+        env:
+          Show__Smoke: 'true'
+          Show__QuestionSeconds: '3'
+          Show__RevealSeconds: '1'
+        run: |
+          cd artifacts/show
+          dotnet Studio77.Server.dll --urls http://127.0.0.1:5187 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5187/ -o /dev/null
+          for file in {01..10}.svg jubel.webm lika.webm vandning.webm rune.webm bulle.webm klipp.webm tack.webm studio.js sound.js pris.mp3 final.mp3 tick.mp3 facit.mp3; do
+            curl -fsS "http://127.0.0.1:5187/$file" -o /dev/null
+          done
+          timeout 60 python ../../tests/live.py ws://127.0.0.1:5187/show
+      - name: Kontrollera pilotens tolv frågor och alla facit
+        env:
+          Show__QuestionSeconds: '3'
+          Show__RevealSeconds: '1'
+        run: |
+          cd artifacts/show
+          dotnet Studio77.Server.dll --urls http://127.0.0.1:5189 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5189/pris.mp3 -o /dev/null
+          timeout 90 python ../../tests/pilot.py ws://127.0.0.1:5189/show
+      - name: Spara testad pilot
+        uses: actions/upload-artifact@v4
+        with:
+          name: Studio77-pilot
+          path: artifacts/show/
+          if-no-files-found: error
+          retention-days: 7

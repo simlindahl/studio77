@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<rect x="0" y="0" width="640" height="360" rx="0" fill="#416e70"/><circle cx="320" cy="170" r="235" fill="#ffffff14"/><circle cx="320" cy="170" r="197" fill="#ffffff14"/><path d="M0 279H640V360H0Z" fill="#422a35"/><ellipse cx="320" cy="313" rx="245" ry="25" fill="#201d2d"/>
+<path d="M171 111Q34 174 95 263Q122 297 177 282" stroke="#201d2d" stroke-width="9" fill="none" stroke-linecap="round"/>
+<circle cx="120" cy="145" r="9" fill="#201d2d"/>
+<circle cx="118" cy="153" r="9" fill="#201d2d"/>
+<circle cx="114" cy="161" r="9" fill="#201d2d"/>
+<circle cx="108" cy="169" r="9" fill="#201d2d"/>
+<circle cx="102" cy="177" r="9" fill="#201d2d"/>
+<circle cx="97" cy="185" r="9" fill="#201d2d"/>
+<circle cx="94" cy="193" r="9" fill="#201d2d"/>
+<circle cx="95" cy="201" r="9" fill="#201d2d"/>
+<circle cx="99" cy="209" r="9" fill="#201d2d"/>
+<circle cx="104" cy="217" r="9" fill="#201d2d"/>
+<circle cx="111" cy="225" r="9" fill="#201d2d"/>
+<circle cx="116" cy="233" r="9" fill="#201d2d"/>
+<circle cx="119" cy="241" r="9" fill="#201d2d"/>
+<circle cx="120" cy="249" r="9" fill="#201d2d"/>
+<circle cx="117" cy="257" r="9" fill="#201d2d"/>
+<path d="M213 94H427L511 262V302Q511 315 496 315H144Q129 315 129 302V262Z" fill="#201d2d"/>
+<path d="M220 94H420L503 263V290H137V263Z" fill="#a7422a"/>
+<path d="M148 111Q141 56 196 50Q320 24 444 50Q499 56 492 111L469 136L390 120L389 91H251L250 120L171 136Z" fill="#201d2d"/>
+<path d="M168 86Q191 43 320 53T472 86" stroke="#a7422a" stroke-width="9" fill="none" stroke-linecap="round"/>
+<circle cx="320" cy="199" r="88" fill="#201d2d"/>
+<circle cx="320" cy="199" r="80" fill="#ffd483"/>
+<circle cx="320" cy="199" r="47" fill="#201d2d"/>
+<circle cx="320" cy="199" r="39" fill="#ffefc7"/>
+<circle cx="359" cy="248" r="14" fill="#422a35"/>
+<circle cx="329" cy="261" r="14" fill="#422a35"/>
+<circle cx="296" cy="257" r="14" fill="#422a35"/>
+<circle cx="270" cy="237" r="14" fill="#422a35"/>
+<circle cx="257" cy="207" r="14" fill="#422a35"/>
+<circle cx="262" cy="174" r="14" fill="#422a35"/>
+<circle cx="283" cy="148" r="14" fill="#422a35"/>
+<circle cx="314" cy="136" r="14" fill="#422a35"/>
+<circle cx="346" cy="142" r="14" fill="#422a35"/>
+<circle cx="372" cy="163" r="14" fill="#422a35"/>
+<path d="M366 244l25 16" stroke="#201d2d" stroke-width="8" fill="none" stroke-linecap="round"/>
+<rect x="292" y="190" width="56" height="15" rx="2" fill="#a7422a"/>
+</svg>

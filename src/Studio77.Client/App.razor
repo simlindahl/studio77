@@ -1,0 +1,223 @@
+<header><strong>STUDIO <b>77</b></strong>
+@if (view is { Host: true })
+{
+    <button id="sound" class="ghost" aria-label="Tyst läge" aria-pressed="@(muted ? "true" : "false")" @onclick="ToggleSound">@(muted ? "Ljud av" : "Ljud på")</button>
+}
+<small>@(online ? "● DIREKT" : "ANSLUTER …")</small></header>
+<div class="announcement" aria-live="polite" aria-atomic="true">@announcement</div>
+<main>
+@if (view == null)
+{
+    <section class="intro">
+    @if (!joining)
+    {
+        <div class="logo" aria-hidden="true">77</div>
+        <h1>Välkommen till studion</h1>
+        <p>En TV, två mobiler och tio minuter med Rune.</p>
+        <button disabled="@(!online || busy)" @onclick="Create">Skapa spel</button>
+        <button class="ghost" @onclick="() => joining = true">Gå med på mobilen</button>
+        <button class="encore" disabled="@(!online || busy)" @onclick="CreateEncore">Spela extranumret</button>
+    }
+    else
+    {
+        <h1>Ta plats!</h1>
+        <form class="join" @onsubmit="Join" @onsubmit:preventDefault>
+            <label>Ditt namn
+                <input maxlength="24" autocomplete="nickname" enterkeyhint="@(prefilled ? "go" : "next")"
+                       @bind="name" @bind:event="oninput" autofocus />
+            </label>
+            @if (prefilled)
+            {
+                <div class="invite">
+                    <strong>Rum @(code)</strong>
+                    <button class="ghost" type="button" @onclick="() => prefilled = false">Ändra kod</button>
+                </div>
+            }
+            else
+            {
+                <label>Rumskod
+                    <input inputmode="numeric" enterkeyhint="go" autocomplete="off" placeholder="Sex siffror"
+                           aria-invalid="@(CodeError ? "true" : "false")" aria-describedby="code-help"
+                           @bind="code" @bind:event="oninput" @bind:after="ClearError" />
+                </label>
+                <div id="code-help" aria-live="polite">@(CodeError ? "Sex siffror, börja med 1–9." : "")</div>
+            }
+            <fieldset><legend>Välj symbol</legend>
+            @foreach (var (icon, label) in Avatars)
+            {
+                <button type="button" aria-label="@label" aria-pressed="@(avatar == icon ? "true" : "false")" @onclick="() => avatar = icon">@icon</button>
+            }
+            </fieldset>
+            <button type="submit" disabled="@(!CanJoin)">@(busy ? "Ansluter …" : "Gå med")</button>
+            <button type="button" class="ghost" @onclick="Back">Tillbaka</button>
+        </form>
+    }
+    </section>
+}
+else
+{
+    var state = view;
+    var picture = state.Kind == "picture";
+    var reveal = state.Phase == "reveal";
+    var result = state.Phase == "result";
+    var lobby = state.Phase == "lobby";
+    @if (state.Host)
+    {
+        <audio id="prize" preload="auto" src="pris.mp3"></audio>
+        <div id="monitor"></div>
+    }
+    <div class="@(state.Host || lobby || reveal || result ? "stage" : "")">
+    <section>
+    @if (lobby)
+    {
+        var connected = state.Players.Count(p => p.Connected);
+        @if (state.Host)
+        {
+            <small>SKANNA MED MOBILEN</small>
+            <img class="qr" src="@qr" alt="QR-kod för att gå med i spelrummet" />
+            <h1>@state.Code</h1>
+            <button id="start" disabled="@(busy || !online || connected < 2)" @onclick="Start">Starta showen</button>
+            <p id="attendance" role="status">@(connected)/2 anslutna</p>
+        }
+        else
+        {
+            <small>RUM @state.Code</small>
+            <h1>Du är med!</h1>
+            <p role="status">@(connected < 2 ? "Väntar på en spelare till." : "Båda är redo. Titta på TV:n.")</p>
+        }
+    }
+    else if (result)
+    {
+        <small>★ PRISUTDELNING ★</small>
+        <h1>@(state.Winners.Length > 1 ? "Delad seger!" : "Kvällens vinnare")</h1>
+        @foreach (var winner in state.Players.Where(p => state.Winners.Contains(p.Id)))
+        {
+            <h2>@winner.Avatar @winner.Name</h2>
+        }
+        <button @onclick="Restart">Till starten</button>
+        @if (state.Host)
+        {
+            <p class="episode-tip">På startsidan kan du välja extranumret.</p>
+        }
+    }
+    else
+    {
+        var (seconds, visible) = ReadClock(state);
+        <div class="cue">
+            <small>FRÅGA @state.Number / @state.Count</small>
+            <strong>@(reveal ? "FACIT" : $"{seconds} s")</strong>
+        </div>
+        <div class="reel" aria-hidden="true">
+            @for (int i = 1; i <= state.Count; i++)
+            {
+                <i class="@(i < state.Number || (i == state.Number && reveal) ? "past" : i == state.Number ? "current" : "")"></i>
+            }
+        </div>
+        @if (reveal && seconds <= 5)
+        {
+            <small class="up-next" role="timer" aria-live="off">@NextScene(state)@(seconds > 0 ? $" om {seconds} s" : "")</small>
+        }
+        else
+        {
+            <small>@(picture ? "BIT FÖR BIT" : state.Kind == "closest" ? "PÅ HÅRET" : "MINIFINAL") · @(state.Kind == "final" ? 200 : 100) POÄNG</small>
+        }
+        <h2>@state.Prompt</h2>
+        @if (state.Host && state.Phase == "final" && state.Players is [var first, var second])
+        {
+            <p class="stakes">@FinalStakes(first, second)</p>
+        }
+        @if (picture && (state.Host || reveal))
+        {
+            <div class="slide @(reveal ? "open" : "")">
+                <img class="scene" src="@state.Image" alt="Bildledtråd till frågan" />
+                @if (!reveal)
+                {
+                    var order = RevealOrder[(state.Number - 1) % RevealOrder.Length];
+                    <div class="shutters" aria-hidden="true" @key="state.QuestionId">
+                        @for (int cell = 1; cell <= 12; cell++)
+                        {
+                            var opened = Array.IndexOf(order, cell) < visible;
+                            <span class="shutter @(opened ? "is-open" : "")" data-cell="@cell">@cell</span>
+                        }
+                    </div>
+                }
+            </div>
+        }
+        @if (reveal && state.CorrectAnswer is int correct)
+        {
+            <h1 class="solution">@AnswerText(state, correct)</h1>
+            @if (!state.Host)
+            {
+                <div class="comparison" role="status">
+                    <p class="my-answer">@(state.Receipt is { } own
+                        ? $"Ditt svar · {AnswerText(state, own.Answer)}" : "Inget svar")</p>
+                    @if (!picture && state.Receipt is { } submitted)
+                    {
+                        var distance = Math.Abs((long)submitted.Answer - correct);
+                        <span class="distance">@(distance == 0 ? "Mitt i prick!" : $"Avstånd · {distance}")</span>
+                    }
+                </div>
+            }
+            <p class="comment">@state.Explanation</p>
+        }
+        else if (!state.Host && state.QuestionId is Guid question)
+        {
+            @if (state.Receipt is { } receipt)
+            {
+                <p class="locked" role="status">Svar låst · @AnswerText(state, receipt.Answer)</p>
+            }
+            else if (pendingQuestion == question)
+            {
+                <p class="pending" role="status">Väntar på kvitto …</p>
+            }
+            else if (picture)
+            {
+                <div class="choices" @key="question">
+                @for (int i = 0; i < state.Options.Length; i++)
+                {
+                    var index = i;
+                    <button disabled="@(!online || busy)" @onclick="() => Submit(question, index)">
+                        <span aria-hidden="true">@((char)('A' + index))</span>@state.Options[index]
+                    </button>
+                }
+                </div>
+            }
+            else
+            {
+                <form class="guess" @key="question" @onsubmit="() => SubmitGuess(question)" @onsubmit:preventDefault>
+                    <label for="number">Din gissning</label>
+                    <div class="number-entry">
+                        <input id="number" inputmode="numeric" enterkeyhint="send" autocomplete="off"
+                               aria-invalid="@(InvalidGuess ? "true" : "false")" aria-describedby="guess-help"
+                               @bind="guess" @bind:event="oninput" @bind:after="ClearError" />
+                        <button class="ghost" type="button" aria-label="Byt tecken" @onclick="FlipSign">±</button>
+                    </div>
+                    <div id="guess-help" aria-live="polite">@GuessHelp</div>
+                    <button type="submit" disabled="@(!online || busy || NumericAnswer is null)">Lås svar</button>
+                </form>
+            }
+        }
+    }
+    </section>
+    @if (state.Host || lobby || reveal || result)
+    {
+        <aside>
+            <small>@(lobby ? "I STUDION" : "STÄLLNING")</small>
+            @if (state.Players.Length == 0) { <p>Väntar på första gästen …</p> }
+            @foreach (var player in state.Players.OrderByDescending(p => p.Score))
+            {
+                <div class="player">
+                    <span>@player.Avatar @player.Name @(state.Me == player.Id ? "(du)" : "")</span>
+                    @if (reveal && player.Award is int award)
+                    {
+                        <b class="award" aria-label="@($"{award} poäng på frågan")">+@award</b>
+                    }
+                    <strong>@(!player.Connected ? "Paus" : lobby ? "Klar" : player.Score.ToString())</strong>
+                </div>
+            }
+        </aside>
+    }
+    </div>
+}
+@if (error != null) { <p role="alert">@error</p> }
+</main>

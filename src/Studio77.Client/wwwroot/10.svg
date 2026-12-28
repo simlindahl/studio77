@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<rect x="0" y="0" width="640" height="360" rx="0" fill="#5f3d54"/><circle cx="320" cy="170" r="235" fill="#ffffff14"/><circle cx="320" cy="170" r="197" fill="#ffffff14"/><path d="M0 279H640V360H0Z" fill="#422a35"/><ellipse cx="320" cy="313" rx="245" ry="25" fill="#201d2d"/>
+<rect x="91" y="34" width="458" height="292" rx="20" fill="#201d2d"/>
+<rect x="100" y="43" width="440" height="262" rx="12" fill="#a7422a"/>
+<rect x="111" y="54" width="418" height="237" rx="8" fill="#ffd483"/>
+<circle cx="269" cy="171" r="118" fill="#422a35"/>
+<circle cx="269" cy="171" r="113" fill="#ffefc7"/>
+<circle cx="269" cy="171" r="108" fill="#201d2d"/>
+<circle cx="269" cy="171" r="50" stroke="#4e3948" stroke-width="2" fill="none"/>
+<circle cx="269" cy="171" r="57" stroke="#4e3948" stroke-width="2" fill="none"/>
+<circle cx="269" cy="171" r="64" stroke="#4e3948" stroke-width="2" fill="none"/>
+<circle cx="269" cy="171" r="71" stroke="#4e3948" stroke-width="2" fill="none"/>
+<circle cx="269" cy="171" r="78" stroke="#4e3948" stroke-width="2" fill="none"/>
+<circle cx="269" cy="171" r="85" stroke="#4e3948" stroke-width="2" fill="none"/>
+<circle cx="269" cy="171" r="92" stroke="#4e3948" stroke-width="2" fill="none"/>
+<circle cx="269" cy="171" r="99" stroke="#4e3948" stroke-width="2" fill="none"/>
+<circle cx="269" cy="171" r="45" fill="#a7422a"/>
+<circle cx="269" cy="171" r="33" fill="#f77d42"/>
+<circle cx="269" cy="171" r="8" fill="#201d2d"/>
+<circle cx="269" cy="171" r="4" fill="#ffefc7"/>
+<circle cx="461" cy="94" r="32" fill="#201d2d"/>
+<circle cx="461" cy="94" r="27" fill="#ffd483"/>
+<circle cx="461" cy="94" r="22" fill="#ffefc7"/>
+<path d="M461 94l-6 -13" stroke="#201d2d" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M461 94L446 194L373 250" stroke="#201d2d" stroke-width="16" fill="none" stroke-linecap="round"/>
+<path d="M461 94L446 194L373 250" stroke="#ffefc7" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M389 237l-32 23" stroke="#422a35" stroke-width="20" fill="none" stroke-linecap="round"/>
+<rect x="466" y="228" width="41" height="38" rx="4" fill="#201d2d"/>
+<circle cx="486" cy="246" r="11" fill="#a7422a"/>
+</svg>
