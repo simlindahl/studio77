@@ -33,3 +33,9 @@ python tests/whole_show.py
 ```
 
 Bygg först paketet enligt [README](../README.md) och installera testberoendena. En sammanhängande timme med människor återstår att prova. Anteckna särskilt när spelarna behöver hjälp, om pauserna fungerar och vilka frågor som går för snabbt eller känns utdragna.
+
+## Genomspelning av alla frågor
+
+Kör `python tests/all_rounds.py` med samma bygge och beroenden. I det första godkända provet gick en TV och två simulerade mobiler i Chromium igenom alla 76 frågor. Båda mobilerna låste svar på varje fråga. Alla tre skärmarna visade väntat facit, poängställningen följde med över de tre pauserna och slutpoängen blev 9 500 respektive 1 000.
+
+Provet använder frågefilernas svar som jämförelse. Det testar att svar och poäng hanteras konsekvent. En människa behöver fortfarande bedöma om frågorna är begripliga och facit rimliga. Tiden flyttas fram under provet, vilket även innebär att introlåtarna avbryts i förtid.

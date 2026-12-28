@@ -1,5 +1,9 @@
 # STUDIO 77 – vägen till 1.0
 
+## Spelbar helkväll
+
+[Repetitionsversionen](https://github.com/simlindahl/studio77/commit/0849ad79baae15371478d260551d7301c62d5709) innehåller hela programmet. [Testprotokollet](helkvall.md) skiljer de 1 000 simuleringarna från kontrollen av alla 76 frågor i Chromium. Båda använde styrd tid. I ett annat prov deltog en TV-vy, en mobilvy och 15 SignalR-klienter. Riktiga deltagare och fysiska enheter återstår inför beta.
+
 ## Pilot för speltest
 
 Pilotens källkod på GitHub är [15b2a1c](https://github.com/simlindahl/studio77/commit/15b2a1c42673c2103f581841b8a244fd6d5dc77c). [Byggkörningen](https://github.com/simlindahl/studio77/actions/runs/52333556982) innehåller tester och paketsteget. GitHub testar en sammanfogad PR-version. Ange därför alltid revisionen från paketets VERSION.txt i testanteckningarna.
