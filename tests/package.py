@@ -63,9 +63,19 @@ def check_runtime(root):
 
 def check_episodes(root, web):
     episodes = root / "Episodes"
-    for filename in ("pilot.json", "encore.json", "smoke.json"):
+    plan = required(episodes, "kvall.json")
+    acts = load(plan)
+    require(len(acts) == 4, "Expected four acts")
+    for act in acts:
+        segments = act["segments"]
+        require(len(segments) == 3 and sum(
+            s["rounds"] * (s["answerSeconds"] + s["revealSeconds"]) for s in segments
+        ) == 900, "Expected three segments in 900 seconds")
+    for filename in ("pilot.json", "encore.json", "smoke.json", "first-act.json"):
         required(episodes, filename)
     for path in episodes.glob("*.json"):
+        if path == plan:
+            continue
         images = []
         questions = load(path)
         require(isinstance(questions, list) and questions, f"Empty or invalid episode: {path}")
@@ -83,6 +93,9 @@ def check_episodes(root, web):
                     f"Image outside wwwroot in {path.name} question {index}")
             required(web, image)
             images.append(image)
+        if path.name == "first-act.json":
+            expected = [s["id"] for s in acts[0]["segments"] for _ in range(s["rounds"])]
+            require([q["kind"].casefold() for q in questions] == expected, "Unexpected first act")
         if path.name in ("pilot.json", "encore.json"):
             first = 1 if path.name == "pilot.json" else 6
             expected = [f"{i:02}.svg" for i in range(first, first + 5)]
