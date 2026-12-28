@@ -9,7 +9,7 @@ def check(template):
     env, app = template["resources"]
     assert env["type"] == "Microsoft.App/managedEnvironments"
     assert app["type"] == "Microsoft.App/containerApps"
-    assert env["properties"]["appLogsConfiguration"]["destination"] == "none"
+    assert "appLogsConfiguration" not in env["properties"]
     assert env["properties"]["workloadProfiles"] == [{"name": "Consumption", "workloadProfileType": "Consumption"}]
     props = app["properties"]
     assert props["workloadProfileName"] == "Consumption"
@@ -29,6 +29,8 @@ if __name__ == "__main__":
     baseline = json.loads(Path(sys.argv[1]).read_text())
     check(baseline)
     for path, value in [
+        ("appLogsConfiguration", {"destination": "none"}),
+        ("appLogsConfiguration", {"destination": "log-analytics"}),
         ("template.scale.maxReplicas", 2),
         ("template.scale.minReplicas", 1),
         ("configuration.ingress.allowInsecure", True),
@@ -36,7 +38,7 @@ if __name__ == "__main__":
         ("workloadProfileName", "Dedicated"),
     ]:
         candidate = deepcopy(baseline)
-        field = candidate["resources"][1]["properties"]
+        field = candidate["resources"][0 if path == "appLogsConfiguration" else 1]["properties"]
         *keys, key = path.split(".")
         for part in keys:
             field = field[part]
