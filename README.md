@@ -77,3 +77,5 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 [Textning och tangentbordsstöd](docs/tillganglighet.md)
 
 [Extranumret och dess tolv frågor](docs/extra.md)
+
+[Klocksynk och nätavbrott](docs/klocka.md)

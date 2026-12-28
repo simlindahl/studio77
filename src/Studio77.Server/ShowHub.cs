@@ -5,6 +5,8 @@ namespace Studio77.Server;
 
 public sealed class ShowHub(Rooms rooms) : Hub
 {
+    public long ServerTime() => rooms.ServerTime();
+
     public Session Create() => Run(rooms.Create);
 
     public Session CreateEncore() => Run(rooms.CreateEncore);

@@ -33,6 +33,7 @@ public partial class App : IAsyncDisposable
     private string announcement = "";
     private string? error;
     private Guid? pendingQuestion;
+    private TimeSpan serverOffset;
     private int? NumericAnswer => int.TryParse(guess, System.Globalization.NumberStyles.AllowLeadingSign,
         System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : null;
     private bool InvalidGuess => guess.Length > 0 && NumericAnswer is null;
@@ -63,9 +64,11 @@ public partial class App : IAsyncDisposable
         [3, 6, 12, 1, 7, 11, 2, 8, 9, 4, 5, 10]
     ];
 
-    private static (int Seconds, int Visible) ReadClock(View state)
+    private DateTimeOffset? LocalDeadline(View state) => state.Deadline - serverOffset;
+
+    private (int Seconds, int Visible) ReadClock(View state)
     {
-        if (state.Deadline is not { } end) return (0, 0);
+        if (LocalDeadline(state) is not { } end) return (0, 0);
         var left = Math.Max(0, (end - DateTimeOffset.UtcNow).TotalSeconds);
         var quarter = Math.Clamp((int)(4 * (1 - left / Math.Max(1, state.QuestionSeconds))), 0, 3);
         return ((int)Math.Ceiling(left), 3 * (quarter + 1));
@@ -99,13 +102,43 @@ public partial class App : IAsyncDisposable
         if (directed == scene) return;
         directed = scene;
         await JS.InvokeVoidAsync("studio.direct", host.Phase, host.Number, muted, host.Reaction,
-            host.Deadline, host.QuestionSeconds);
+            LocalDeadline(host), host.QuestionSeconds);
     }
 
     private async Task ToggleSound()
     {
         muted = !muted;
         await JS.InvokeVoidAsync("studio.mute", muted);
+    }
+
+    private async Task SyncClock()
+    {
+        using var budget = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
+        budget.CancelAfter(TimeSpan.FromSeconds(1));
+        var shortest = TimeSpan.MaxValue;
+        try
+        {
+            for (var sample = 0; sample < 2; sample++)
+            {
+                var sent = DateTimeOffset.UtcNow;
+                var timestamp = await hub.InvokeAsync<long>("ServerTime", budget.Token);
+                var roundTrip = DateTimeOffset.UtcNow - sent;
+                if (roundTrip < TimeSpan.Zero || roundTrip >= shortest || budget.IsCancellationRequested)
+                    continue;
+
+                var midpoint = sent + roundTrip / 2;
+                serverOffset = DateTimeOffset.FromUnixTimeMilliseconds(timestamp) - midpoint;
+                shortest = roundTrip;
+            }
+        }
+        catch (Microsoft.AspNetCore.SignalR.HubException)
+        {
+            // Older hosts do not implement ServerTime. Room access is independent of clock sync.
+        }
+        catch (OperationCanceledException) when (!lifetime.IsCancellationRequested)
+        {
+            // Keep the last estimate if the network is slow.
+        }
     }
 
     private async Task Connect()
@@ -115,7 +148,10 @@ public partial class App : IAsyncDisposable
             try
             {
                 if (hub.State == HubConnectionState.Disconnected)
+                {
                     await hub.StartAsync(lifetime.Token);
+                    await SyncClock();
+                }
                 if (ticket is not null)
                     await Enter(await hub.InvokeAsync<Session>("Resume", ticket.Code, ticket.Key));
                 online = true;
@@ -140,7 +176,7 @@ public partial class App : IAsyncDisposable
         while (!lifetime.IsCancellationRequested)
         {
             var precise = view is { Host: true, Phase: "picture" } ||
-                view is { Phase: "reveal", Deadline: { } end } && (end - DateTimeOffset.UtcNow).TotalSeconds <= 6;
+                view?.Phase == "reveal" && LocalDeadline(view) is { } end && (end - DateTimeOffset.UtcNow).TotalSeconds <= 6;
             await Task.Delay(precise ? 100 : 500, lifetime.Token);
             if (view?.Deadline == null) continue;
             var clock = ReadClock(view);

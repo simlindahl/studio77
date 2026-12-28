@@ -17,6 +17,8 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
     private readonly Dictionary<string, Room> _rooms = [];
     private readonly Dictionary<string, Member> _connections = [];
 
+    public long ServerTime() => clock.GetUtcNow().ToUnixTimeMilliseconds();
+
     public Session Create(string connection) => CreateRoom(connection, questions);
 
     public Session CreateEncore(string connection) =>

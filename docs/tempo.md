@@ -34,3 +34,9 @@ Behåll förvarningen. Tre nya tester i TempoTests passerade tillsammans med de 
 `tests/countdown.py` kördes mot den publicerade testepisoden på port 5188 med fyra sekunder per fråga och ordinarie 15 sekunder per facit. Vi mätte 15 etikettbyten per klient mot serverns tidsgräns. TV:n låg 13–101 ms efter, mobilen som svarade 3–99 ms och den som avstod 10–93 ms. Facits höjdposition ändrades 0 px vid samtliga nio jämförelser. Skärmbilder visade att frågan, svaret och ställningen låg kvar. Bara grenetiketten byttes till nästa moment. Nedräkningen har aria-live avstängt.
 
 För separat realtidsprov används `FULL_SHOW=1 python tests/screens.py` mot den lokala piloten på port 5188 utan tidsinställningar. Provet följer tolv facit och mäter från startknappen till resultatet. Den efterföljande jingeln och tackrepliken ligger utanför de 600 sekunderna. Testet använder tre simulerade webbläsarklienter.
+
+## Tio minuter i realtid
+
+Vi körde baslinjen från labb IX (lokalt 945795e, GitHub 810ea55) med oförändrade 35 och 15 sekunder, en TV och två simulerade mobiler i Chromium. Från anropet som klickade på start till kontrollerat resultat på alla tre skärmarna gick **600,373 sekunder**. Bo vann 700 mot 600. Mobilens omladdning tog 0,855 sekunder och första svaret låg kvar. De tolv faciten observerades 0,139–0,628 sekunder efter respektive planerad tid. I dessa siffror ingår testverktygets väntan och avläsning. De mäter inte enbart serverns fördröjning.
+
+Detta är ett realtidsprov med simulerade deltagare på baslinjen. Senare klientändringar och riktiga enheter behöver egna prov.
