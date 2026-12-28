@@ -9,12 +9,13 @@ var builder = WebApplication.CreateBuilder(new WebApplicationOptions
 var clock = new StageClock();
 builder.Logging.ClearProviders();
 builder.Services.AddSignalR();
-builder.Services.AddSingleton(new Rooms(clock, new Timing(), Episode.Load(true), thirdAct: ScheduledAct.Load(3)));
+builder.Services.AddSingleton(new Rooms(clock, new Timing(), Episode.Load(true), null, ScheduledAct.Load(1),
+    ScheduledAct.Load(2), ScheduledAct.Load(3), ScheduledAct.Load(4)));
 builder.Services.AddHostedService<ShowClock>();
 var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = new BlazorContentTypes() });
-app.MapHub<ShowHub>("/show");
+app.MapGame();
 await app.StartAsync();
 Console.WriteLine("ready");
 while (int.TryParse(Console.ReadLine(), out var seconds) && seconds > 0)

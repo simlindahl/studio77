@@ -13,7 +13,10 @@ public enum QuestionKind
     Connection,
     Bluff,
     Majority,
-    Room
+    Room,
+    Risk,
+    Duel,
+    Last
 }
 
 public static class QuestionKindExtensions
@@ -21,8 +24,9 @@ public static class QuestionKindExtensions
     public static int ChoiceCount(this QuestionKind kind) => kind switch
     {
         QuestionKind.Picture or QuestionKind.Five or QuestionKind.Intro or QuestionKind.Connection => 4,
+        QuestionKind.Risk or QuestionKind.Last => 4,
         QuestionKind.Bluff => 3,
-        QuestionKind.Timeline or QuestionKind.Majority => 2,
+        QuestionKind.Timeline or QuestionKind.Majority or QuestionKind.Duel => 2,
         _ => 0
     };
 
@@ -33,7 +37,7 @@ public static class QuestionKindExtensions
     }
 }
 
-public sealed record AnswerReceipt(Guid QuestionId, Guid PlayerId, int Answer, DateTimeOffset ReceivedAt);
+public sealed record AnswerReceipt(Guid QuestionId, Guid PlayerId, int Answer, DateTimeOffset ReceivedAt, bool Doubled = false);
 
 public sealed record VoteResult(int? Winner, int[] Counts);
 
@@ -101,7 +105,7 @@ public sealed class Scoreboard
         }
     }
 
-    public AnswerReceipt? Submit(Guid questionId, Guid playerId, int? answer, DateTimeOffset receivedAt)
+    public AnswerReceipt? Submit(Guid questionId, Guid playerId, int? answer, DateTimeOffset receivedAt, bool doubled = false)
     {
         lock (_gate)
         {
@@ -112,17 +116,17 @@ public sealed class Scoreboard
 
             if (question.Answers.TryGetValue(playerId, out var receipt))
             {
-                return receipt.Answer == answer ? receipt : null;
+                return receipt.Answer == answer && receipt.Doubled == doubled ? receipt : null;
             }
 
             if (question.Scores is not null || receivedAt >= question.Deadline ||
-                !question.Kind.Accepts(answer.Value) ||
+                (doubled && question.Kind != QuestionKind.Risk) || !question.Kind.Accepts(answer.Value) ||
                 (question.Kind == QuestionKind.Room && answer.Value >= _totals.Count))
             {
                 return null;
             }
 
-            var accepted = new AnswerReceipt(questionId, playerId, answer.Value, receivedAt);
+            var accepted = new AnswerReceipt(questionId, playerId, answer.Value, receivedAt, doubled);
             question.Answers.Add(playerId, accepted);
             return accepted;
         }
@@ -178,10 +182,29 @@ public sealed class Scoreboard
             long Distance(AnswerReceipt receipt) => Math.Abs((long)receipt.Answer - correctAnswer);
 
             var best = Kind.ChoiceCount() > 0 ? 0 : Answers.Values.Select(Distance).DefaultIfEmpty().Min();
-            var points = Kind == QuestionKind.Final ? 200 : 100;
+            var points = Kind switch
+            {
+                QuestionKind.Final or QuestionKind.Last => 200,
+                QuestionKind.Duel when Answers.Values.Count(r => r.Answer == correctAnswer) == 1 => 200,
+                _ => 100
+            };
 
-            return players.ToFrozenDictionary(player => player, player =>
-                Answers.TryGetValue(player, out var receipt) && Distance(receipt) == best ? points : 0);
+            int Award(Guid player)
+            {
+                if (!Answers.TryGetValue(player, out var receipt))
+                {
+                    return 0;
+                }
+
+                if (receipt.Doubled)
+                {
+                    return receipt.Answer == correctAnswer ? 200 : -100;
+                }
+
+                return Distance(receipt) == best ? points : 0;
+            }
+
+            return players.ToFrozenDictionary(player => player, Award);
         }
 
         private VoteResult CountVotes(int options)

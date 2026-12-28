@@ -43,4 +43,4 @@ Kör `bash tests/rehearsal.sh` efter Release-bygget för att prova paus, aktbyte
 
 ## Status
 
-[Första akten](akt1.md) är spelbar separat. Öppningen ligger i körplanen och tar fem sekunder från första facit. Det första svarsblocket på 18 sekunder innehåller fem sekunder för att memorera och tretton för att svara. [Andra akten](akt2.md) går också att repetera i ett eget rum. [Tredje akten](akt3.md) har plats för 2–16 spelare. Akt 4 finns ännu bara i körplanen.
+[Första akten](akt1.md) är spelbar separat. Öppningen ligger i körplanen och tar fem sekunder från första facit. Det första svarsblocket på 18 sekunder innehåller fem sekunder för att memorera och tretton för att svara. [Andra akten](akt2.md) går också att repetera i ett eget rum. [Tredje akten](akt3.md) har plats för 2–16 spelare. Även akt 4 och [hela kvällen](helkvall.md) går att spela.

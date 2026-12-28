@@ -71,7 +71,7 @@ def check_episodes(root, web):
         require(len(segments) == 3 and sum(
             s["rounds"] * (s["answerSeconds"] + s["revealSeconds"]) for s in segments
         ) == 900, "Expected three segments in 900 seconds")
-    schedules = ("first-act.json", "second-act.json", "third-act.json")
+    schedules = ("first-act.json", "second-act.json", "third-act.json", "fourth-act.json")
     for filename in ("pilot.json", "encore.json", "smoke.json", *schedules):
         required(episodes, filename)
     for path in episodes.glob("*.json"):

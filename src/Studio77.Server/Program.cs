@@ -17,20 +17,12 @@ var encore = smoke ? null : Episode.LoadEncore();
 
 builder.Services.AddSignalR();
 builder.Services.AddSingleton(new Rooms(TimeProvider.System, timing, original, encore,
-    smoke ? null : ScheduledAct.Load(1), smoke ? null : ScheduledAct.Load(2), smoke ? null : ScheduledAct.Load(3)));
+    smoke ? null : ScheduledAct.Load(1), smoke ? null : ScheduledAct.Load(2), smoke ? null : ScheduledAct.Load(3),
+    smoke ? null : ScheduledAct.Load(4)));
 builder.Services.AddHostedService<ShowClock>();
 
 var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = new BlazorContentTypes() });
-app.MapGet("/intro/{questionId:guid}", (Guid questionId, Rooms rooms, HttpResponse response) =>
-{
-    response.Headers.CacheControl = "no-store";
-    var number = rooms.CurrentIntro(questionId);
-    return number is null
-        ? Results.NotFound()
-        : Results.File(Path.Combine(AppContext.BaseDirectory, "Intros", $"{number}.mp3"),
-            "audio/mpeg", enableRangeProcessing: true);
-});
-app.MapHub<ShowHub>("/show");
+app.MapGame();
 app.Run();

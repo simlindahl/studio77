@@ -19,6 +19,7 @@ public sealed class ScheduledAct
             1 => "first-act.json",
             2 => "second-act.json",
             3 => "third-act.json",
+            4 => "fourth-act.json",
             _ => throw new ArgumentOutOfRangeException(nameof(actNumber))
         };
 

@@ -365,7 +365,7 @@ aside { padding:1.25rem; border-radius:1rem; background:#071622bb; box-shadow:in
   white-space: nowrap;
 }
 .award + strong { text-align: right; white-space: nowrap }
-.stakes {
+p.stakes {
   margin: 1em auto 0;
   padding-top: .65em;
   border-top: 1px solid #d59853;
@@ -470,4 +470,59 @@ p.memory { margin: .35em 0; line-height: 1.2 }
     margin-block: .25em;
   }
   .crowd section:has(.votes, .winner) p { font-size: 2.3svh; margin-block: .3em }
+}
+
+div.stakes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+  margin: .55rem auto;
+  max-width: 24rem;
+}
+.stakes button {
+  width: 100%;
+  margin: 0;
+  padding: .4rem .1rem;
+  min-height: 48px;
+  background: #102838;
+  color: #fff1d2;
+  border: 2px solid #977749;
+}
+.stakes button[aria-pressed=true] {
+  background: #ffcd80;
+  color: #321708;
+  border-color: #fff1d2;
+}
+.stakes button[aria-pressed=true]::before { content: "✓ " }
+.stakes span { display: block; font-size: .75rem; font-weight: normal }
+.stakes + .choices { margin-top: .5rem }
+
+#whole-show { padding-block: .45rem; background: #ffcf82 }
+#show-details { display: block; font-size: .79em; font-weight: normal }
+.act-label {
+  display: block;
+  color: #ffda99;
+  font-size: .72rem;
+  font-weight: bold;
+  letter-spacing: .13em;
+  margin-bottom: .35em;
+}
+@media (max-height: 640px) {
+  .intro:has(#whole-show) button { margin-block: .35rem; padding-block: .36rem }
+  .intro:has(#whole-show) .logo { font-size: 12svh }
+}
+
+@media (max-width: 480px) {
+  div.stakes + .choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem;
+  }
+  div.stakes + .choices button {
+    margin: 0;
+    padding: .5em .25em .5em 2em;
+    font-size: .95rem;
+  }
+  div.stakes + .choices button span { left: .3em }
+  section:has(div.stakes) h2 { font-size: 1.35rem }
 }

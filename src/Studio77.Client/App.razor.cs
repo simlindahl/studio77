@@ -12,12 +12,12 @@ public partial class App : IAsyncDisposable
     [Inject] private IJSRuntime JS { get; set; } = null!;
 
     private record Player(Guid Id, string Name, string Avatar, int Score, bool Connected, int? Award);
-    private record Receipt(int Answer);
+    private record Receipt(int Answer, bool Doubled = false);
     private record View(string Code, string Phase, Player[] Players, Guid? Me, bool Host,
         Guid? QuestionId, string? Kind, DateTimeOffset? Deadline, Receipt? Receipt,
         int? CorrectAnswer, Guid[] Winners, int Number, int Count, string Prompt, string[] Options,
         string? Image, int QuestionSeconds, string? Explanation, string? Reaction, string? NextKind,
-        string? Memory, int ActNumber, int[]? Votes);
+        string? Memory, int ActNumber, int[]? Votes, bool FullShow);
     private record Session(string Code, string Key, View State);
     private record Ticket(string Code, string Key);
 
@@ -52,6 +52,8 @@ public partial class App : IAsyncDisposable
 
     private bool joining, online, busy, muted, prefilled;
     private int rehearsal;
+    private bool hasShow;
+    private bool doubled;
     private bool ValidCode => code.Length == 6 && code[0] != '0' && code.All(char.IsAsciiDigit);
     private bool CodeError => code.Length > 0 && !ValidCode;
     private bool CanJoin => online && !busy && ValidCode && !string.IsNullOrWhiteSpace(name);
@@ -80,7 +82,7 @@ public partial class App : IAsyncDisposable
     {
         var query = System.Web.HttpUtility.ParseQueryString(new Uri(Nav.Uri).Query);
         code = query["rum"] ?? "";
-        rehearsal = query["akt"] switch { "1" => 1, "2" => 2, "3" => 3, _ => 0 };
+        rehearsal = query["akt"] switch { "1" => 1, "2" => 2, "3" => 3, "4" => 4, _ => 0 };
         joining = code.Length > 0;
         prefilled = ValidCode;
         hub = new HubConnectionBuilder().WithUrl(Nav.ToAbsoluteUri("show")).Build();
@@ -101,7 +103,7 @@ public partial class App : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (view is { Host: false, ActNumber: 3 } mobile)
+        if (view is { Host: false } mobile && (mobile.FullShow || mobile.ActNumber is 3 or 4))
         {
             var step = (mobile.Code, mobile.Phase, mobile.Number);
             if (directed != step)
@@ -166,6 +168,11 @@ public partial class App : IAsyncDisposable
                 {
                     await hub.StartAsync(lifetime.Token);
                     await SyncClock();
+                    if (ticket is null && !joining)
+                    {
+                        try { hasShow = await hub.InvokeAsync<bool>("HasShow", lifetime.Token); }
+                        catch (Microsoft.AspNetCore.SignalR.HubException) { hasShow = false; }
+                    }
                 }
                 if (ticket is not null)
                     await Enter(await hub.InvokeAsync<Session>("Resume", ticket.Code, ticket.Key));
@@ -210,6 +217,7 @@ public partial class App : IAsyncDisposable
 
     private void Update(View state)
     {
+        if (view?.QuestionId != state.QuestionId) doubled = false;
         if (view?.QuestionId != state.QuestionId || view?.Phase != state.Phase || view?.Prompt != state.Prompt)
         {
             announcement = Announce(state);
@@ -244,8 +252,10 @@ public partial class App : IAsyncDisposable
         1 => "CreateFirstAct",
         2 => "CreateSecondAct",
         3 => "CreateThirdAct",
+        4 => "CreateFourthAct",
         _ => "Create"
     })));
+    private Task CreateShow() => Run(async () => await Enter(await hub.InvokeAsync<Session>("CreateShow")));
     private Task CreateEncore() => Run(async () => await Enter(await hub.InvokeAsync<Session>("CreateEncore")));
     private void ClearError() => error = null;
 
@@ -279,14 +289,23 @@ public partial class App : IAsyncDisposable
 
     private Task Start() => Run(() => hub.InvokeAsync("Advance"));
 
-    private static string FirstRound(View state) => RoundTitle(state.ActNumber switch { 1 => "five", 2 => "intro", 3 => "bluff", _ => "picture" });
+    private static string FirstRound(View state) => RoundTitle(state.ActNumber switch { 1 => "five", 2 => "intro", 3 => "bluff", 4 => "risk", _ => "picture" });
+
+    private static string NextAct(int finished) => finished switch
+    {
+        1 => "Minnesmaskinen",
+        2 => "Vänner och fiender",
+        3 => "Allt står på spel",
+        _ => ""
+    };
 
     private static string Announce(View state) => state.Phase switch
     {
+        "interval" => $"Paus. Nästa akt är {NextAct(state.ActNumber)}.",
         "welcome" => $"Rune hälsar välkommen. Först ut är {FirstRound(state)}.",
         "five" when state.Prompt.Length == 0 => state.Host ? "Kom ihåg det du ser på TV:n." : "Titta på TV:n.",
-        "five" or "picture" or "intro" or "timeline" or "connection" or "bluff" or "majority" or "room" or "closest" or "final" =>
-            $"Fråga {state.Number}. {state.Prompt} {(state.Kind == "final" ? 200 : 100)} poäng.",
+        "five" or "picture" or "intro" or "timeline" or "connection" or "bluff" or "majority" or "room" or "risk" or "duel" or "last" or "closest" or "final" =>
+            $"Fråga {state.Number}. {state.Prompt} {Points(state.Kind)} poäng.",
         "reveal" when state.CorrectAnswer is int answer =>
             $"Rätt svar på fråga {state.Number} är {AnswerText(state, answer)}.",
         "reveal" => "Ingen vinnare.",
@@ -297,6 +316,7 @@ public partial class App : IAsyncDisposable
 
     private static string NextScene(View state) => state.NextKind switch
     {
+        null when state.FullShow && state.ActNumber < 4 => "Paus",
         null => "Prisutdelning",
         var next when next == state.Kind => "Nästa fråga",
         _ => RoundTitle(state.NextKind)
@@ -304,6 +324,9 @@ public partial class App : IAsyncDisposable
 
     private static string RoundTitle(string? kind) => kind switch
     {
+        "risk" => "Riskkapital",
+        "duel" => "Duellen",
+        "last" => "Sista ordet",
         "bluff" => "Bluffmakaren",
         "majority" => "Majoriteten",
         "room" => "Vem i rummet",
@@ -316,6 +339,18 @@ public partial class App : IAsyncDisposable
         "final" => "Minifinal",
         _ => "Nästa fråga"
     };
+
+    private static string Points(string? kind) => kind switch
+    {
+        "risk" or "duel" => "100 eller 200",
+        "last" or "final" => "200",
+        _ => "100"
+    };
+
+    private static string OwnAnswer(View state, Receipt receipt) =>
+        AnswerText(state, receipt.Answer) + (state.Kind == "risk" ? receipt.Doubled ? " · Dubbel" : " · Säkert" : "");
+
+    private static string AwardText(int award) => award >= 0 ? $"+{award}" : award.ToString();
 
     private static string FinalStakes(Player first, Player second) =>
         Math.Abs(first.Score - second.Score) switch
@@ -347,7 +382,8 @@ public partial class App : IAsyncDisposable
         ClearError();
         try
         {
-            var receipt = await hub.InvokeAsync<Receipt?>("Submit", question, answer);
+            var method = view.Kind == "risk" && doubled ? "SubmitDouble" : "Submit";
+            var receipt = await hub.InvokeAsync<Receipt?>(method, question, answer);
             if (view?.QuestionId != question || view.Receipt != null) return;
             if (receipt != null) view = view with { Receipt = receipt };
             else if (view.Phase == view.Kind) error = "Svaret togs inte emot.";
@@ -374,7 +410,7 @@ public partial class App : IAsyncDisposable
 
     private async Task Restart()
     {
-        var act = view is { Host: true } host ? host.ActNumber : 0;
+        var act = view is { Host: true, FullShow: false } host ? host.ActNumber : 0;
         await Forget();
         Nav.NavigateTo(act > 0 ? Nav.BaseUri + $"?akt={act}" : Nav.BaseUri, true);
     }

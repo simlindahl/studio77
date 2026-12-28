@@ -13,16 +13,22 @@
     {
         <div class="logo" aria-hidden="true">77</div>
         <h1>Välkommen till studion</h1>
-        <p>En TV, @(rehearsal == 3 ? "2–16 mobiler" : "två mobiler") och @(rehearsal > 0 ? "15" : "tio") minuter med Rune.</p>
+        <p>@(rehearsal > 0 ? $"En TV, {(rehearsal >= 3 ? "2–16 mobiler" : "två mobiler")} och 15 minuter med Rune." : hasShow ? "Skapa ett tiominutersspel för två eller välj en helkväll." : "En TV, två mobiler och Rune.")</p>
         <button disabled="@(!online || busy)" @onclick="Create">@(rehearsal > 0 ? $"Repetera akt {rehearsal}" : "Skapa spel")</button>
         <button class="ghost" @onclick="() => joining = true">Gå med på mobilen</button>
+        @if (rehearsal == 0 && hasShow)
+        {
+            <button id="whole-show" disabled="@(!online || busy)" aria-label="Spela hela kvällen" aria-describedby="show-details" @onclick="CreateShow">
+                Spela hela kvällen <span id="show-details">2–16 spelare · 4 × 15 min</span>
+            </button>
+        }
         <button class="encore" disabled="@(!online || busy)" @onclick="CreateEncore">Spela extranumret</button>
     }
     else
     {
         <h1>Ta plats!</h1>
         <form class="join" @onsubmit="Join" @onsubmit:preventDefault>
-            <label>Ditt namn@(rehearsal == 3 ? " · välj ett unikt namn" : "")
+            <label>Ditt namn@(rehearsal is 3 or 4 ? " · välj ett unikt namn" : "")
                 <input maxlength="24" autocomplete="nickname" enterkeyhint="@(prefilled ? "go" : "next")"
                        @bind="name" @bind:event="oninput" autofocus />
             </label>
@@ -57,7 +63,7 @@
 else
 {
     var state = view;
-    var party = state.ActNumber == 3;
+    var party = state.FullShow || state.ActNumber is 3 or 4;
     var compact = party && !state.Host && state.Players.Length > 4;
     var picture = state.Kind == "picture";
     var five = state.Kind == "five";
@@ -70,8 +76,12 @@ else
         <audio id="prize" preload="auto" src="pris.mp3"></audio>
         <div id="monitor"></div>
     }
-    <div class="@(state.Host || lobby || reveal || result ? "stage" : "") @(party ? "party" : "") @(party && state.Players.Length > 4 ? "crowd" : "")">
+    <div class="@(state.Host || lobby || reveal || result || state.Phase == "interval" ? "stage" : "") @(party ? "party" : "") @(party && state.Players.Length > 4 && state.Phase != "welcome" ? "crowd" : "")">
     <section>
+    @if (state.FullShow)
+    {
+        <span class="act-label">AKT @state.ActNumber / 4</span>
+    }
     @if (lobby)
     {
         var connected = state.Players.Count(p => p.Connected);
@@ -101,6 +111,22 @@ else
         <h1>@(state.Host ? "Välkommen!" : "Titta på TV:n")</h1>
         <p>Först ut · @FirstRound(state)</p>
     }
+    else if (state.Phase == "interval")
+    {
+        <h1>Paus</h1>
+        <p>Härnäst</p>
+        <h2>@NextAct(state.ActNumber)</h2>
+        @if (state.Host)
+        {
+            var waiting = state.Players.Count(p => p.Connected) < 2;
+            @if (waiting) { <p>Väntar på minst två anslutna spelare.</p> }
+            <button id="next-act" data-act="@(state.ActNumber + 1)" disabled="@(busy || !online || waiting)" @onclick="Start">Starta akt @(state.ActNumber + 1)</button>
+        }
+        else
+        {
+            <p>Värden startar nästa akt.</p>
+        }
+    }
     else if (result)
     {
         <small>★ PRISUTDELNING ★</small>
@@ -112,7 +138,7 @@ else
         <button @onclick="Restart">Till starten</button>
         @if (state.Host)
         {
-            <p class="episode-tip">@(state.ActNumber > 0 ? "På startsidan kan du repetera akten igen." : "På startsidan kan du välja extranumret.")</p>
+            <p class="episode-tip">@(state.FullShow ? "Tack för en helkväll i studion!" : state.ActNumber > 0 ? "På startsidan kan du repetera akten igen." : "På startsidan kan du välja extranumret.")</p>
         }
     }
     else
@@ -135,7 +161,7 @@ else
         }
         else
         {
-            <small>@RoundTitle(state.Kind).ToUpperInvariant() · @(state.Kind == "final" ? 200 : 100) POÄNG</small>
+            <small>@RoundTitle(state.Kind).ToUpperInvariant() · @Points(state.Kind).ToUpperInvariant() POÄNG</small>
         }
         @if (memorizing)
         {
@@ -181,6 +207,14 @@ else
                 }
             </div>
         }
+        @if (!reveal && state.Kind == "risk" && state.Host)
+        {
+            <p class="rules">Säkert ger 100 poäng vid rätt och 0 vid fel. Dubbel ger 200 vid rätt och −100 vid fel.</p>
+        }
+        @if (!reveal && state.Kind == "duel")
+        {
+            <p class="rules">Ensam om rätt svar? 200 poäng. Har flera rätt får ni 100 var.</p>
+        }
         @if (!reveal && state.Kind is "majority" or "room")
         {
             <p class="rules">@(state.Kind == "room" ? "Flest röster vinner. Du får rösta på dig själv." : "Välj det som får mer än hälften av rösterna.") Minst två röster. Lika ger inga poäng.</p>
@@ -204,7 +238,7 @@ else
             {
                 <div class="comparison" role="status">
                     <p class="my-answer">@(state.Receipt is { } own
-                        ? $"Ditt svar · {AnswerText(state, own.Answer)}" : "Inget svar")</p>
+                        ? $"Ditt svar · {OwnAnswer(state, own)}" : "Inget svar")</p>
                     @if (state.Options.Length == 0 && state.CorrectAnswer is int correct && state.Receipt is { } submitted)
                     {
                         var distance = Math.Abs((long)submitted.Answer - correct);
@@ -218,7 +252,7 @@ else
         {
             @if (state.Receipt is { } receipt)
             {
-                <p class="locked" role="status">Svar låst · @AnswerText(state, receipt.Answer)</p>
+                <p class="locked" role="status">Svar låst · @OwnAnswer(state, receipt)</p>
             }
             else if (pendingQuestion == question)
             {
@@ -226,6 +260,17 @@ else
             }
             else if (state.Options.Length > 0)
             {
+                @if (state.Kind == "risk")
+                {
+                    <div class="stakes" role="group" aria-label="Välj insats före svaret">
+                        <button aria-pressed="@(!doubled ? "true" : "false")" aria-label="Säkert" aria-describedby="safe-points" @onclick="() => doubled = false">
+                            Säkert <span id="safe-points">Rätt +100 · Fel 0</span>
+                        </button>
+                        <button aria-pressed="@(doubled ? "true" : "false")" aria-label="Dubbel" aria-describedby="double-points" @onclick="() => doubled = true">
+                            Dubbel <span id="double-points">Rätt +200 · Fel −100</span>
+                        </button>
+                    </div>
+                }
                 <div class="choices" @key="question">
                 @for (int i = 0; i < state.Options.Length; i++)
                 {
@@ -255,13 +300,13 @@ else
     </section>
     @if (compact && reveal && state.Players.FirstOrDefault(p => p.Id == state.Me) is { } me)
     {
-        <p class="own-score">+@me.Award poäng · Du har @me.Score totalt</p>
+        <p class="own-score">@AwardText(me.Award ?? 0) poäng · Du har @me.Score totalt</p>
     }
     else if (compact && lobby)
     {
         <p>@state.Players.Count(p => p.Connected) av 16 platser anslutna</p>
     }
-    else if (state.Host || lobby || reveal || result)
+    else if ((state.Host || lobby || reveal || result || state.Phase == "interval") && !(state.Phase == "welcome" && state.Players.Length > 4))
     {
         <aside>
             <small>@(lobby ? "I STUDION" : "STÄLLNING")</small>
@@ -272,7 +317,7 @@ else
                     <span>@player.Avatar @player.Name @(state.Me == player.Id ? "(du)" : "")</span>
                     @if (reveal && player.Award is int award)
                     {
-                        <b class="award" aria-label="@($"{award} poäng på frågan")">+@award</b>
+                        <b class="award" aria-label="@($"{award} poäng på frågan")">@AwardText(award)</b>
                     }
                     <strong>@(!player.Connected ? "Paus" : lobby ? "Klar" : player.Score.ToString())</strong>
                 </div>

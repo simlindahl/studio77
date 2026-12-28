@@ -70,6 +70,12 @@ window.studio = (() => {
             window.studioIntro.play(introId, muted);
             return;
         }
+        const nextAct = event.target.closest("#next-act:enabled");
+        if (nextAct) {
+            sound?.unlock();
+            if (nextAct.dataset.act === "2") window.studioIntro.unlock();
+            return;
+        }
         if (!event.target.closest("#start:enabled")) return;
         started = true;
         sound?.unlock();
@@ -87,7 +93,7 @@ window.studio = (() => {
             window.studioIntro.unlock();
             return;
         }
-        if (currentAct === 3) return;
+        if (currentAct >= 3) return;
         const greeting = monitor.querySelector("video") || clip(monitor, "rune.webm", "greeting");
         greeting.currentTime = 0;
         greeting.play().catch(() => greeting.remove());

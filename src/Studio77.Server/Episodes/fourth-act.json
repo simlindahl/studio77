@@ -1,0 +1,214 @@
+[
+  {
+    "kind": "Risk",
+    "prompt": "På skylten står 1977. Jag får byta plats på två siffror en gång. Vilket är det största tal jag kan få?",
+    "options": [
+      "9771",
+      "9177",
+      "9717",
+      "7971"
+    ],
+    "answer": 1,
+    "explanation": "9177. Byt plats på ettan och nian. Vi har gott om tid till premiären."
+  },
+  {
+    "kind": "Risk",
+    "prompt": "Fem musiker spelar var sitt solo på två minuter. Mellan varje par av solon i följd är det 30 sekunders tystnad. Hur lång är hela sviten?",
+    "options": [
+      "10 min",
+      "11 min",
+      "12 min 30 s",
+      "12 min"
+    ],
+    "answer": 3,
+    "explanation": "12 minuter. Fem solon och fyra pauser. Den sista tystnaden är publikens."
+  },
+  {
+    "kind": "Risk",
+    "prompt": "I min låda finns strumpor i tre färger, tio av varje. Hur många måste jag ta i mörkret för att säkert få två i samma färg?",
+    "options": [
+      "4",
+      "3",
+      "6",
+      "11"
+    ],
+    "answer": 0,
+    "explanation": "Fyra. Den fjärde måste matcha någon av de tre om alla tre har olika färg. Storleken är en annan fråga."
+  },
+  {
+    "kind": "Risk",
+    "prompt": "Britt går på scen före Bo men efter Siv. Jag går på direkt efter Siv. Vi är bara fyra. Vem går på som trea?",
+    "options": [
+      "Siv",
+      "Rune",
+      "Britt",
+      "Bo"
+    ],
+    "answer": 2,
+    "explanation": "Britt. Först Siv, sedan jag, sedan Britt och sist Bo. Bo har hunnit hem emellan."
+  },
+  {
+    "kind": "Risk",
+    "prompt": "Min studioklocka går 2 minuter för fort per verklig timme. Den visar rätt kl. 18.00. Vad visar den när rätt tid är 20.30?",
+    "options": [
+      "20.32",
+      "20.34",
+      "20.36",
+      "20.35"
+    ],
+    "answer": 3,
+    "explanation": "20.35. Två och en halv timme ger fem extra minuter. De dras från min rast."
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vilket inslag tar längst tid?",
+    "options": [
+      "90 sekunder",
+      "1 minut 35 sekunder"
+    ],
+    "answer": 1,
+    "explanation": "95 sekunder. Fem sekunder räcker gott till ett extranummer på triangel."
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vilket ord har flest bokstäver?",
+    "options": [
+      "Mustasch",
+      "Antenn"
+    ],
+    "answer": 0,
+    "explanation": "Mustasch. Åtta mot sex. Äntligen en gren jag tränat för."
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vi spolar bakåt tre år från 1977. Var hamnar vi?",
+    "options": [
+      "1974",
+      "1980"
+    ],
+    "answer": 0,
+    "explanation": "1974. Samma kavaj."
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vilken ton står sist i raden do, mi, sol, mi?",
+    "options": [
+      "Sol",
+      "Mi"
+    ],
+    "answer": 1,
+    "explanation": "Mi. Solen gick ner på tredje tonen."
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vilket tal blir jämnt om du lägger till ett?",
+    "options": [
+      "76",
+      "77"
+    ],
+    "answer": 1,
+    "explanation": "77 blir 78. Vi behåller ändå namnet på studion."
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vilket ord blir likadant baklänges?",
+    "options": [
+      "Pop",
+      "Jazz"
+    ],
+    "answer": 0,
+    "explanation": "Pop. Till och med när bandet går baklänges."
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vilket är billigast per biljett?",
+    "options": [
+      "Två för 18 kr",
+      "Tre för 24 kr"
+    ],
+    "answer": 1,
+    "explanation": "Tre för 24. Åtta kronor styck. Ta med två bekanta."
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vem står närmast micken om Siv står 7 dm bort och Bo 75 cm bort?",
+    "options": [
+      "Siv",
+      "Bo"
+    ],
+    "answer": 0,
+    "explanation": "Siv. Fem centimeter avgör vem som får sjunga versen."
+  },
+  {
+    "kind": "Last",
+    "prompt": "Vilket ord avslutar både trum… och fisk… och kan vara en liten kvist?",
+    "options": [
+      "slag",
+      "pinne",
+      "skinn",
+      "ben"
+    ],
+    "answer": 1,
+    "explanation": "Trumpinne och fiskpinne. Jag ser helst att ni håller isär dem vid middagen."
+  },
+  {
+    "kind": "Last",
+    "prompt": "Vilket ord avslutar både skiv… och fotbolls… och kan sitta på bänken?",
+    "options": [
+      "plan",
+      "bolag",
+      "hylla",
+      "spelare"
+    ],
+    "answer": 3,
+    "explanation": "Skivspelare och fotbollsspelare. Bara den ena får gult kort."
+  },
+  {
+    "kind": "Last",
+    "prompt": "Vilket ord avslutar både musik… och skol… och har sidor att bläddra i?",
+    "options": [
+      "bok",
+      "blad",
+      "bo",
+      "bur"
+    ],
+    "answer": 0,
+    "explanation": "Musikbok och skolbok. Min har ett hundöra vid varje paus."
+  },
+  {
+    "kind": "Last",
+    "prompt": "Vilket ord avslutar både ton… och färg… och har steg men inga trappor?",
+    "options": [
+      "burk",
+      "art",
+      "skala",
+      "penna"
+    ],
+    "answer": 2,
+    "explanation": "Tonskala och färgskala. Jag övar på den första tills jag blir blå."
+  },
+  {
+    "kind": "Last",
+    "prompt": "Vilket ord avslutar både dans… och gummi… och håller ihop min sedelbunt?",
+    "options": [
+      "golv",
+      "kväll",
+      "bana",
+      "band"
+    ],
+    "answer": 3,
+    "explanation": "Dansband och gummiband. Det ena töjer mest på låtsluten."
+  },
+  {
+    "kind": "Last",
+    "prompt": "Vilket ord avslutar både sång… och natt… och har fjädrar och näbb?",
+    "options": [
+      "röst",
+      "fågel",
+      "kör",
+      "text"
+    ],
+    "answer": 1,
+    "explanation": "Sångfågel och nattfågel. Här i studion delar de loge."
+  }
+]

@@ -1,0 +1,35 @@
+# Spela hela kvällen
+
+Starta spelpaketet enligt [speltestet](speltest.md). Välj **Spela hela kvällen** på TV:n. Anslut 2–16 spelare eller lag med varsin mobil och olika namn. Använd alias. Ljudet kommer från TV:n.
+
+| Akt | Grenar | Omgångar |
+|---|---|---:|
+| [Ridån går upp](akt1.md) | Fem sekunder, Bit för bit, På håret | 22 |
+| [Minnesmaskinen](akt2.md) | Gissa introt, Före eller efter, Röda tråden | 20 |
+| [Vänner och fiender](akt3.md) | Bluffmakaren, Majoriteten, Vem i rummet | 15 |
+| Allt står på spel | Riskkapital, Duellen, Sista ordet | 19 |
+
+Varje akt pågår i 15 minuter. Mellan akterna stannar klockan och ställningen visas på alla skärmar. När minst två deltagare är anslutna kan värden välja **Starta akt 2**, **Starta akt 3** eller **Starta akt 4**. Även frånkopplade spelare behåller sina poäng. Vid avbrott kan deltagaren ladda om samma flik. Rummen ligger i minnet och försvinner om servern stängs.
+
+## Allt står på spel
+
+För ett separat prov av sista kvarten, öppna TV-adressen med `?akt=4`.
+
+- **Riskkapital** har fem frågor. Välj Säkert för 100 poäng vid rätt och noll vid fel. Välj Dubbel för 200 vid rätt och minus 100 vid fel. Första godkända svaret låser både val och insats. Nästa fråga börjar på Säkert.
+- **Duellen** har åtta frågor med två alternativ. Ensam rätt ger 200 poäng. Om flera svarar rätt får de 100 var. Svarshastigheten påverkar inte poängen.
+- **Sista ordet** har sex ordgåtor. Varje rätt svar ger 200 poäng.
+
+Ett uteblivet svar ger alltid noll. Flest poäng efter alla fyra akterna vinner. Vid lika högsta poäng delas segern.
+
+## Prov och begränsningar
+
+FullShowTests kör 1 000 spel med styrd tid. Deltagarantalet varierar mellan 2 och 16. En utsedd spelare svarar rätt genom alla 76 omgångar och dubblar i Riskkapital. En medspelare röstar likadant i omröstningarna. Provet kontrollerar 9 500 slutpoäng, återläsning av kvitton och att värden kan återansluta i varje paus. Det mäter inte nätbelastning eller hur roliga frågorna är.
+
+Webbläsarprovet använder den byggda klienten och en separat testserver med tidsstyrning. Det hoppar mellan akterna och kontrollerar bland annat uppspelning, satsning, förlust, återställning av insatsen och delad seger.
+
+```sh
+dotnet build tests/Studio77.Stage -c Release
+python tests/whole_show.py
+```
+
+Bygg först paketet enligt [README](../README.md) och installera testberoendena. En sammanhängande timme med människor återstår att prova. Anteckna särskilt när spelarna behöver hjälp, om pauserna fungerar och vilka frågor som går för snabbt eller känns utdragna.
