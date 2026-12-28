@@ -1,12 +1,28 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
 namespace Studio77.Domain;
 
-public record Segment(string Id, string Title, int Rounds, int AnswerSeconds, int RevealSeconds);
+public record Segment(string Id, string Title, int Rounds, int AnswerSeconds, int RevealSeconds, int WelcomeSeconds = 0);
 public record Act(string Title, Segment[] Segments);
-public record Cue(int ActNumber, string SegmentId, int Round, bool Reveal, int StartSecond, int EndSecond);
+public record Cue(int ActNumber, string SegmentId, int Round, bool Reveal, int StartSecond, int EndSecond, bool Welcome = false);
 
 public sealed class RunningOrder
 {
     private const int ActSeconds = 15 * 60;
+
+    public static RunningOrder Read(Stream input, out Act[] acts)
+    {
+        var settings = new JsonSerializerOptions(JsonSerializerDefaults.Web)
+        {
+            RespectRequiredConstructorParameters = true,
+            UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+            NumberHandling = JsonNumberHandling.Strict
+        };
+        acts = JsonSerializer.Deserialize<Act[]>(input, settings)
+            ?? throw new InvalidDataException("Körplanen saknas.");
+        return new RunningOrder(acts);
+    }
 
     public RunningOrder(Act[] acts)
     {
@@ -42,6 +58,12 @@ public sealed class RunningOrder
                     throw new InvalidDataException("Antal omgångar och tider måste vara positiva.");
                 }
 
+                if (segment.WelcomeSeconds < 0 || segment.WelcomeSeconds >= segment.RevealSeconds ||
+                    (segment.WelcomeSeconds > 0 && start != 0))
+                {
+                    throw new InvalidDataException("Öppningen måste ligga först och vara kortare än första facit.");
+                }
+
                 var roundSeconds = (long)segment.AnswerSeconds + segment.RevealSeconds;
                 if (segment.Rounds > (actEnd - start) / roundSeconds)
                 {
@@ -50,8 +72,15 @@ public sealed class RunningOrder
 
                 for (var round = 1; round <= segment.Rounds; round++)
                 {
+                    var end = start + segment.AnswerSeconds + segment.RevealSeconds;
+                    if (round == 1 && segment.WelcomeSeconds > 0)
+                    {
+                        var openingEnd = start + segment.WelcomeSeconds;
+                        cues.Add(new Cue(actNumber, segment.Id, round, false, start, openingEnd, Welcome: true));
+                        start = openingEnd;
+                    }
+
                     var reveal = start + segment.AnswerSeconds;
-                    var end = reveal + segment.RevealSeconds;
                     cues.Add(new Cue(actNumber, segment.Id, round, false, start, reveal));
                     cues.Add(new Cue(actNumber, segment.Id, round, true, reveal, end));
                     start = end;

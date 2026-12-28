@@ -17,6 +17,6 @@ Två avsnitt om tio minuter har tekniska prov. En tv och två separata mobiler i
 
 ## Produktionsplattform
 
-Första steget är en [körplan](korplan.md) med fyra akter. Körplanen kan repeteras i terminalen med paus och återstart från valfri sekund. Den ligger separat från pilotens två avsnitt. Tidsmodellen behöver kopplas till servern, spelets innehåll, kontrollvyerna och Rune. Först därefter kan de tolv grenarna provas i ett sammanhängande program. Stöd för upp till 16 deltagare, gruppbeta och verifierad leverans av 1.0 återstår.
+Första steget är en [körplan](korplan.md) med fyra akter. Körplanen kan repeteras i terminalen med paus och återstart från valfri sekund. Den ligger separat från pilotens två avsnitt. [Akt 1](akt1.md) använder nu körplanens tider i spelrummen. De nio grenarna i akt 2–4 behöver innehåll, regler och kontrollvyer innan hela programmet kan provas. Stöd för upp till 16 deltagare, gruppbeta och verifierad leverans av 1.0 återstår.
 
 Ändra inte pilotens facit för att fylla ut timmen. Bevara originalmaterial och ge nya frågor och spelmoment egna kontroller. Musikgrenar behöver klarerat material. Säkerställ återupptagning före längre speltest.

@@ -81,7 +81,7 @@ window.studio = (() => {
         greeting.play().catch(() => greeting.remove());
     }, true);
 
-    function direct(phase, number, silent, reaction, deadline, questionSeconds) {
+    function direct(phase, number, silent, reaction, deadline, questionSeconds, firstAct = false) {
         muted = silent;
         const monitor = document.getElementById("monitor");
         const prize = document.getElementById("prize");
@@ -115,7 +115,7 @@ window.studio = (() => {
                 return sound.ready;
             }).catch(() => {});
         }
-        const hasClip = number === 5 || number === 9 || reactions.has(reaction);
+        const hasClip = (!firstAct && (number === 5 || number === 9)) || reactions.has(reaction);
         sound?.direct(phase, number, deadline, questionSeconds, hasClip, silent);
 
         function cutaway(file, caption) {
@@ -139,8 +139,8 @@ window.studio = (() => {
             clip(monitor, "rune.webm", "greeting");
             return loading;
         } else if (phase === "reveal") {
-            if (number === 5) cutaway("bulle.webm");
-            else if (number === 9) cutaway("klipp.webm");
+            if (!firstAct && number === 5) cutaway("bulle.webm");
+            else if (!firstAct && number === 9) cutaway("klipp.webm");
             else if (reactions.has(reaction)) cutaway(reaction + ".webm", reactions.get(reaction));
         } else if (phase === "result") {
             prize.dataset.played = "true";

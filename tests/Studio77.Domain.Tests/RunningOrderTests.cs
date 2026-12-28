@@ -3,6 +3,33 @@ namespace Studio77.Domain.Tests;
 public class RunningOrderTests
 {
     [Fact]
+    public void Welcome_UsesOnlyFirstRevealTime()
+    {
+        var acts = FourActs();
+        var segments = acts[0].Segments;
+        segments[0] = segments[0] with { WelcomeSeconds = 5 };
+        var order = new RunningOrder(acts);
+        Assert.True(order.At(4)!.Welcome);
+        Assert.False(order.At(5)!.Welcome);
+        Assert.False(order.At(37)!.Reveal);
+        Assert.True(order.At(38)!.Reveal);
+        Assert.Equal(2, order.At(48)!.Round);
+        Assert.Equal(3600, order.Cues[^1].EndSecond);
+    }
+
+    [Theory]
+    [InlineData(0, -1)]
+    [InlineData(0, 15)]
+    [InlineData(1, 5)]
+    public void Welcome_RejectsInvalidLengthsAndLateOpenings(int index, int duration)
+    {
+        var acts = FourActs();
+        var segments = acts[0].Segments;
+        segments[index] = segments[index] with { WelcomeSeconds = duration };
+        Assert.Throws<InvalidDataException>(() => new RunningOrder(acts));
+    }
+
+    [Fact]
     public void At_EverySecondMatchesThePublishedCueAndItsHalfOpenInterval()
     {
         // Arrange

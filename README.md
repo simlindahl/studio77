@@ -8,6 +8,10 @@ Rune leder en svensk frågeshow från en miniatyrstudio i valnöt, mässing och 
 
 Spelrummet körs i ASP.NET Core med SignalR. Servern ordnar inkommande svar per rum och avgör tiden. Blazor WebAssembly visar kontrollerna och ett förinspelat klipp från Three.js visar Rune. Prova först med två mobiler, inklusive ett avbrott efter bekräftat svar.
 
+## Spela första akten
+
+Lägg till `?akt=1` i serverns adress på TV:n och välj **Repetera akt 1**. [Ridån går upp](docs/akt1.md) ger två spelare 22 frågor på 15 minuter med minnesprovet Fem sekunder, Bit för bit och På håret.
+
 ## Vägen till premiär
 
 Efter piloten följer verktyg för avsnitt, fyra akter på vardera 15 minuter, gruppbeta och premiär för 2 till 16 deltagare. Pauser ligger utanför speltiden.

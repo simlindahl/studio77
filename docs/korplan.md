@@ -43,4 +43,4 @@ Kör `bash tests/rehearsal.sh` efter Release-bygget för att prova paus, aktbyte
 
 ## Status
 
-Körplanen är en förhandskontroll för produktionen. Den lägger inga nya val på pilotens startsida. Nästa steg är att koppla varje gren till sina uppgifter, serverns regler, mobilens kontroller och TV:ns regi. Först därefter kan hela timmen spelas.
+[Första akten](akt1.md) är spelbar separat. Öppningen ligger i körplanen och tar fem sekunder från första facit. Det första svarsblocket på 18 sekunder innehåller fem sekunder för att memorera och tretton för att svara. Övriga tre akter finns ännu bara i körplanen.

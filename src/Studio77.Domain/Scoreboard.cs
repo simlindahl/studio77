@@ -6,7 +6,8 @@ public enum QuestionKind
 {
     Picture,
     Closest,
-    Final
+    Final,
+    Five
 }
 
 public sealed record AnswerReceipt(Guid QuestionId, Guid PlayerId, int Answer, DateTimeOffset ReceivedAt);
@@ -54,7 +55,7 @@ public sealed class Scoreboard
             throw new ArgumentOutOfRangeException(nameof(kind));
         }
 
-        if (kind == QuestionKind.Picture && correctAnswer is < 0 or > 3)
+        if (kind is QuestionKind.Picture or QuestionKind.Five && correctAnswer is < 0 or > 3)
         {
             throw new ArgumentOutOfRangeException(nameof(correctAnswer));
         }
@@ -85,7 +86,7 @@ public sealed class Scoreboard
             }
 
             if (question.Scores is not null || receivedAt >= question.Deadline ||
-                (question.Kind == QuestionKind.Picture && answer is < 0 or > 3))
+                (question.Kind is QuestionKind.Picture or QuestionKind.Five && answer is < 0 or > 3))
             {
                 return null;
             }
@@ -127,7 +128,7 @@ public sealed class Scoreboard
         {
             long Distance(AnswerReceipt receipt) => Math.Abs((long)receipt.Answer - correctAnswer);
 
-            var best = Kind == QuestionKind.Picture ? 0 : Answers.Values.Select(Distance).DefaultIfEmpty().Min();
+            var best = Kind is QuestionKind.Picture or QuestionKind.Five ? 0 : Answers.Values.Select(Distance).DefaultIfEmpty().Min();
             var points = Kind == QuestionKind.Final ? 200 : 100;
 
             return players.ToFrozenDictionary(player => player, player =>

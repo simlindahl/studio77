@@ -5,7 +5,7 @@ using Studio77.Domain;
 namespace Studio77.Server;
 
 public sealed record Question(QuestionKind Kind, int Answer, string Prompt, string Explanation,
-    string[]? Options = null, string? Image = null);
+    string[]? Options = null, string? Image = null, string? Memory = null);
 
 public static class Episode
 {
@@ -13,7 +13,7 @@ public static class Episode
 
     public static Question[] LoadEncore() => Read("encore.json");
 
-    private static Question[] Read(string file)
+    internal static Question[] Read(string file, bool requireFinal = true)
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Episodes", file);
         using var stream = File.OpenRead(path);
@@ -25,13 +25,13 @@ public static class Episode
         };
 
         var questions = JsonSerializer.Deserialize<Question[]>(stream, settings);
-        Validate(questions);
+        Validate(questions, requireFinal);
         return questions;
     }
 
-    public static void Validate([System.Diagnostics.CodeAnalysis.NotNull] Question[]? questions)
+    public static void Validate([System.Diagnostics.CodeAnalysis.NotNull] Question[]? questions, bool requireFinal = true)
     {
-        if (questions is not [.., { Kind: QuestionKind.Final }])
+        if (questions is not { Length: > 0 } || (requireFinal && questions[^1]?.Kind != QuestionKind.Final))
         {
             throw new InvalidDataException("A show must end with a final question.");
         }
@@ -50,7 +50,7 @@ public static class Episode
                 throw new InvalidDataException("Only the last question may be a final.");
             }
 
-            if (question.Kind != QuestionKind.Picture)
+            if (question.Kind is not (QuestionKind.Picture or QuestionKind.Five))
             {
                 continue;
             }
@@ -58,9 +58,10 @@ public static class Episode
             var options = question.Options;
             if (options is not { Length: 4 } || options.Any(string.IsNullOrWhiteSpace) ||
                 options.Select(option => option.Trim()).Distinct(StringComparer.OrdinalIgnoreCase).Count() != 4 ||
-                string.IsNullOrWhiteSpace(question.Image) || question.Answer is < 0 or > 3)
+                string.IsNullOrWhiteSpace(question.Kind == QuestionKind.Picture ? question.Image : question.Memory) ||
+                question.Answer is < 0 or > 3)
             {
-                throw new InvalidDataException($"Invalid picture question: {question.Prompt}");
+                throw new InvalidDataException($"Invalid multiple-choice question: {question.Prompt}");
             }
         }
     }

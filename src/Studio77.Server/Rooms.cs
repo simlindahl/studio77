@@ -9,10 +9,10 @@ public sealed record Player(Guid Id, string Name, string Avatar, int Score, bool
 public sealed record State(string Code, string Phase, Player[] Players, Guid? Me, bool Host, Guid? QuestionId,
     string? Kind, DateTimeOffset? Deadline, AnswerReceipt? Receipt, int? CorrectAnswer, Guid[] Winners,
     int Number, int Count, string Prompt, string[] Options, string? Image, int QuestionSeconds, string? Explanation,
-    string? Reaction, string? NextKind = null);
+    string? Reaction, string? NextKind = null, string? Memory = null, bool FirstAct = false);
 public sealed record Session(string Code, string Key, State State);
 
-public sealed class Rooms(TimeProvider clock, Timing timing, Question[] questions, Question[]? encore = null)
+public sealed class Rooms(TimeProvider clock, Timing timing, Question[] questions, Question[]? encore = null, FirstAct? firstAct = null)
 {
     private readonly Dictionary<string, Room> _rooms = [];
     private readonly Dictionary<string, Member> _connections = [];
@@ -21,10 +21,13 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
 
     public Session Create(string connection) => CreateRoom(connection, questions);
 
+    public Session CreateFirstAct(string connection) =>
+        CreateRoom(connection, firstAct?.Questions ?? throw new HubException("Akten är inte tillgänglig."), firstAct.Timings);
+
     public Session CreateEncore(string connection) =>
         CreateRoom(connection, encore ?? throw new HubException("Extranumret är inte tillgängligt."));
 
-    private Session CreateRoom(string connection, Question[] episode)
+    private Session CreateRoom(string connection, Question[] episode, Timing[]? schedule = null)
     {
         EnsureFree(connection);
         string code;
@@ -33,7 +36,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
             code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
         } while (_rooms.ContainsKey(code));
 
-        var room = new Room(code, episode, timing);
+        var room = new Room(code, episode, timing, schedule);
         _rooms.Add(code, room);
         return Connect(connection, new Member(room, null, "", ""));
     }
@@ -94,6 +97,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
         var member = Current(connection);
         var player = member.Id ?? throw new HubException("Värden kan inte svara.");
         var room = member.Room;
+        if (room.Memorizing && questionId == room.QuestionId) return null;
         var receipt = room.Board?.Submit(questionId, player, answer, clock.GetUtcNow());
         if (receipt is not null && questionId == room.QuestionId && member.Receipt is null)
         {
@@ -125,6 +129,8 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
             {
                 room.Next(deadline);
             }
+
+            room.CheckMemory(now);
         }
     }
 
@@ -177,8 +183,21 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
         public AnswerReceipt? Receipt { get; set; }
     }
 
-    private sealed class Room(string code, Question[] questions, Timing duration)
+    private sealed class Room(string code, Question[] questions, Timing fallback, Timing[]? schedule)
     {
+        private Timing Duration => schedule?[Math.Max(0, _index)] ?? fallback;
+        private DateTimeOffset? _memoryEnd;
+        public bool Memorizing => _memoryEnd.HasValue;
+
+        public void CheckMemory(DateTimeOffset now)
+        {
+            if (_memoryEnd <= now)
+            {
+                _memoryEnd = null;
+                Dirty = true;
+            }
+        }
+
         private readonly ReactionDirector? _director = questions.Length == 12 ? new() : null;
         private string? _reaction;
         private IReadOnlyDictionary<Guid, int>? _awards;
@@ -198,10 +217,11 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
         public void Next(DateTimeOffset start)
         {
             Dirty = true;
-            if (_phase == "lobby" && duration.WelcomeSeconds > 0)
+            _memoryEnd = null;
+            if (_phase == "lobby" && Duration.WelcomeSeconds > 0)
             {
                 _phase = "welcome";
-                Deadline = start.AddSeconds(duration.WelcomeSeconds);
+                Deadline = start.AddSeconds(Duration.WelcomeSeconds);
                 return;
             }
 
@@ -212,7 +232,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
                 _reaction = _director?.Choose(_index + 1, questions[_index].Kind, Board.Winners,
                     Players.All(player => player.Receipt is not null), scores.Values.All(points => points > 0));
                 _phase = "reveal";
-                Deadline = start.AddSeconds(duration.RevealSeconds - (_index == 0 ? duration.WelcomeSeconds : 0));
+                Deadline = start.AddSeconds(Duration.RevealSeconds - (_index == 0 ? Duration.WelcomeSeconds : 0));
                 return;
             }
 
@@ -230,8 +250,9 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
 
             var question = questions[++_index];
             _phase = _kind = question.Kind.ToString().ToLowerInvariant();
+            if (question.Kind == QuestionKind.Five) _memoryEnd = start.AddSeconds(5);
             QuestionId = Guid.NewGuid();
-            Deadline = start.AddSeconds(duration.QuestionSeconds);
+            Deadline = start.AddSeconds(Duration.QuestionSeconds);
             Board!.OpenQuestion(QuestionId.Value, question.Kind, question.Answer, Deadline.Value);
         }
 
@@ -246,13 +267,15 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
             return new State(Code, _phase, players, member.Id, member.Id is null, QuestionId, _kind,
                 Deadline, member.Receipt, _phase == "reveal" ? question?.Answer : null,
                 _phase == "result" ? Board!.Winners.ToArray() : [],
-                _index + 1, questions.Length, question?.Prompt ?? "", question?.Options ?? [],
+                _index + 1, questions.Length, Memorizing ? "" : question?.Prompt ?? "", Memorizing ? [] : question?.Options ?? [],
                 member.Id is null || _phase == "reveal" ? question?.Image : null,
-                duration.QuestionSeconds, _phase == "reveal" ? question?.Explanation : null,
+                Duration.QuestionSeconds, _phase == "reveal" ? question?.Explanation : null,
                 member.Id is null && _phase == "reveal" ? _reaction : null,
                 _phase == "reveal" && _index + 1 < questions.Length
                     ? questions[_index + 1].Kind.ToString().ToLowerInvariant()
-                    : null);
+                    : null,
+                (_phase == "reveal" || (Memorizing && member.Id is null)) ? question?.Memory : null,
+                schedule is not null);
         }
     }
 }

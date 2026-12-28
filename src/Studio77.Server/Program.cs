@@ -16,7 +16,7 @@ var original = Episode.Load(smoke);
 var encore = smoke ? null : Episode.LoadEncore();
 
 builder.Services.AddSignalR();
-builder.Services.AddSingleton(new Rooms(TimeProvider.System, timing, original, encore));
+builder.Services.AddSingleton(new Rooms(TimeProvider.System, timing, original, encore, smoke ? null : FirstAct.Load()));
 builder.Services.AddHostedService<ShowClock>();
 
 var app = builder.Build();

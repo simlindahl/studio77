@@ -13,8 +13,8 @@
     {
         <div class="logo" aria-hidden="true">77</div>
         <h1>Välkommen till studion</h1>
-        <p>En TV, två mobiler och tio minuter med Rune.</p>
-        <button disabled="@(!online || busy)" @onclick="Create">Skapa spel</button>
+        <p>En TV, två mobiler och @(rehearse ? "15" : "tio") minuter med Rune.</p>
+        <button disabled="@(!online || busy)" @onclick="Create">@(rehearse ? "Repetera akt 1" : "Skapa spel")</button>
         <button class="ghost" @onclick="() => joining = true">Gå med på mobilen</button>
         <button class="encore" disabled="@(!online || busy)" @onclick="CreateEncore">Spela extranumret</button>
     }
@@ -58,6 +58,8 @@ else
 {
     var state = view;
     var picture = state.Kind == "picture";
+    var five = state.Kind == "five";
+    var memorizing = state.Phase == "five" && state.Prompt.Length == 0;
     var reveal = state.Phase == "reveal";
     var result = state.Phase == "result";
     var lobby = state.Phase == "lobby";
@@ -90,7 +92,7 @@ else
     {
         <small>KVÄLLENS VÄRD · RUNE</small>
         <h1>@(state.Host ? "Välkommen!" : "Titta på TV:n")</h1>
-        <p>Först ut · Bit för bit</p>
+        <p>Först ut · @FirstRound(state)</p>
     }
     else if (result)
     {
@@ -103,15 +105,16 @@ else
         <button @onclick="Restart">Till starten</button>
         @if (state.Host)
         {
-            <p class="episode-tip">På startsidan kan du välja extranumret.</p>
+            <p class="episode-tip">@(state.FirstAct ? "På startsidan kan du repetera akten igen." : "På startsidan kan du välja extranumret.")</p>
         }
     }
     else
     {
         var (seconds, visible) = ReadClock(state);
+        var memorySeconds = Math.Max(0, seconds - state.QuestionSeconds + 5);
         <div class="cue">
             <small>FRÅGA @state.Number / @state.Count</small>
-            <strong>@(reveal ? "FACIT" : $"{seconds} s")</strong>
+            <strong>@(reveal ? "FACIT" : $"{(memorizing ? memorySeconds : seconds)} s")</strong>
         </div>
         <div class="reel" aria-hidden="true">
             @for (int i = 1; i <= state.Count; i++)
@@ -125,9 +128,27 @@ else
         }
         else
         {
-            <small>@(picture ? "BIT FÖR BIT" : state.Kind == "closest" ? "PÅ HÅRET" : "MINIFINAL") · @(state.Kind == "final" ? 200 : 100) POÄNG</small>
+            <small>@(five ? "FEM SEKUNDER" : picture ? "BIT FÖR BIT" : state.Kind == "closest" ? "PÅ HÅRET" : "MINIFINAL") · @(state.Kind == "final" ? 200 : 100) POÄNG</small>
         }
-        <h2>@state.Prompt</h2>
+        @if (memorizing)
+        {
+            @if (state.Host && memorySeconds > 0)
+            {
+                <h2 class="memory" aria-live="polite">@state.Memory</h2>
+            }
+            else
+            {
+                <h2>@(memorySeconds > 0 ? "Titta på TV:n" : "Frågan kommer …")</h2>
+            }
+        }
+        else
+        {
+            <h2>@state.Prompt</h2>
+            @if (reveal && five)
+            {
+                <p class="memory">@state.Memory</p>
+            }
+        }
         @if (state.Host && state.Phase == "final" && state.Players is [var first, var second])
         {
             <p class="stakes">@FinalStakes(first, second)</p>
@@ -157,7 +178,7 @@ else
                 <div class="comparison" role="status">
                     <p class="my-answer">@(state.Receipt is { } own
                         ? $"Ditt svar · {AnswerText(state, own.Answer)}" : "Inget svar")</p>
-                    @if (!picture && state.Receipt is { } submitted)
+                    @if (!picture && !five && state.Receipt is { } submitted)
                     {
                         var distance = Math.Abs((long)submitted.Answer - correct);
                         <span class="distance">@(distance == 0 ? "Mitt i prick!" : $"Avstånd · {distance}")</span>
@@ -166,7 +187,7 @@ else
             }
             <p class="comment">@state.Explanation</p>
         }
-        else if (!state.Host && state.QuestionId is Guid question)
+        else if (!state.Host && !memorizing && state.QuestionId is Guid question)
         {
             @if (state.Receipt is { } receipt)
             {
@@ -176,7 +197,7 @@ else
             {
                 <p class="pending" role="status">Väntar på kvitto …</p>
             }
-            else if (picture)
+            else if (picture || five)
             {
                 <div class="choices" @key="question">
                 @for (int i = 0; i < state.Options.Length; i++)

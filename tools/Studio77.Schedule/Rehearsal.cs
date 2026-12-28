@@ -20,7 +20,7 @@ internal static class Rehearsal
         while (state.Cue is { } cue)
         {
             var label = state.Phase == "paused" ? "Paus" : "Spelar";
-            var phase = cue.Reveal ? "Facit" : "Svar";
+            var phase = cue.Welcome ? "Välkomsthälsning" : cue.Reveal ? "Facit" : "Svar";
             Console.WriteLine($@"{state.Elapsed:mm\:ss}  {label} · Akt {cue.ActNumber} · {titles[cue.SegmentId]} · Omgång {cue.Round} · {phase}");
             if (state.Deadline.HasValue)
             {

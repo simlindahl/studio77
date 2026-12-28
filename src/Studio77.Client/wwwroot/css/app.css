@@ -415,3 +415,12 @@ aside { padding:1.25rem; border-radius:1rem; background:#071622bb; box-shadow:in
   .intro:has(.encore) button:first-of-type { grid-row: 1 }
   .intro:has(.encore) .ghost { grid-row: 2 }
 }
+
+.memory {
+  color: #ffda99;
+  font-weight: bold;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+h2.memory { font-size: clamp(1.6rem, 3.8vw, 3.6rem); line-height: 1.18 }
+p.memory { margin: .35em 0; line-height: 1.2 }

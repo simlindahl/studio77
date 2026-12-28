@@ -2,7 +2,7 @@
   {
     "title": "Ridån går upp",
     "segments": [
-      { "id": "five", "title": "Fem sekunder", "rounds": 10, "answerSeconds": 18, "revealSeconds": 12 },
+      { "id": "five", "title": "Fem sekunder", "rounds": 10, "welcomeSeconds": 5, "answerSeconds": 18, "revealSeconds": 12 },
       { "id": "picture", "title": "Bit för bit", "rounds": 6, "answerSeconds": 35, "revealSeconds": 15 },
       { "id": "closest", "title": "På håret", "rounds": 6, "answerSeconds": 35, "revealSeconds": 15 }
     ]
