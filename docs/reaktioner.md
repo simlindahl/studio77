@@ -1,5 +1,6 @@
 # Premium Labs III · Rune reagerar på spelet
 
+Den här rapporten beskriver det tysta försöket i fed39c0. För nuvarande talade reaktioner, se [Premium Labs IV](tajming.md).
 ## Försöksplan
 
 Utgångspunkt är 0864128, där Rune alltid hälsar välkommen, gör två fasta inhopp och avslutar kvällen. Jämför samma spelhistorik med och utan situationsstyrd regi. Mät träff när den efterfrågade händelsen syns och falskt utfall när den visas olämpligt. Referensen ger noll träffar och noll falska utfall. Jämför även en enkel regel som spelar en reaktion vid varje träff, utan hänsyn till scen eller tidigare visningar. Behåll utökad regi om alla positiva exempel får rätt reaktion, alla skydd fungerar och poängen är oförändrade. Detta är riktade beteendeprov. Om deltagarna uppskattar humorn måste undersökas separat.

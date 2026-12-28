@@ -1,6 +1,7 @@
-"""Published pilot on port 5188. Show__QuestionSeconds=3 Show__RevealSeconds=4."""
+"""Published pilot on port 5188. Show__QuestionSeconds=3 Show__RevealSeconds=5."""
 
 import os
+import subprocess
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -20,17 +21,47 @@ GUESSES = {
     11: (23, 25),
 }
 EXPECTED = {1: "jubel", 7: "vandning", 11: "lika"}
+SWITCH = {"jubel": 1.80, "vandning": 1.91, "lika": 2.11}
+LINES = {
+    "jubel": ("Båda rätt!", "Dubbel konfetti."),
+    "vandning": ("Ny ledare!", "Jag blinkade ju bara."),
+    "lika": ("Lika nära.", "Jag har mätt."),
+}
 OBSERVER = """
-window.starts = [];
-document.addEventListener("play", ({target: video}) => {
-    if (!(video instanceof HTMLVideoElement)) return;
-    const name = new URL(video.currentSrc || video.src).pathname;
-    if (!["/jubel.webm", "/vandning.webm", "/lika.webm"].includes(name)) return;
-    starts.push([name, document.querySelector(".cue small")?.textContent.trim(),
-        !!document.querySelector(".solution"), video.muted || video.volume === 0]);
-}, true);
+window.cuts = [];
+window.lines = {};
+window.scenes = [];
+for (const type of ["play", "ended", "error"]) {
+    document.addEventListener(type, ({target: media}) => {
+        if (!(media instanceof HTMLMediaElement)) return;
+        // The start button primes the prize audio while muted.
+        if (media.id === "prize" && !media.dataset.played) return;
+        const path = new URL(media.currentSrc || media.src).pathname;
+        cuts.push([type, path, media.muted || media.volume === 0]);
+        if (type === "play" && media.dataset.reaction)
+            scenes.push([path, document.querySelector(".cue small")?.textContent.trim(),
+                         !!document.querySelector(".solution")]);
+    }, true);
+}
+new MutationObserver(() => {
+    const video = document.querySelector("video[data-reaction]");
+    const caption = document.querySelector("#monitor .reaction");
+    if (!video || !caption) return;
+    const history = lines[video.dataset.reaction] ??= [];
+    if (history.at(-1)?.[0] !== caption.textContent)
+        history.push([caption.textContent, video.currentTime]);
+}).observe(document, {subtree: true, childList: true, characterData: true});
 """
 CLEAR = """() => !document.querySelector("video[data-reaction], .reaction")"""
+
+
+def verify_streams():
+    for name in LINES:
+        streams = subprocess.check_output([
+            "ffprobe", "-v", "error", "-rw_timeout", "5000000", "-show_entries",
+            "stream=codec_type", "-of", "csv=p=0", BASE + name + ".webm",
+        ], text=True, timeout=15).splitlines()
+        assert sorted(streams) == ["audio", "video"], (name, streams)
 
 
 def answer(page, value):
@@ -49,7 +80,11 @@ def verify_clip(tv, name):
             return v && v.currentSrc.endsWith("/" + name + ".webm") && !v.paused && v.currentTime > .35;
         }""", arg=name, timeout=3300)
     label = tv.locator("#monitor .reaction")
-    assert label.is_visible() and label.inner_text().strip(), name
+    first, second = LINES[name]
+    assert label.is_visible() and label.inner_text().strip() == first, name
+    tv.screenshot(path=OUTPUT / f"{name}-first.png")
+    tv.get_by_text(second, exact=True).wait_for(timeout=3400)
+    assert label.inner_text().strip() == second, name
     assert label.evaluate("""el => {
         const monitor = document.querySelector("#monitor").getBoundingClientRect();
         const video = document.querySelector("video[data-reaction]").getBoundingClientRect();
@@ -60,7 +95,10 @@ def verify_clip(tv, name):
             el.scrollHeight <= el.clientHeight + 1;
     }"""), name
     tv.screenshot(path=OUTPUT / f"{name}.png")
-    print(name, label.inner_text(), flush=True)
+    changes = tv.evaluate("name => window.lines[name]", name)
+    print(name, changes, flush=True)
+    assert [entry[0] for entry in changes] == [first, second]
+    assert changes[0][1] <= .1 and abs(changes[1][1] - SWITCH[name]) <= .1, changes
     playing = tv.locator("#monitor").bounding_box()
     tv.wait_for_function(CLEAR, timeout=3600)
     still = tv.locator("#monitor").bounding_box()
@@ -89,6 +127,9 @@ def run(browser):
         for page in [tv, a, b]:
             page.get_by_text(f"FRÅGA {i} / 12", exact=True).wait_for(timeout=10000)
             page.wait_for_function(CLEAR, timeout=500)
+        if i in (6, 8):
+            tv.locator("#sound").click()
+            tv.locator(f'#sound[aria-pressed="{str(i == 6).lower()}"]').wait_for()
         if i in GUESSES:
             for page, value in zip([a, b], GUESSES[i]):
                 answer(page, value)
@@ -104,14 +145,26 @@ def run(browser):
     tv.get_by_text("Kvällens vinnare").wait_for()
     assert tv.evaluate(CLEAR)
     assert tv.locator(".player strong").all_text_contents() == ["600", "500"]
-    starts = tv.evaluate("window.starts")
-    assert starts == [[f"/{name}.webm", f"FRÅGA {i} / 12", True, True]
-                      for i, name in EXPECTED.items()], starts
+    tv.wait_for_function("cuts.some(([e,f]) => e==='ended' && f==='/tack.webm')", timeout=16000)
+    scenes = tv.evaluate("window.scenes")
+    assert scenes == [[f"/{name}.webm", f"FRÅGA {i} / 12", True]
+                      for i, name in EXPECTED.items()], scenes
+    cuts = tv.evaluate("window.cuts")
+    expected = [["play", "/rune.webm", False]]
+    for file in ("jubel.webm", "bulle.webm", "vandning.webm", "klipp.webm",
+                 "lika.webm", "pris.mp3", "tack.webm"):
+        for event in ("play", "ended"):
+            expected.append([event, "/" + file, file == "vandning.webm"])
+    # The accelerated first question can interrupt the four-second greeting.
+    assert [e for e in cuts if e[:2] != ["ended", "/rune.webm"]] == expected, cuts
+    for mobile in (a, b):
+        assert not mobile.evaluate("window.mobileMedia")
     assert not errors, errors
-    print("Three silent host reactions, no mobile playback, clean transitions.", starts)
+    print("Three two-part captions, mute, unmute, fixed clips and prize sequence OK.", cuts)
 
 
 if __name__ == "__main__":
+    verify_streams()
     OUTPUT.mkdir(exist_ok=True, parents=True)
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))

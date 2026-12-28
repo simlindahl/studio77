@@ -1,14 +1,14 @@
 window.studio = (() => {
     let muted = false;
     const reactions = new Map([
-        ["jubel", "Båda rätt! Dubbel konfetti."],
-        ["lika", "Lika nära. Jag har mätt."],
-        ["vandning", "Ny ledare! Håll i hatten."]
+        ["jubel", { opening: "Båda rätt!", punchline: "Dubbel konfetti.", at: 1.80 }],
+        ["lika", { opening: "Lika nära.", punchline: "Jag har mätt.", at: 2.11 }],
+        ["vandning", { opening: "Ny ledare!", punchline: "Jag blinkade ju bara.", at: 1.91 }]
     ]);
 
     function mute(value) {
         muted = value;
-        document.querySelectorAll("#monitor video:not([data-reaction]), #prize").forEach(media => media.muted = value);
+        document.querySelectorAll("#monitor video, #prize").forEach(media => media.muted = value);
     }
 
     function clip(monitor, file, kind) {
@@ -56,19 +56,32 @@ window.studio = (() => {
             if (!monitor.isConnected || !monitor.offsetWidth) return;
             const video = clip(monitor, file, "cutaway");
             if (caption) {
-                video.muted = true;
                 video.dataset.reaction = reaction;
                 const line = document.createElement("span");
                 line.className = "reaction";
-                line.textContent = caption;
+                line.textContent = caption.opening;
                 line.setAttribute("role", "status");
                 monitor.append(line);
+
+                function syncLine() {
+                    if (!video.isConnected) return;
+                    if (video.currentTime >= caption.at) line.textContent = caption.punchline;
+                    else requestAnimationFrame(syncLine);
+                }
+                video.addEventListener("playing", syncLine, { once: true });
                 video.onended = video.onerror = () => {
                     video.remove();
                     line.remove();
                 };
             }
-            video.play().catch(video.onerror);
+            video.play().catch(error => {
+                if (caption && video.isConnected && !video.muted && error.name === "NotAllowedError") {
+                    video.muted = true;
+                    video.play().catch(video.onerror);
+                } else {
+                    video.onerror();
+                }
+            });
         }
 
         if (phase === "lobby") {
