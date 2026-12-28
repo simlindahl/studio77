@@ -7,6 +7,8 @@ public sealed class ShowHub(Rooms rooms) : Hub
 {
     public Session Create() => Run(rooms.Create);
 
+    public Session CreateEncore() => Run(rooms.CreateEncore);
+
     public Session Join(string code, string name, string avatar) =>
         Run(id => rooms.Join(id, code, name, avatar));
 

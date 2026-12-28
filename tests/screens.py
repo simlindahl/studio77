@@ -9,9 +9,13 @@ from playwright.sync_api import sync_playwright
 from zxingcpp import read_barcode
 from pilot import ANSWERS, CITIES
 
+encore = os.getenv("ENCORE") == "1"
+answers = (1, 3, 0, 2, 1, 84, 18, 125, 27, 42, 90, 777) if encore else ANSWERS
+labels = ("Radio", "Kamera", "Skrivmaskin", "Telefon", "Skivspelare") if encore else CITIES
+
 base = "http://127.0.0.1:5188/"
 full = os.getenv("FULL_SHOW") == "1"
-folder = Path("artifacts/full" if full else "artifacts/screens")
+folder = Path("artifacts/encore" if encore else "artifacts/full" if full else "artifacts/screens")
 folder.mkdir(exist_ok=True, parents=True)
 errors = []
 
@@ -38,7 +42,7 @@ with sync_playwright() as pw:
     tv.goto(base)
     tv.get_by_text("● DIREKT").wait_for()
     photo(tv, "start")
-    click(tv, "Skapa spel")
+    click(tv, "Spela extranumret" if encore else "Skapa spel")
     qr = read_barcode(Image.open(io.BytesIO(tv.locator(".qr").screenshot())))
     assert qr and qr.text == base + "?rum=" + tv.locator("h1").inner_text()
     for page, name in [(a, "Ada"), (b, "Bo")]:
@@ -56,16 +60,16 @@ with sync_playwright() as pw:
     print("Lobby seconds", monotonic() - start)
     tv.wait_for_function("document.querySelector('video')?.currentTime > .5")
     photo(tv, "rune")
-    for i, correct in enumerate(ANSWERS, 1):
+    for i, correct in enumerate(answers, 1):
         tv.get_by_text(f"FRÅGA {i} / 12", exact=True).wait_for()
         for page, wins in [(a, i % 2), (b, not i % 2)]:
-            if i <= len(CITIES):
-                city = CITIES[i-1]
-                page.get_by_role("button", name=city, exact=True).wait_for()
+            if i <= len(labels):
+                option = labels[i-1]
+                page.get_by_role("button", name=option, exact=True).wait_for()
                 if page == a:
                     photo(page, f"{i:02}-choices")
                 if wins:
-                    click(page, city)
+                    click(page, option)
                 else:
                     page.locator("section button").nth((correct + 1) % 4).click()
             else:
@@ -75,7 +79,7 @@ with sync_playwright() as pw:
         if i == 1:
             start = monotonic()
             a.reload()
-            a.get_by_text("Svar låst · Paris").wait_for()
+            a.get_by_text(f"Svar låst · {labels[0]}").wait_for()
             print("Resume seconds", monotonic() - start)
             tv.locator("video").wait_for(state="detached")
         photo(tv, f"{i:02}-question")
@@ -84,8 +88,10 @@ with sync_playwright() as pw:
             deviation = monotonic() - show_start - ((i - 1) * 50 + 35)
             print("Reveal deviation", i, round(deviation, 3))
             assert abs(deviation) < 2
-        if i <= len(CITIES):
+        if i <= len(labels):
             assert tv.locator(".scene").evaluate("img => img.naturalWidth > 0")
+        expected = labels[i-1] if i <= len(labels) else str(correct)
+        assert tv.locator(".solution").inner_text() == expected
         photo(tv, f"{i:02}-reveal")
         photo(b, f"{i:02}-mobile")
         print(i, tv.locator(".solution").inner_text())
@@ -102,6 +108,12 @@ with sync_playwright() as pw:
         assert page.evaluate("!document.querySelector('#prize')?.currentTime")
     photo(tv, "result")
     photo(a, "result-mobile")
+    if encore:
+        click(tv, "Till starten")
+        click(tv, "Skapa spel")
+        tv.locator(".qr").wait_for()
+        assert tv.locator("h1").inner_text() != qr.text.split("=")[-1]
+        assert tv.locator(".player").count() == 0
     assert not errors, errors
     browser.close()
     print("OK")

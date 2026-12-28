@@ -12,12 +12,17 @@ public sealed record State(string Code, string Phase, Player[] Players, Guid? Me
     string? Reaction, string? NextKind = null);
 public sealed record Session(string Code, string Key, State State);
 
-public sealed class Rooms(TimeProvider clock, Timing timing, Question[] questions)
+public sealed class Rooms(TimeProvider clock, Timing timing, Question[] questions, Question[]? encore = null)
 {
     private readonly Dictionary<string, Room> _rooms = [];
     private readonly Dictionary<string, Member> _connections = [];
 
-    public Session Create(string connection)
+    public Session Create(string connection) => CreateRoom(connection, questions);
+
+    public Session CreateEncore(string connection) =>
+        CreateRoom(connection, encore ?? throw new HubException("Extranumret är inte tillgängligt."));
+
+    private Session CreateRoom(string connection, Question[] episode)
     {
         EnsureFree(connection);
         string code;
@@ -26,7 +31,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
             code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
         } while (_rooms.ContainsKey(code));
 
-        var room = new Room(code, questions, timing);
+        var room = new Room(code, episode, timing);
         _rooms.Add(code, room);
         return Connect(connection, new Member(room, null, "", ""));
     }

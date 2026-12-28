@@ -53,7 +53,7 @@ public partial class App : IAsyncDisposable
     private bool CodeError => code.Length > 0 && !ValidCode;
     private bool CanJoin => online && !busy && ValidCode && !string.IsNullOrWhiteSpace(name);
     private (string Code, string Phase, int Number)? directed;
-    // One row of numbers per city. Each group of three uncovers one clue.
+    // One row of numbers per picture in the round. Each group of three uncovers one clue.
     private static readonly int[][] RevealOrder =
     [
         [2, 8, 10, 4, 7, 9, 1, 6, 11, 3, 5, 12],
@@ -189,6 +189,7 @@ public partial class App : IAsyncDisposable
     }
 
     private Task Create() => Run(async () => await Enter(await hub.InvokeAsync<Session>("Create")));
+    private Task CreateEncore() => Run(async () => await Enter(await hub.InvokeAsync<Session>("CreateEncore")));
     private void ClearError() => error = null;
 
     private void Back()

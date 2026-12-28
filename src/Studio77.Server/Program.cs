@@ -6,8 +6,12 @@ var timing = new Timing(builder.Configuration.GetValue("Show:QuestionSeconds", 3
 ArgumentOutOfRangeException.ThrowIfNegativeOrZero(timing.QuestionSeconds);
 ArgumentOutOfRangeException.ThrowIfNegativeOrZero(timing.RevealSeconds);
 
+var smoke = builder.Configuration.GetValue<bool>("Show:Smoke");
+var original = Episode.Load(smoke);
+var encore = smoke ? null : Episode.LoadEncore();
+
 builder.Services.AddSignalR();
-builder.Services.AddSingleton(new Rooms(TimeProvider.System, timing, Episode.Load(builder.Configuration.GetValue<bool>("Show:Smoke"))));
+builder.Services.AddSingleton(new Rooms(TimeProvider.System, timing, original, encore));
 builder.Services.AddHostedService<ShowClock>();
 
 var app = builder.Build();

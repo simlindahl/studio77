@@ -16,6 +16,7 @@
         <p>En TV, två mobiler och tio minuter med Rune.</p>
         <button disabled="@(!online || busy)" @onclick="Create">Skapa spel</button>
         <button class="ghost" @onclick="() => joining = true">Gå med på mobilen</button>
+        <button class="encore" disabled="@(!online || busy)" @onclick="CreateEncore">Spela extranumret</button>
     }
     else
     {
@@ -94,6 +95,10 @@ else
             <h2>@winner.Avatar @winner.Name</h2>
         }
         <button @onclick="Restart">Till starten</button>
+        @if (state.Host)
+        {
+            <p class="episode-tip">På startsidan kan du välja extranumret.</p>
+        }
     }
     else
     {
@@ -124,7 +129,7 @@ else
         @if (picture && (state.Host || reveal))
         {
             <div class="slide @(reveal ? "open" : "")">
-                <img class="scene" src="@state.Image" alt="En stad i kvällsljus" />
+                <img class="scene" src="@state.Image" alt="Bildledtråd till frågan" />
                 @if (!reveal)
                 {
                     var order = RevealOrder[(state.Number - 1) % RevealOrder.Length];

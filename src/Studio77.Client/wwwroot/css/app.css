@@ -386,3 +386,32 @@ aside { padding:1.25rem; border-radius:1rem; background:#071622bb; box-shadow:in
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.intro .encore {
+  min-height: 44px;
+  margin-block: 0;
+  padding-block: .4rem;
+  color: #ffda99;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.episode-tip { margin: .4rem 0 0; font-size: .9rem }
+@media (max-width:740px) and (max-height:640px) {
+  main:has(.encore) { padding-block: .75rem }
+  .intro .logo { font-size: 15svh }
+  .intro:has(.encore) h1 { margin-block: .2em }
+  .intro:has(.encore) p { margin-block: .65em }
+}
+@media (min-width:640px) and (max-height:480px) {
+  main:has(.encore) { padding-block: .5rem; min-height: 78svh }
+  .intro:has(.encore) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; align-items: center }
+  .intro .logo { font-size: 22svh }
+  .intro:has(.encore) h1 { font-size: 1.5rem; margin-block: .2em }
+  .intro:has(.encore) p { margin-block: .2em }
+  .intro:has(.encore) button { grid-column: 2; margin-block: .3rem }
+  .intro:has(.encore) button:first-of-type { grid-row: 1 }
+  .intro:has(.encore) .ghost { grid-row: 2 }
+}
