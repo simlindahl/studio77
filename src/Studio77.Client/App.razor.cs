@@ -52,7 +52,7 @@ public partial class App : IAsyncDisposable
 
     private bool joining, online, busy, muted, prefilled;
     private int rehearsal;
-    private bool hasShow;
+    private bool? hasShow;
     private bool doubled;
     private bool ValidCode => code.Length == 6 && code[0] != '0' && code.All(char.IsAsciiDigit);
     private bool CodeError => code.Length > 0 && !ValidCode;
@@ -168,11 +168,11 @@ public partial class App : IAsyncDisposable
                 {
                     await hub.StartAsync(lifetime.Token);
                     await SyncClock();
-                    if (ticket is null && !joining)
-                    {
-                        try { hasShow = await hub.InvokeAsync<bool>("HasShow", lifetime.Token); }
-                        catch (Microsoft.AspNetCore.SignalR.HubException) { hasShow = false; }
-                    }
+                }
+                if (ticket is null && hasShow is null && rehearsal == 0)
+                {
+                    try { hasShow = await hub.InvokeAsync<bool>("HasShow", lifetime.Token); }
+                    catch (Microsoft.AspNetCore.SignalR.HubException) { hasShow = false; }
                 }
                 if (ticket is not null)
                     await Enter(await hub.InvokeAsync<Session>("Resume", ticket.Code, ticket.Key));

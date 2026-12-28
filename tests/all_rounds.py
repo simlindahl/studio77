@@ -17,14 +17,28 @@ plan = json.loads(Path("shows/kvall.json").read_text())
 errors = []
 probe = os.getenv("FEEDBACK") in ("1", "delay")
 delayed = os.getenv("FEEDBACK") == "delay"
+mixed = os.getenv("MIXED") == "1"
 outages = os.getenv("OUTAGES") == "1"
 
 
-def play(server, browser):
-    tv, a, b = pages = [browser.new_page(viewport={"width": w, "height": h})
-                        for w, h in [(1280, 720), (390, 844), (320, 568)]]
+def play(server, pw):
+    chromium = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
+    left = pw.webkit.launch() if mixed else chromium
+    right = pw.firefox.launch() if mixed else chromium
+    print("Engines", [(b.browser_type.name, b.version) for b in (chromium, left, right)])
+    tv = chromium.new_page(viewport={"width": 1280, "height": 720})
+    a = left.new_page(viewport={"width": 390, "height": 844}, has_touch=mixed, is_mobile=mixed)
+    b = right.new_page(viewport={"width": 320, "height": 568}, has_touch=mixed)
+    pages = [tv, a, b]
+
+    def answer(phone, label):
+        if mixed:
+            phone.get_by_role("button", name=label, exact=True).tap()
+        else:
+            click(phone, label)
+
     for page in pages:
-        page.set_default_timeout(7000)
+        page.set_default_timeout(15000 if mixed else 7000)
         if probe:
             feedback.install(page, delayed)
         if outages:
@@ -75,14 +89,14 @@ def play(server, browser):
             for phone in (a, b):
                 if kind == "closest":
                     phone.get_by_label("Din gissning").fill(str(key if phone == a else key + 1))
-                    click(phone, "Lås svar")
+                    answer(phone, "Lås svar")
                 elif kind == "room":
-                    click(phone, "Ada")
+                    answer(phone, "Ada")
                 else:
                     if kind == "risk" and phone == a:
-                        click(phone, "Dubbel")
+                        answer(phone, "Dubbel")
                     pick = key if phone == a or kind == "majority" else (key+1) % len(item["options"])
-                    click(phone, item["options"][pick])
+                    answer(phone, item["options"][pick])
                 phone.locator(".locked").wait_for()
             if outages and kind == "risk" and n == 1:
                 disconnect(a, 10)
@@ -153,6 +167,6 @@ with subprocess.Popen(["dotnet", "tests/Studio77.Stage/bin/Release/net10.0/Studi
     try:
         assert host.stdout.readline().strip() == "ready"
         with sync_playwright() as pw:
-            play(host, pw.chromium.launch(executable_path=os.getenv("CHROMIUM")))
+            play(host, pw)
     finally:
         host.terminate()
