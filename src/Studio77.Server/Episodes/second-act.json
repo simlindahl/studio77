@@ -94,7 +94,7 @@
   {
     "kind": "Timeline",
     "answer": 1,
-    "prompt": "Ridån går upp 20.00. Jag ska in 8 minuter senare men är 5 minuter tidig. Går jag in före eller efter?",
+    "prompt": "Ridån går upp 20.00. Jag ska in 20.08 men är 5 minuter tidig. Går jag in före eller efter ridåöppningen?",
     "options": [
       "Före",
       "Efter"

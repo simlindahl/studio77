@@ -17,7 +17,7 @@ Numret anger akt och fråga. Kolumnerna visar original och kandidat inom samma f
 | 1.1 | Låt taxen bära skämtet i första facit så att poängen också hinns med. | 7 | 42 → 26 | −16 | Behåll. Hatten är röd och taxen sover. |
 | 1.3 | Stryk klockslaget så att läsaren hinner se mottagaren. | 5 | 46 → 32 | −14 | Behåll. Basisten får sillen. Prova om det blir för lätt. |
 | 1.17 | Förkorta måttenheten för att ge plats åt huvudräkning. | 35 | 105 → 80 | −25 | Behåll. 7 × 18 / 1,5 ger 84 koppar. |
-| 2.9 | Skriv tidsavstånd med siffror för att underlätta jämförelsen. | 18 | 134 → 112 | −22 | Behåll. Entré 20.03, efter ridåöppning. |
+| 2.9 | Skriv tidsavstånd med siffror för att underlätta jämförelsen. | 18 | 134 → 115 | −19 | Ange ridåöppningen som jämförelsepunkt. Entré 20.03. |
 | 2.12 | Lägg debutåret direkt i frågan för att minska omläsning. | 18 | 148 → 105 | −43 | Behåll. Våren 1976 kommer efter hösten 1975. |
 | 2.11 | Följ upp årtalen med en kortare formulering över midnatt. | 18 | 128 → 99 | −29 | Behåll. 00.04 är före 00.05. |
 | 3.13 | Ett konkret verb kan ge gruppen mer tid att diskutera. | 30 | 88 → 63 | −25 | Behåll. Gardinen finns kvar, nu gäller det sömnad. |
@@ -27,6 +27,12 @@ Numret anger akt och fråga. Kolumnerna visar original och kandidat inom samma f
 
 ## Kontroller och nästa prov
 
-Skriptet jämför 162 fönster, totalt 11 268 → 11 019 tecken. Det testar sju sekunders första facit, tretton sekunders första svarstid, tolv sekunders andra facit, en känd minnesscen och den sista frågan. En förlängd gren, fel gren och fel öppning ska var för sig underkännas. Semantik och humor bedömdes manuellt.
+Skriptet jämför 162 fönster, totalt 11 268 → 11 022 tecken. Det testar sju sekunders första facit, tretton sekunders första svarstid, tolv sekunders andra facit, en känd minnesscen och den sista frågan. En förlängd gren, fel gren och fel öppning ska var för sig underkännas. Semantik och humor bedömdes manuellt.
 
 Vid en illustrativ gräns på sex tecken per sekund ligger 8 → 6 frågor, 2 → 1 facit och 10 → 10 minnesscener över gränsen. Kortare text frigör potentiell lästid men kan också skapa väntan. Testa först om spelare hinner läsa minnesscenerna högt och om de hinner uppfatta ställningen vid första facit. I akt tre bör observatören skilja samtal från tyst väntan efter låsta röster. Mät detta separat i soffan innan ni justerar tider. Ingen deltagarstudie ingår i denna jämförelse.
+
+## Redaktionell efterkontroll
+
+I betapaketet löd sista meningen i 2.9 ”Går jag in före eller efter?”. Den som utgick från planerad entré fick motsatt svar mot den som utgick från ridåöppningen. I nästa version nämner frågan ridåöppningen uttryckligen. Entrétiden anges till 20.08. Rune går in fem minuter för tidigt och alltså tre minuter efter ridåöppningen. Förtydligandet kostar tre tecken jämfört med betan. Tabellen och totalsumman ovan gäller den nya texten.
+
+`AnswerKeyTests` kontrollerar sex sifferfrågor, åtta tidsföljder och fem riskfrågor med egna beräkningar eller separat angiven ordning. Testerna jämför med de valda alternativen i manus. De tolkar inte frågetext automatiskt. Vid redigering behöver även ledtrådarna och de andra svarsalternativen läsas igenom.
