@@ -1,15 +1,29 @@
 # STUDIO 77 – vägen till 1.0
 
-## Kontrollpunkt efter Premium Labs XVI–XX
+## Beta 3 · redo för speltest med publik
 
-[Betakoden](https://github.com/simlindahl/studio77/commit/5162d841c4a14d4e9d12e64667e2ed62eda1150d) och [godkänd CI](https://github.com/simlindahl/studio77/actions/runs/52340697006) är utgångspunkt för speltest. Den lokalt byggda Studio77-Betaprov.zip har versionsrad `80e1b246f57091a7c34cba12294a0b9e0f81b45c`. Båda kodrevisionerna har samma Git-träd `2c7a4f9c59db3ec2b7f049f29ec638ab96050958`. Den lokala zip-filens SHA-256 är `3b0180fd0f9c0f09bd016f4b93f406a83aa1ad20d3af3f750cfaa146d1bd32a7`.
+[PR 1–4 är mergade i main](https://github.com/simlindahl/studio77/commit/c061667532885831cd39052eed8cb2f7d74fabce). [CI för PR 4](https://github.com/simlindahl/studio77/actions/runs/52360397880) passerade. Vi har ingen separat bekräftad körning på merge-committen.
 
-| Steg | Status och nästa kontroll |
-|---|---|
-| Spelbar beta | 70 server- och 82 domäntester passerade. [Alla 76 frågor och tre nätavbrott](lab-20.md) genomförda med styrd tid. Två kortade pilotspel överlappade i 132 sekunder. |
-| Publikprov | [Pilot med två mobiler](speltest.md) och helkväll med riktiga deltagare saknas. Dokumentera hjälpbehov, hörbarhet och läsbarhet per akt. |
-| Gruppbeta | Jämför [Duellen](lab-17.md) med få och många spelare. Kontrollera förståelsen av delad röstning och poäng innan regeländring. |
-| Leverans | Öppna PR:er. Ingen extern driftmiljö vald. Verifiera den levererade versionen med QR, ljud, återanslutning och final i målmiljön före 1.0. |
+Det uppackade paketet `Studio77-Beta3.zip` användes för en sammanhängande timme med tre simulerade Chromium-vyer och ordinarie serverklocka. Paketets lokala revision är `b51b7964dc88b63ed453c14ee23e5a3d69672913`. SHA-256 är `ffcc450cc792e4a705ab5390550c5ed212eb19e58d17abb80f9312aa124d9b4d`. Spelkoden överensstämmer med main. Den sista ändringen i PR 4 gällde testets tidtagning och dokumentation. Körningen använde den tidigare avläsningen, utan simulerade avbrott och utan automatiska tidsgränser för avvikelsen.
+
+| Akt | Frågor | Aktlängd i sekunder | Median för facitavvikelse i sekunder | Största avvikelse i sekunder |
+|---|---:|---:|---:|---:|
+| 1 | 22 | 900,289 | 0,295 | 0,310 |
+| 2 | 20 | 900,292 | 0,298 | 0,324 |
+| 3 | 15 | 900,288 | 0,298 | 0,314 |
+| 4 | 19 | 900,290 | 0,295 | 0,306 |
+
+Alla 76 facit stämde på samtliga skärmar. Resultatet blev 9500 mot 1000. Avvikelserna inkluderar tiden för att kontrollera skärmarna. Aktlängderna inkluderar avläsning av paus eller vinnare och summeras till 3601,159 sekunder utan pauser. Sex olika intro hämtades en gång vardera med HTTP 206. Samtliga spelades till slutet vid åtta sekunder utan tyst läge. Den extra hämtning som underkände [Beta 2](helkvall.md) uteblev.
+
+### Kvar före 1.0
+
+1. Genomför [piloten](speltest.md) med två personer, två fysiska mobiler och en gemensam skärm enligt [M1-08](sandningsklart.md). Anteckna hjälptillfällen, hörbarhet, läsbarhet och tid för start och återanslutning.
+2. Spela hela kvällen med publik. Följ upp [läsbelastning](lab-16.md), [Duellen och röstningarna](lab-17.md), [Rune](lab-18.md) och [pauserna](lab-19.md). Notera vilket akt- och frågenummer varje observation gäller. Håll isär upplevelse och tekniska fel.
+3. Verifiera vald leveransmiljö med QR, ljud, återanslutning och final. Ingen extern driftmiljö är vald.
+
+## Tidigare kontrollpunkt efter Premium Labs XVI–XX
+
+[Betakoden](https://github.com/simlindahl/studio77/commit/5162d841c4a14d4e9d12e64667e2ed62eda1150d) klarade [76 frågor och tre nätavbrott](lab-20.md) med styrd tid. Två kortade pilotspel överlappade i 132 sekunder.
 
 ## Tidigare spelbar helkväll
 
