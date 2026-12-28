@@ -1,0 +1,60 @@
+using Microsoft.AspNetCore.SignalR;
+using Studio77.Domain;
+
+namespace Studio77.Server;
+
+public sealed class ShowHub(Rooms rooms) : Hub
+{
+    public Session Create() => Run(rooms.Create);
+
+    public Session Join(string code, string name, string avatar) =>
+        Run(id => rooms.Join(id, code, name, avatar));
+
+    public Session Resume(string code, string key) => Run(id => rooms.Resume(id, code, key));
+
+    public State Advance() => Run(rooms.Advance);
+
+    public State Read() => Run(rooms.Read);
+
+    public AnswerReceipt? Submit(Guid questionId, int? answer) =>
+        Run(id => rooms.Submit(id, questionId, answer));
+
+    public override Task OnDisconnectedAsync(Exception? exception)
+    {
+        lock (rooms)
+        {
+            rooms.Disconnect(Context.ConnectionId);
+        }
+
+        return base.OnDisconnectedAsync(exception);
+    }
+
+    private T Run<T>(Func<string, T> action)
+    {
+        lock (rooms)
+        {
+            rooms.Tick();
+            return action(Context.ConnectionId);
+        }
+    }
+}
+
+public sealed class ShowClock(Rooms rooms, IHubContext<ShowHub> hub) : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(100));
+        while (await timer.WaitForNextTickAsync(stoppingToken))
+        {
+            (string Connection, State State)[] updates;
+            lock (rooms)
+            {
+                rooms.Tick();
+                updates = rooms.Changes().ToArray();
+            }
+
+            await Task.WhenAll(updates.Select(update =>
+                hub.Clients.Client(update.Connection).SendAsync("State", update.State, stoppingToken)));
+        }
+    }
+}

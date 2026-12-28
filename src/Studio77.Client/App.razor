@@ -1,0 +1,117 @@
+<header><strong>STUDIO <b>77</b></strong><small>@(online ? "● DIREKT" : "ANSLUTER …")</small></header>
+<main>
+@if (view == null)
+{
+    <section class="intro">
+    @if (!joining)
+    {
+        <div class="logo" aria-hidden="true">77</div>
+        <h1>Välkommen till studion</h1>
+        <p>En TV, två mobiler och tio minuter med Rune.</p>
+        <button disabled="@(!online || busy)" @onclick="Create">Skapa spel</button>
+        <button class="ghost" @onclick="() => joining = true">Gå med på mobilen</button>
+    }
+    else
+    {
+        <h1>Ta plats!</h1>
+        <label>Rumskod<input maxlength="10" @bind="code" @bind:event="oninput" /></label>
+        <label>Ditt namn<input maxlength="24" @bind="name" @bind:event="oninput" /></label>
+        <fieldset><legend>Välj symbol</legend>
+        @foreach (var icon in Avatars)
+        {
+            <button aria-pressed="@(avatar == icon ? "true" : "false")" @onclick="() => avatar = icon">@icon</button>
+        }
+        </fieldset>
+        <button disabled="@(!online || busy || string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(code))" @onclick="Join">Gå med</button>
+        <button class="ghost" @onclick="() => joining = false">Tillbaka</button>
+    }
+    </section>
+}
+else
+{
+    var state = view;
+    var picture = state.Kind == "picture";
+    var reveal = state.Phase == "reveal";
+    var result = state.Phase == "result";
+    var lobby = state.Phase == "lobby";
+    @if (state.Host && (lobby || greeting))
+    {
+        <video class="@(greeting ? "greeting" : "")" src="rune.webm" preload="auto" playsinline aria-label="Rune hälsar välkommen"></video>
+    }
+    <div class="@(state.Host || lobby || reveal || result ? "stage" : "")">
+    <section>
+    @if (lobby)
+    {
+        @if (state.Host)
+        {
+            <small>SKANNA MED MOBILEN</small>
+            <img class="qr" src="@qr" alt="QR-kod för att gå med i spelrummet" />
+            <h1>@state.Code</h1>
+            <button id="start" disabled="@(busy || !online || state.Players.Count(p => p.Connected) < 2)" @onclick="Start">Starta showen</button>
+            @if (state.Players.Count(p => p.Connected) < 2) { <p>Två spelare behövs.</p> }
+        }
+        else
+        {
+            <small>RUM @state.Code</small>
+            <h1>Du är med!</h1>
+            <p>Håll ögonen på TV:n.</p>
+        }
+    }
+    else if (result)
+    {
+        <small>★ PRISUTDELNING ★</small>
+        <h1>@(state.Winners.Length > 1 ? "Delad seger!" : "Kvällens vinnare")</h1>
+        @foreach (var winner in state.Players.Where(p => state.Winners.Contains(p.Id)))
+        {
+            <h2>@winner.Avatar @winner.Name</h2>
+        }
+        <button @onclick="Restart">Till starten</button>
+    }
+    else
+    {
+        <small>@(picture ? "BIT FÖR BIT" : state.Kind == "closest" ? "PÅ HÅRET" : "MINIFINAL") · @(reveal ? "FACIT" : $"{Seconds} s")</small>
+        <h2>@(picture ? "I vilken stad är vi?" : state.Kind == "closest" ? "Hur många öre gick det på en svensk krona 1977?" : "Hur många stjärnor hade USA:s flagga 1977?")</h2>
+        @if (picture && (state.Host || reveal))
+        {
+            <img class="scene" src="stad.svg" alt="En stad i kvällsljus" style="clip-path:inset(0 0 @(reveal ? 0 : Math.Min(75, Seconds / 2))% 0)" />
+        }
+        @if (reveal && state.CorrectAnswer is int correct)
+        {
+            <h1>@(picture ? Cities[correct] : correct.ToString())</h1>
+        }
+        else if (!state.Host)
+        {
+            @if (state.Receipt is { } receipt)
+            {
+                <p role="status">Svar låst · @(picture ? Cities[receipt.Answer] : receipt.Answer.ToString())</p>
+            }
+            else if (picture)
+            {
+                @foreach (var city in Cities)
+                {
+                    <button disabled="@(!online || busy)" @onclick="() => Submit(Array.IndexOf(Cities, city))">@city</button>
+                }
+            }
+            else
+            {
+                <label>Din gissning<input inputmode="numeric" @bind="guess" @bind:event="oninput" /></label>
+                <button disabled="@(!online || busy || !int.TryParse(guess, out _))" @onclick="() => Submit(int.Parse(guess))">Lås svar</button>
+            }
+        }
+    }
+    </section>
+    @if (state.Host || lobby || reveal || result)
+    {
+        <aside>
+            <small>@(lobby ? "I STUDION" : "STÄLLNING")</small>
+            @if (state.Players.Length == 0) { <p>Väntar på första gästen …</p> }
+            @foreach (var player in state.Players.OrderByDescending(p => p.Score))
+            {
+                <div class="player"><span>@player.Avatar @player.Name @(state.Me == player.Id ? "(du)" : "")</span><strong>@(!player.Connected ? "Paus" : lobby ? "Klar" : player.Score.ToString())</strong></div>
+            }
+        </aside>
+    }
+    </div>
+}
+@if (error != null) { <p role="alert">@error</p> }
+</main>

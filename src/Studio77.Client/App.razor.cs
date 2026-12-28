@@ -1,0 +1,169 @@
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.JSInterop;
+using QRCoder;
+using System.Text.Json;
+
+namespace Studio77.Client;
+
+public partial class App : IAsyncDisposable
+{
+    [Inject] private NavigationManager Nav { get; set; } = null!;
+    [Inject] private IJSRuntime JS { get; set; } = null!;
+
+    private record Player(Guid Id, string Name, string Avatar, int Score, bool Connected);
+    private record Receipt(int Answer);
+    private record View(string Code, string Phase, Player[] Players, Guid? Me, bool Host,
+        Guid? QuestionId, string? Kind, DateTimeOffset? Deadline, Receipt? Receipt,
+        int? CorrectAnswer, Guid[] Winners);
+    private record Session(string Code, string Key, View State);
+    private record Ticket(string Code, string Key);
+
+    private static readonly string[] Cities = ["Rom", "London", "Paris", "Berlin"];
+    private static readonly string[] Avatars = ["★", "♠", "♥", "☀", "♫", "◆"];
+    private readonly CancellationTokenSource lifetime = new();
+    private HubConnection hub = null!;
+    private Ticket? ticket;
+    private View? view;
+    private string code = "", name = "", avatar = Avatars[0], guess = "", qr = "";
+    private string? error;
+    private bool joining, online, busy, greeting;
+    private int Seconds => Math.Max(0, (int)Math.Ceiling(((view?.Deadline ?? DateTimeOffset.UtcNow) - DateTimeOffset.UtcNow).TotalSeconds));
+
+    protected override async Task OnInitializedAsync()
+    {
+        code = System.Web.HttpUtility.ParseQueryString(new Uri(Nav.Uri).Query)["rum"] ?? "";
+        joining = code.Length > 0;
+        hub = new HubConnectionBuilder().WithUrl(Nav.ToAbsoluteUri("show")).Build();
+        hub.On<View>("State", state => InvokeAsync(() => Update(state)));
+        hub.Closed += reason => InvokeAsync(() =>
+        {
+            online = false;
+            StateHasChanged();
+            _ = Connect();
+        });
+        var saved = await JS.InvokeAsync<string?>("sessionStorage.getItem", "studio77");
+        if (saved != null && JsonSerializer.Deserialize<Ticket>(saved) is { } stored &&
+            (code == "" || stored.Code == code))
+            ticket = stored;
+        _ = Tick();
+        await Connect();
+    }
+
+    private async Task Connect()
+    {
+        while (!lifetime.IsCancellationRequested)
+        {
+            try
+            {
+                if (hub.State == HubConnectionState.Disconnected)
+                    await hub.StartAsync(lifetime.Token);
+                if (ticket is not null)
+                    await Enter(await hub.InvokeAsync<Session>("Resume", ticket.Code, ticket.Key));
+                online = true;
+                StateHasChanged();
+                return;
+            }
+            catch (Microsoft.AspNetCore.SignalR.HubException)
+            {
+                await Forget();
+                error = "Rummet är stängt. Välj ett nytt spel.";
+            }
+            catch (Exception) when (!lifetime.IsCancellationRequested)
+            {
+                await Task.Delay(1000, lifetime.Token);
+            }
+        }
+    }
+
+    private async Task Tick()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(500));
+        while (await timer.WaitForNextTickAsync(lifetime.Token))
+            if (view?.Deadline != null)
+                StateHasChanged();
+    }
+
+    private async Task Enter(Session session)
+    {
+        ticket = new Ticket(session.Code, session.Key);
+        Update(session.State);
+        await JS.InvokeVoidAsync("sessionStorage.setItem", "studio77", JsonSerializer.Serialize(ticket));
+    }
+
+    private void Update(View state)
+    {
+        if (view?.QuestionId != state.QuestionId || view?.Phase != state.Phase)
+        {
+            guess = "";
+            error = null;
+        }
+        if (state.Host && state.Phase == "lobby" && qr.Length == 0)
+        {
+            using var data = QRCodeGenerator.GenerateQrCode(Nav.BaseUri + "?rum=" + Uri.EscapeDataString(state.Code), QRCodeGenerator.ECCLevel.M);
+            using var image = new PngByteQRCode(data);
+            qr = "data:image/png;base64," + Convert.ToBase64String(image.GetGraphic(8));
+        }
+        view = state;
+        StateHasChanged();
+    }
+
+    private async Task Run(Func<Task> action)
+    {
+        if (busy || !online) return;
+        error = null;
+        busy = true;
+        try { await action(); }
+        catch (Exception)
+        {
+            error = "Det gick inte. Kontrollera rumskod och anslutning och försök igen.";
+        }
+        finally { busy = false; }
+    }
+
+    private Task Create() => Run(async () => await Enter(await hub.InvokeAsync<Session>("Create")));
+    private Task Join() => Run(async () => await Enter(await hub.InvokeAsync<Session>("Join", code.Trim().ToUpperInvariant(), name.Trim(), avatar)));
+    private Task Start() => Run(async () =>
+    {
+        greeting = true;
+        _ = EndGreeting();
+        await hub.InvokeAsync("Advance");
+    });
+
+    private async Task EndGreeting()
+    {
+        await Task.Delay(4200, lifetime.Token);
+        greeting = false;
+        StateHasChanged();
+    }
+
+    private Task Submit(int answer) => Run(async () =>
+    {
+        var question = view!.QuestionId;
+        var receipt = await hub.InvokeAsync<Receipt?>("Submit", question, answer);
+        if (view.QuestionId != question) return;
+        if (receipt == null) error = "Svaret togs inte emot.";
+        else view = view with { Receipt = receipt };
+    });
+
+    private async Task Forget()
+    {
+        ticket = null;
+        view = null;
+        qr = "";
+        await JS.InvokeVoidAsync("sessionStorage.removeItem", "studio77");
+    }
+
+    private async Task Restart()
+    {
+        await Forget();
+        Nav.NavigateTo(Nav.BaseUri, true);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await lifetime.CancelAsync();
+        await hub.DisposeAsync();
+        lifetime.Dispose();
+    }
+}

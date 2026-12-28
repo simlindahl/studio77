@@ -30,3 +30,24 @@ Tio experiment per område. Lås hypotes, referens, mätetal och stoppvillkor f�
 Första försöket jämför frågetext direkt på scenen med samma text på en mörk skylt. Mät lägsta kontrast vid tre ljuslägen i 720p och 1080p. Behåll skylten endast om den förbättrar lägsta kontrast till minst 4,5 gånger bakgrundens nivå enligt WCAG:s kontrastformel utan att täcka Rune eller svar. Kontrollera sedan en tidigare oanvänd finalscen och läsbarheten från soffan.
 
 Inför premiär krävs bland annat 1 000 felfria simulerade spel, inga förlorade bekräftade svar och dokumenterade speltester med människor. Sikta på 60 bilder per sekund med lägst 30, lokal återkoppling under 50 ms och återanslutning under fem sekunder.
+
+## Kör teknikprovet
+
+Installera .NET 10 SDK och PowerShell 7.3 eller senare. Från projektroten kör du följande.
+
+```powershell
+pwsh -NoProfile -File publish.ps1
+Set-Location artifacts/show
+dotnet Studio77.Server.dll --urls http://127.0.0.1:5188
+```
+
+Bygget ersätter katalogerna `artifacts/client` och `artifacts/show`. Öppna adressen på värdskärmen. Välj **Skapa spel**. För test på en dator kan två separata webbläsarprofiler gå med via rumskoden. För två mobiler på samma betrodda lokala nät behöver värden lyssna på datorns LAN-adress och TV:n öppna den adressen så att QR-koden blir rätt. Använd inga personuppgifter över okrypterad HTTP.
+
+Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i minnet och försvinner vid serveromstart. Detta är ett teknikprov med tre exempelfrågor och en fyra sekunder lång hälsning ur Rune-Tal. Tidsbudgeten är preliminär. En riktig pilot behöver fler frågor och mer regi.
+
+## Kontroller
+
+- Kör `dotnet test tests/Studio77.Server.Tests -c Release` för serverreglerna.
+- Se GitHub Actions för integrationstest med två samtidiga SignalR-klienter och en värd.
+- För webbläsartestet, sätt miljövariablerna `Show__QuestionSeconds=10` och `Show__RevealSeconds=3` före serverstart på port 5188. Installera `python -m pip install -r tests/screens-requirements.txt` och `python -m playwright install chromium`. Kör `python tests/screens.py` från projektroten. Skärmbilder hamnar i `artifacts/screens`.
+- [Första kontrastförsöket](docs/lab-01.md) jämför två sätt att placera text vid rampljuset.
