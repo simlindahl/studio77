@@ -9,9 +9,6 @@ resource environment 'Microsoft.App/managedEnvironments@2025-01-01' = {
   name: 'studio77-beta-env'
   location: location
   properties: {
-    appLogsConfiguration: {
-      destination: 'none'
-    }
     workloadProfiles: [
       {
         name: 'Consumption'
