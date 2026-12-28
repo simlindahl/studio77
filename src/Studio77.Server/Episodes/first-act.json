@@ -1,0 +1,246 @@
+[
+  {
+    "kind": "Five",
+    "answer": 2,
+    "memory": "En gul tax sover i min röda hatt.",
+    "prompt": "Vilken färg har hatten?",
+    "options": [
+      "Gul",
+      "Blå",
+      "Röd",
+      "Grön"
+    ],
+    "explanation": "Röd. Taxen får sova klart."
+  },
+  {
+    "kind": "Five",
+    "answer": 0,
+    "memory": "Britt stryker tre slipsar med en kastrull.",
+    "prompt": "Hur många slipsar stryker Britt?",
+    "options": [
+      "Tre",
+      "Två",
+      "Fyra",
+      "Fem"
+    ],
+    "explanation": "Tre. Den fjärde smakar fortfarande dill."
+  },
+  {
+    "kind": "Five",
+    "answer": 3,
+    "memory": "Basisten får en sill med posten.",
+    "prompt": "Vem får sillen?",
+    "options": [
+      "Pianisten",
+      "Trummisen",
+      "Sångaren",
+      "Basisten"
+    ],
+    "explanation": "Basisten. Det brukar komma en räkning."
+  },
+  {
+    "kind": "Five",
+    "answer": 1,
+    "memory": "Min vänstra antenn fångar en blå vante.",
+    "prompt": "Vad fastnar på antennen?",
+    "options": [
+      "En mössa",
+      "En vante",
+      "En strumpa",
+      "En slips"
+    ],
+    "explanation": "En vante. Nu får vi in vintersport."
+  },
+  {
+    "kind": "Five",
+    "answer": 2,
+    "memory": "På tisdag ska en älg prova ut en kavaj.",
+    "prompt": "Vilken dag är det provning?",
+    "options": [
+      "Torsdag",
+      "Fredag",
+      "Tisdag",
+      "Måndag"
+    ],
+    "explanation": "Tisdag. Skräddaren har bett om högre i tak."
+  },
+  {
+    "kind": "Five",
+    "answer": 0,
+    "memory": "I loge sju kokar Vera kaffe i en tuba.",
+    "prompt": "Vilket nummer har logen?",
+    "options": [
+      "Sju",
+      "Fem",
+      "Nio",
+      "Sex"
+    ],
+    "explanation": "Sju. Man hör när det kokar."
+  },
+  {
+    "kind": "Five",
+    "answer": 3,
+    "memory": "Gösta kör en rosa soffa till Borås.",
+    "prompt": "Vart är Gösta på väg?",
+    "options": [
+      "Boden",
+      "Motala",
+      "Kumla",
+      "Borås"
+    ],
+    "explanation": "Borås. Han sitter bra hela vägen."
+  },
+  {
+    "kind": "Five",
+    "answer": 1,
+    "memory": "En tupp gal två gånger. Sedan nyser Bo.",
+    "prompt": "Vem nyser?",
+    "options": [
+      "Börje",
+      "Bo",
+      "Bert",
+      "Bengt"
+    ],
+    "explanation": "Bo. Tuppen sköter bara väckningen."
+  },
+  {
+    "kind": "Five",
+    "answer": 0,
+    "memory": "Bakom ridån står en get med fyra rosor.",
+    "prompt": "Var står geten?",
+    "options": [
+      "Bakom ridån",
+      "Vid pianot",
+      "Under bordet",
+      "På scenen"
+    ],
+    "explanation": "Bakom ridån. Buketten är redan halverad."
+  },
+  {
+    "kind": "Five",
+    "answer": 2,
+    "memory": "Klockan kvart i nio badar min mustasch.",
+    "prompt": "Vad är klockan när mustaschen badar?",
+    "options": [
+      "Kvart i åtta",
+      "Kvart över nio",
+      "Kvart i nio",
+      "Halv nio"
+    ],
+    "explanation": "Kvart i nio. Jag håller i handduken."
+  },
+  {
+    "kind": "Picture",
+    "answer": 2,
+    "image": "01.svg",
+    "prompt": "I vilken stad är vi?",
+    "options": [
+      "Rom",
+      "London",
+      "Paris",
+      "Berlin"
+    ],
+    "explanation": "Paris. Det där är Eiffeltornet. Min antenn är något kortare."
+  },
+  {
+    "kind": "Picture",
+    "answer": 0,
+    "image": "02.svg",
+    "prompt": "Till vilken stad har vi rest?",
+    "options": [
+      "London",
+      "Dublin",
+      "Edinburgh",
+      "Bryssel"
+    ],
+    "explanation": "London. Vi fick låna bilden fram till klockan fem. Sedan är det te."
+  },
+  {
+    "kind": "Picture",
+    "answer": 3,
+    "image": "03.svg",
+    "prompt": "Vilken huvudstad syns i rutan?",
+    "options": [
+      "Oslo",
+      "Köpenhamn",
+      "Helsingfors",
+      "Stockholm"
+    ],
+    "explanation": "Stockholm. Resekassan räckte precis till tunnelbanan."
+  },
+  {
+    "kind": "Picture",
+    "answer": 1,
+    "image": "04.svg",
+    "prompt": "I vilken italiensk stad står vi?",
+    "options": [
+      "Rom",
+      "Pisa",
+      "Florens",
+      "Venedig"
+    ],
+    "explanation": "Pisa. Vi har kontrollerat vattenpasset två gånger."
+  },
+  {
+    "kind": "Picture",
+    "answer": 2,
+    "image": "05.svg",
+    "prompt": "Vilken amerikansk stad ser vi?",
+    "options": [
+      "Chicago",
+      "Boston",
+      "New York",
+      "San Francisco"
+    ],
+    "explanation": "New York. Jag vinkade tillbaka. Hon höll envist kvar facklan."
+  },
+  {
+    "kind": "Picture",
+    "answer": 1,
+    "image": "06.svg",
+    "prompt": "Vad har Rune på köksbordet?",
+    "options": [
+      "Brödrost",
+      "Radio",
+      "Bandspelare",
+      "TV"
+    ],
+    "explanation": "En radio. Jag rattar helst in ett program där jag själv är med."
+  },
+  {
+    "kind": "Closest",
+    "answer": 84,
+    "prompt": "7 termosar med 18 dl kaffe var. Hur många hela koppar på 1,5 dl räcker det till?",
+    "explanation": "126 delat med 1,5 blir 84 koppar. Vera tar resten av dagen ledigt."
+  },
+  {
+    "kind": "Closest",
+    "answer": 93,
+    "prompt": "Jag numrerar manusblad från 1 till 51. Hur många siffror skriver jag totalt?",
+    "explanation": "9 enkla siffror och 42 par blir 93. Själva manuset får vänta."
+  },
+  {
+    "kind": "Closest",
+    "answer": 36,
+    "prompt": "Nio musiker skakar hand med varandra en gång per par. Hur många handslag blir det?",
+    "explanation": "9 gånger 8 delat med 2 blir 36. Sedan börjar de diskutera gaget."
+  },
+  {
+    "kind": "Closest",
+    "answer": 195,
+    "prompt": "Min konstpaus börjar 19.58.45 och slutar 20.02.00. Hur många sekunder varar den?",
+    "explanation": "75 sekunder före åtta och 120 efter blir 195. Jag hann ångra mig."
+  },
+  {
+    "kind": "Closest",
+    "answer": 28,
+    "prompt": "En rektangulär skylt har 10 rader med 6 lampor i varje. Hur många lampor sitter längs ytterkanten?",
+    "explanation": "6 upptill, 6 nedtill och 8 på varje sida blir 28. Mitten sparar vi till jul."
+  },
+  {
+    "kind": "Closest",
+    "answer": 17,
+    "prompt": "En rulle har 12 meter tyg. Varje kavajärm kräver 35 cm. Hur många hela par ärmar räcker tyget till?",
+    "explanation": "1 200 cm räcker till 17 par à 70 cm. Av de sista 10 gör vi en slips åt taxen."
+  }
+]

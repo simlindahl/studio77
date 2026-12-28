@@ -1,0 +1,34 @@
+[
+  {
+    "title": "Ridån går upp",
+    "segments": [
+      { "id": "five", "title": "Fem sekunder", "rounds": 10, "welcomeSeconds": 5, "answerSeconds": 18, "revealSeconds": 12 },
+      { "id": "picture", "title": "Bit för bit", "rounds": 6, "answerSeconds": 35, "revealSeconds": 15 },
+      { "id": "closest", "title": "På håret", "rounds": 6, "answerSeconds": 35, "revealSeconds": 15 }
+    ]
+  },
+  {
+    "title": "Minnesmaskinen",
+    "segments": [
+      { "id": "intro", "title": "Gissa introt", "rounds": 6, "answerSeconds": 30, "revealSeconds": 15 },
+      { "id": "timeline", "title": "Före eller efter", "rounds": 8, "answerSeconds": 18, "revealSeconds": 12 },
+      { "id": "connection", "title": "Röda tråden", "rounds": 6, "answerSeconds": 45, "revealSeconds": 20 }
+    ]
+  },
+  {
+    "title": "Vänner och fiender",
+    "segments": [
+      { "id": "bluff", "title": "Bluffmakaren", "rounds": 5, "answerSeconds": 55, "revealSeconds": 25 },
+      { "id": "majority", "title": "Majoriteten", "rounds": 5, "answerSeconds": 30, "revealSeconds": 20 },
+      { "id": "room", "title": "Vem i rummet", "rounds": 5, "answerSeconds": 30, "revealSeconds": 20 }
+    ]
+  },
+  {
+    "title": "Allt står på spel",
+    "segments": [
+      { "id": "risk", "title": "Riskkapital", "rounds": 5, "answerSeconds": 45, "revealSeconds": 15 },
+      { "id": "duel", "title": "Duellen", "rounds": 8, "answerSeconds": 20, "revealSeconds": 10 },
+      { "id": "last", "title": "Sista ordet", "rounds": 6, "answerSeconds": 40, "revealSeconds": 20 }
+    ]
+  }
+]

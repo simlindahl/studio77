@@ -1,0 +1,226 @@
+[
+  {
+    "kind": "Intro",
+    "prompt": "Vilket instrument hör du?",
+    "options": [
+      "Triangel",
+      "Dragspel",
+      "Banjo",
+      "Kontrabas"
+    ],
+    "answer": 1,
+    "explanation": "Dragspel. Den enda i orkestern som får dra ut på tiden."
+  },
+  {
+    "kind": "Intro",
+    "prompt": "Vilket blåsinstrument spelar här?",
+    "options": [
+      "Tuba",
+      "Fagott",
+      "Tvärflöjt",
+      "Trumpet"
+    ],
+    "answer": 3,
+    "explanation": "Trumpet med sordin. Grannarna skickar ett tackkort."
+  },
+  {
+    "kind": "Intro",
+    "prompt": "Vad knäpper musikern på?",
+    "options": [
+      "Gitarr",
+      "Cymbal",
+      "Piano",
+      "Munspel"
+    ],
+    "answer": 0,
+    "explanation": "Gitarr. Jag försökte med hängslena. En ton räckte."
+  },
+  {
+    "kind": "Intro",
+    "prompt": "Vad spelar solisten på i kvällens studio?",
+    "options": [
+      "Cello",
+      "Trummor",
+      "Piano",
+      "Harpa"
+    ],
+    "answer": 2,
+    "explanation": "Piano. Vi bar upp det fem trappor. Då hittade vi hissen."
+  },
+  {
+    "kind": "Intro",
+    "prompt": "Vilket instrument spelar melodin?",
+    "options": [
+      "Fiol",
+      "Elbas",
+      "Trombon",
+      "Xylofon"
+    ],
+    "answer": 0,
+    "explanation": "Fiol. Stråken har fler hårstrån än vår producent."
+  },
+  {
+    "kind": "Intro",
+    "prompt": "Vem får sista solot?",
+    "options": [
+      "Trummisen",
+      "Saxofonisten",
+      "Basisten",
+      "Pianisten"
+    ],
+    "answer": 1,
+    "explanation": "Saxofonisten. Han tog ett djupt andetag i måndags."
+  },
+  {
+    "kind": "Timeline",
+    "answer": 0,
+    "prompt": "Bandet rullar från 19.45. Jag säger hej 19.42. Säger jag hej före eller efter bandstart?",
+    "options": [
+      "Före",
+      "Efter"
+    ],
+    "explanation": "Före. Tre minuter av utsökt radio gick förlorade."
+  },
+  {
+    "kind": "Timeline",
+    "answer": 1,
+    "prompt": "Britt köpte tuban 1972 och sålde den fyra år senare. Vi flyttade 1975. Sålde hon tuban före eller efter flytten?",
+    "options": [
+      "Före",
+      "Efter"
+    ],
+    "explanation": "Efter. Året var 1976. Vi fick alltså bära den."
+  },
+  {
+    "kind": "Timeline",
+    "answer": 1,
+    "prompt": "Ridån går upp 20.00. Jag ska in 20.08 men är 5 minuter tidig. Går jag in före eller efter ridåöppningen?",
+    "options": [
+      "Före",
+      "Efter"
+    ],
+    "explanation": "Efter. Klockan är 20.03. För en gångs skull syns jag."
+  },
+  {
+    "kind": "Timeline",
+    "answer": 0,
+    "prompt": "Kören sjunger direkt efter solisten. Solisten sjunger direkt efter duon. Sjunger duon före eller efter kören?",
+    "options": [
+      "Före",
+      "Efter"
+    ],
+    "explanation": "Före. Två röster, en röst, sedan hela släkten."
+  },
+  {
+    "kind": "Timeline",
+    "answer": 0,
+    "prompt": "Vi spelar i nio minuter från 23.55. Slutar vi före eller efter nattens taxiavgång 00.05?",
+    "options": [
+      "Före",
+      "Efter"
+    ],
+    "explanation": "Före. Vi slutar 00.04. En minut att packa flygeln."
+  },
+  {
+    "kind": "Timeline",
+    "answer": 1,
+    "prompt": "Micken höll sex år från våren 1970. Gick den sönder före eller efter Göstas debut hösten 1975?",
+    "options": [
+      "Före",
+      "Efter"
+    ],
+    "explanation": "Efter. Våren 1976. Jag antyder ingenting."
+  },
+  {
+    "kind": "Timeline",
+    "answer": 1,
+    "prompt": "Fikat börjar 15.10. Repet börjar en kvart tidigare. Vera anländer 15.00. Kommer hon före eller efter repstart?",
+    "options": [
+      "Före",
+      "Efter"
+    ],
+    "explanation": "Efter. Repet började 14.55. Hon är däremot tidig till fikat."
+  },
+  {
+    "kind": "Timeline",
+    "answer": 0,
+    "prompt": "Pausen slutar 21.12 och varar i 18 minuter. Min mustasch lossnar 20.57. Börjar pausen före eller efter olyckan?",
+    "options": [
+      "Före",
+      "Efter"
+    ],
+    "explanation": "Före. Klockan 20.54. Vi hade tre lugna minuter."
+  },
+  {
+    "kind": "Connection",
+    "answer": 2,
+    "prompt": "Spår, nål och en snurrande tallrik. Vad har jag satt på?",
+    "options": [
+      "Bandspelaren",
+      "Transistorradion",
+      "Skivspelaren",
+      "Förstärkaren"
+    ],
+    "explanation": "Skivspelaren. Britt har lovat att sluta duka på den."
+  },
+  {
+    "kind": "Connection",
+    "answer": 0,
+    "prompt": "Bälg, basknappar och en klaviatur på höger sida. Vad har Gösta i famnen?",
+    "options": [
+      "Pianodragspel",
+      "Flygel",
+      "Saxofon",
+      "Bastrumma"
+    ],
+    "explanation": "Ett pianodragspel. Det andas betydligt lugnare än Gösta."
+  },
+  {
+    "kind": "Connection",
+    "answer": 3,
+    "prompt": "Fyra strängar, stråke och ett instrument under hakan. Vad spelar Vera?",
+    "options": [
+      "Kontrabas",
+      "Cello",
+      "Mandolin",
+      "Fiol"
+    ],
+    "explanation": "Fiol. Grannen har också lärt sig stycket."
+  },
+  {
+    "kind": "Connection",
+    "answer": 1,
+    "prompt": "Två träpinnar, en fotpedal och en hel hög cymbaler. Vad har vi riggat?",
+    "options": [
+      "En orgel",
+      "Ett trumset",
+      "En harpa",
+      "En vevgrammofon"
+    ],
+    "explanation": "Ett trumset. Vi hör redan hur nöjd grannen är."
+  },
+  {
+    "kind": "Connection",
+    "answer": 2,
+    "prompt": "Vit pinne, partitur och ryggen mot publiken. Vem har jag fått syn på?",
+    "options": [
+      "Biljettören",
+      "Solisten",
+      "Dirigenten",
+      "Sufflören"
+    ],
+    "explanation": "Dirigenten. Den enda här som får vända ryggen åt folk."
+  },
+  {
+    "kind": "Connection",
+    "answer": 0,
+    "prompt": "Två små spolar, en plastask och en penna för att veva in löst band. Vad räddar jag?",
+    "options": [
+      "Ett kassettband",
+      "En singelskiva",
+      "Ett nothäfte",
+      "En högtalare"
+    ],
+    "explanation": "Ett kassettband. Pennan är vår mest erfarna ljudtekniker."
+  }
+]

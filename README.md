@@ -2,15 +2,27 @@
 
 Rune leder en svensk frågeshow från en miniatyrstudio i valnöt, mässing och sammet. TV:n visar showen. Varje spelare eller lag svarar med sin mobil.
 
-## Första etappen
+## Spela hela kvällen
+
+Välj **Spela hela kvällen** för [fyra akter med Rune](docs/helkvall.md). Samma rum och poängställning följer 2–16 spelare genom tolv grenar och 76 frågor. Speltiden är en timme plus tre pauser som värden avslutar.
+
+Premium Labs [XVI · Tempo](docs/lab-16.md) · [XVII · Balans](docs/lab-17.md) · [XVIII · Rune](docs/lab-18.md) · [XIX · Aktövergångar](docs/lab-19.md) · [XX · Generalrepetition](docs/lab-20.md)
+
+## Tiominuterspiloten
 
 [Sändningsklart](docs/sandningsklart.md) är en tio minuter lång pilot. Välj **Skapa spel** för resan genom fem städer eller **Spela extranumret** för tolv nya frågor med föremål från 70-talet. Kör testerna med .NET 10 och `dotnet test tests/Studio77.Domain.Tests -c Release`.
 
 Spelrummet körs i ASP.NET Core med SignalR. Servern ordnar inkommande svar per rum och avgör tiden. Blazor WebAssembly visar kontrollerna och ett förinspelat klipp från Three.js visar Rune. Prova först med två mobiler, inklusive ett avbrott efter bekräftat svar.
 
+## Repetera akterna
+
+Lägg till `?akt=1` i serverns adress på TV:n och välj **Repetera akt 1**. [Ridån går upp](docs/akt1.md) ger två spelare 22 frågor på 15 minuter med minnesprovet Fem sekunder, Bit för bit och På håret.
+
+Välj `?akt=2` för [Minnesmaskinen](docs/akt2.md). Lyssna på sex originalintro, red ut händelserna bakom scenen och lös musikgåtor. Med `?akt=3` kan 2–16 spelare prova [Vänner och fiender](docs/akt3.md). Välj `?akt=4` för [Allt står på spel](docs/helkvall.md#allt-står-på-spel).
+
 ## Vägen till premiär
 
-Efter piloten följer verktyg för avsnitt, fyra akter på vardera 15 minuter, gruppbeta och premiär för 2 till 16 deltagare. Pauser ligger utanför speltiden.
+Helkvällen finns för teknisk repetition. Speltest med människor och gruppbeta återstår före premiären.
 
 | Akt | Grenar |
 | --- | --- |
@@ -43,7 +55,7 @@ dotnet Studio77.Server.dll --urls http://127.0.0.1:5188
 
 Bygget ersätter katalogerna `artifacts/client` och `artifacts/show`. Öppna adressen på värdskärmen. Välj **Skapa spel**. För test på en dator kan två separata webbläsarprofiler gå med via rumskoden. För två mobiler på samma betrodda lokala nät behöver värden lyssna på datorns LAN-adress och TV:n öppna den adressen så att QR-koden blir rätt. Använd inga personuppgifter över okrypterad HTTP.
 
-Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i minnet och försvinner vid serveromstart. Pilotens fem bilder, sex sifferfrågor och minifinal får vardera 35 sekunder för svar och 15 för facit. Runes fyra sekunder långa hälsning spelas under första frågan. Vid facit 5 och 9 gör Rune korta inhopp på TV:n. Efter prisjingeln bugar han. Vid dubbla rätt, ledarbyte och delade poäng kan Rune även kommentera utfallet. På mindre värdskärmar får välkomsthälsningen enbart ljud och övriga videoinslag utgår. Show__Smoke=true väljer ett separat testavsnitt med tre frågor.
+Pilotens rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i minnet och försvinner vid serveromstart. Rune öppnar i fem sekunder innan första bilden visas. Pilotens fem bilder, sex sifferfrågor och minifinal får vardera 35 sekunder för svar. Första facit ligger kvar i 10 sekunder och övriga i 15. Vid facit 5 och 9 gör Rune korta inhopp på TV:n. Efter prisjingeln bugar han. Vid dubbla rätt, ledarbyte och delade poäng kan Rune även kommentera utfallet. På mindre värdskärmar får välkomsthälsningen enbart ljud och övriga videoinslag utgår. Show__Smoke=true väljer ett separat testavsnitt med tre frågor.
 
 ## Kontroller
 
@@ -83,3 +95,7 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 [Generalrepetition med två samtidiga rum](docs/generalrepetition.md)
 
 [Innehåll och verifiering av pilotpaketet](docs/pilotpaket.md)
+
+[Körplan och tidskontroll för fyra akter](docs/korplan.md)
+
+[Status mot 1.0 och kvarvarande speltest](docs/status.md)

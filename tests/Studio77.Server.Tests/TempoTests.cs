@@ -116,9 +116,39 @@ public class TempoTests
         Assert.Null(third.NextKind);
     }
 
-    private static Rooms Start(Clock clock, bool smoke = false)
+    [Fact]
+    public void Welcome_KeepsQuestionsPrivateAndPreservesAnswerTimeAndShowLength()
     {
-        var rooms = new Rooms(clock, new Timing(), Episode.Load(smoke));
+        var clock = new Clock();
+        var rooms = Start(clock, welcome: 5);
+        clock.TickAt(rooms, 5, before: true);
+        foreach (var connection in new[] { "h", "a", "b" })
+        {
+            var intro = rooms.Read(connection);
+            Assert.Equal("welcome", intro.Phase);
+            Assert.Null(intro.QuestionId);
+            Assert.Empty(intro.Prompt);
+            Assert.Empty(intro.Options);
+            Assert.Null(intro.Image);
+        }
+
+        clock.TickAt(rooms, 5);
+        var first = rooms.Read("a");
+        Assert.Equal("picture", first.Phase);
+        Assert.Equal(DateTimeOffset.UnixEpoch.AddSeconds(40), first.Deadline);
+        clock.TickAt(rooms, 40);
+        Assert.Equal("reveal", rooms.Read("h").Phase);
+        clock.TickAt(rooms, 50);
+        Assert.Equal(2, rooms.Read("b").Number);
+        clock.TickAt(rooms, 600, before: true);
+        Assert.Equal("reveal", rooms.Read("h").Phase);
+        clock.TickAt(rooms, 600);
+        Assert.Equal("result", rooms.Read("h").Phase);
+    }
+
+    private static Rooms Start(Clock clock, bool smoke = false, int welcome = 0)
+    {
+        var rooms = new Rooms(clock, new Timing(WelcomeSeconds: welcome), Episode.Load(smoke));
         var host = rooms.Create("h");
         Assert.Null(host.State.NextKind);
         rooms.Join("a", host.Code, "Ada", "A");

@@ -56,7 +56,7 @@ export function direct(phase, number, deadline, questionSeconds, hasClip, muted)
     const end = Date.parse(deadline);
     const now = Date.now();
     if (phase === "reveal" && !hasClip && end > now) play("facit");
-    if (!["picture", "closest", "final"].includes(phase) || !Number.isFinite(end)) return;
+    if (!["five", "risk", "duel", "last", "bluff", "majority", "room", "timeline", "connection", "picture", "closest", "final"].includes(phase) || !Number.isFinite(end)) return;
 
     const remaining = end - now;
     if (phase === "final" && remaining >= 13000 && remaining >= questionSeconds * 1000 - 500)

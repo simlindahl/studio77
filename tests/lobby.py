@@ -45,6 +45,20 @@ def check(browser):
     assert decoded and decoded.text == BASE + "?rum=" + code
     attendance(tv, 0)
 
+    lost = browser.new_page(viewport={"width": 320, "height": 568})
+    lost.goto(decoded.text)
+    lost.get_by_label("Ditt namn").fill("Kim")
+    lost.get_by_role("button", name="Gå med", exact=True).click()
+    attendance(tv, 1)
+    expect(tv.locator(".release-seat")).to_have_count(0)
+    lost.close()
+    release = tv.get_by_role("button", name="Frigör plats för Kim")
+    expect(release).to_be_visible()
+    tv.screenshot(path="artifacts/lobby-release.png")
+    release.click()
+    attendance(tv, 0)
+    expect(tv.locator("section h1")).to_have_text(code)
+
     qr.goto(decoded.text)
     qr.get_by_text("● DIREKT", exact=True).wait_for()
     name = qr.get_by_label("Ditt namn")

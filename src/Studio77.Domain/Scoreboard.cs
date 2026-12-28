@@ -6,10 +6,40 @@ public enum QuestionKind
 {
     Picture,
     Closest,
-    Final
+    Final,
+    Five,
+    Intro,
+    Timeline,
+    Connection,
+    Bluff,
+    Majority,
+    Room,
+    Risk,
+    Duel,
+    Last
 }
 
-public sealed record AnswerReceipt(Guid QuestionId, Guid PlayerId, int Answer, DateTimeOffset ReceivedAt);
+public static class QuestionKindExtensions
+{
+    public static int ChoiceCount(this QuestionKind kind) => kind switch
+    {
+        QuestionKind.Picture or QuestionKind.Five or QuestionKind.Intro or QuestionKind.Connection => 4,
+        QuestionKind.Risk or QuestionKind.Last => 4,
+        QuestionKind.Bluff => 3,
+        QuestionKind.Timeline or QuestionKind.Majority or QuestionKind.Duel => 2,
+        _ => 0
+    };
+
+    public static bool Accepts(this QuestionKind kind, int answer)
+    {
+        var count = kind == QuestionKind.Room ? 16 : kind.ChoiceCount();
+        return count == 0 || (answer >= 0 && answer < count);
+    }
+}
+
+public sealed record AnswerReceipt(Guid QuestionId, Guid PlayerId, int Answer, DateTimeOffset ReceivedAt, bool Doubled = false);
+
+public sealed record VoteResult(int? Winner, int[] Counts);
 
 public sealed class Scoreboard
 {
@@ -54,13 +84,18 @@ public sealed class Scoreboard
             throw new ArgumentOutOfRangeException(nameof(kind));
         }
 
-        if (kind == QuestionKind.Picture && correctAnswer is < 0 or > 3)
+        if (!kind.Accepts(correctAnswer))
         {
             throw new ArgumentOutOfRangeException(nameof(correctAnswer));
         }
 
         lock (_gate)
         {
+            if (kind == QuestionKind.Room && _totals.Count is < 2 or > 16)
+            {
+                throw new InvalidOperationException("Rumsröstning kräver 2–16 spelare.");
+            }
+
             if (_questions.Values.Any(question => question.Scores is null))
             {
                 throw new InvalidOperationException("Close the current question first.");
@@ -70,7 +105,7 @@ public sealed class Scoreboard
         }
     }
 
-    public AnswerReceipt? Submit(Guid questionId, Guid playerId, int? answer, DateTimeOffset receivedAt)
+    public AnswerReceipt? Submit(Guid questionId, Guid playerId, int? answer, DateTimeOffset receivedAt, bool doubled = false)
     {
         lock (_gate)
         {
@@ -81,16 +116,17 @@ public sealed class Scoreboard
 
             if (question.Answers.TryGetValue(playerId, out var receipt))
             {
-                return receipt.Answer == answer ? receipt : null;
+                return receipt.Answer == answer && receipt.Doubled == doubled ? receipt : null;
             }
 
             if (question.Scores is not null || receivedAt >= question.Deadline ||
-                (question.Kind == QuestionKind.Picture && answer is < 0 or > 3))
+                (doubled && question.Kind != QuestionKind.Risk) || !question.Kind.Accepts(answer.Value) ||
+                (question.Kind == QuestionKind.Room && answer.Value >= _totals.Count))
             {
                 return null;
             }
 
-            var accepted = new AnswerReceipt(questionId, playerId, answer.Value, receivedAt);
+            var accepted = new AnswerReceipt(questionId, playerId, answer.Value, receivedAt, doubled);
             question.Answers.Add(playerId, accepted);
             return accepted;
         }
@@ -116,6 +152,15 @@ public sealed class Scoreboard
         }
     }
 
+    public VoteResult? Votes(Guid questionId)
+    {
+        lock (_gate)
+        {
+            var vote = _questions.GetValueOrDefault(questionId)?.Vote;
+            return vote is null ? null : vote with { Counts = [.. vote.Counts] };
+        }
+    }
+
     private sealed class Question(QuestionKind kind, int correctAnswer, DateTimeOffset deadline)
     {
         public QuestionKind Kind { get; } = kind;
@@ -123,15 +168,57 @@ public sealed class Scoreboard
         public Dictionary<Guid, AnswerReceipt> Answers { get; } = [];
         public FrozenDictionary<Guid, int>? Scores { get; set; }
 
-        public FrozenDictionary<Guid, int> CalculateScores(IEnumerable<Guid> players)
+        public VoteResult? Vote { get; private set; }
+
+        public FrozenDictionary<Guid, int> CalculateScores(IReadOnlyCollection<Guid> players)
         {
+            if (Kind is QuestionKind.Majority or QuestionKind.Room)
+            {
+                Vote = CountVotes(Kind == QuestionKind.Room ? players.Count : 2);
+                return players.ToFrozenDictionary(player => player, player =>
+                    Answers.TryGetValue(player, out var receipt) && receipt.Answer == Vote.Winner ? 100 : 0);
+            }
+
             long Distance(AnswerReceipt receipt) => Math.Abs((long)receipt.Answer - correctAnswer);
 
-            var best = Kind == QuestionKind.Picture ? 0 : Answers.Values.Select(Distance).DefaultIfEmpty().Min();
-            var points = Kind == QuestionKind.Final ? 200 : 100;
+            var best = Kind.ChoiceCount() > 0 ? 0 : Answers.Values.Select(Distance).DefaultIfEmpty().Min();
+            var points = Kind switch
+            {
+                QuestionKind.Final or QuestionKind.Last => 200,
+                QuestionKind.Duel when Answers.Values.Count(r => r.Answer == correctAnswer) == 1 => 200,
+                _ => 100
+            };
 
-            return players.ToFrozenDictionary(player => player, player =>
-                Answers.TryGetValue(player, out var receipt) && Distance(receipt) == best ? points : 0);
+            int Award(Guid player)
+            {
+                if (!Answers.TryGetValue(player, out var receipt))
+                {
+                    return 0;
+                }
+
+                if (receipt.Doubled)
+                {
+                    return receipt.Answer == correctAnswer ? 200 : -100;
+                }
+
+                return Distance(receipt) == best ? points : 0;
+            }
+
+            return players.ToFrozenDictionary(player => player, Award);
+        }
+
+        private VoteResult CountVotes(int options)
+        {
+            var counts = new int[options];
+            foreach (var receipt in Answers.Values)
+            {
+                counts[receipt.Answer]++;
+            }
+
+            var highest = counts.Max();
+            var hasWinner = Answers.Count >= 2 && counts.Count(count => count == highest) == 1 &&
+                (Kind != QuestionKind.Majority || highest > Answers.Count / 2);
+            return new VoteResult(hasWinner ? Array.IndexOf(counts, highest) : null, counts);
         }
     }
 }

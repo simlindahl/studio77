@@ -13,16 +13,23 @@
     {
         <div class="logo" aria-hidden="true">77</div>
         <h1>Välkommen till studion</h1>
-        <p>En TV, två mobiler och tio minuter med Rune.</p>
-        <button disabled="@(!online || busy)" @onclick="Create">Skapa spel</button>
+        <p>@(rehearsal > 0 ? $"En TV, {(rehearsal >= 3 ? "2–16 mobiler" : "två mobiler")} och 15 minuter med Rune." : hasShow != false ? "Skapa ett tiominutersspel för två eller välj en helkväll." : "En TV, två mobiler och Rune.")</p>
+        <button disabled="@(!online || busy)" @onclick="Create">@(rehearsal > 0 ? $"Repetera akt {rehearsal}" : "Skapa spel")</button>
         <button class="ghost" @onclick="() => joining = true">Gå med på mobilen</button>
+        @* Reserve the normal menu height while SignalR checks availability. *@
+        @if (rehearsal == 0 && hasShow != false)
+        {
+            <button id="whole-show" style="@(hasShow is null ? "visibility:hidden" : null)" disabled="@(!online || busy || hasShow != true)" aria-label="Spela hela kvällen" aria-describedby="show-details" @onclick="CreateShow">
+                Spela hela kvällen <span id="show-details">2–16 spelare · 4 × 15 min</span>
+            </button>
+        }
         <button class="encore" disabled="@(!online || busy)" @onclick="CreateEncore">Spela extranumret</button>
     }
     else
     {
         <h1>Ta plats!</h1>
         <form class="join" @onsubmit="Join" @onsubmit:preventDefault>
-            <label>Ditt namn
+            <label>Ditt namn@(rehearsal is 3 or 4 ? " · välj ett unikt namn" : "")
                 <input maxlength="24" autocomplete="nickname" enterkeyhint="@(prefilled ? "go" : "next")"
                        @bind="name" @bind:event="oninput" autofocus />
             </label>
@@ -57,7 +64,11 @@
 else
 {
     var state = view;
+    var party = state.FullShow || state.ActNumber is 3 or 4;
+    var compact = party && !state.Host && state.Players.Length > 4;
     var picture = state.Kind == "picture";
+    var five = state.Kind == "five";
+    var memorizing = state.Phase == "five" && state.Prompt.Length == 0;
     var reveal = state.Phase == "reveal";
     var result = state.Phase == "result";
     var lobby = state.Phase == "lobby";
@@ -66,24 +77,55 @@ else
         <audio id="prize" preload="auto" src="pris.mp3"></audio>
         <div id="monitor"></div>
     }
-    <div class="@(state.Host || lobby || reveal || result ? "stage" : "")">
+    <div class="@(state.Host || lobby || reveal || result || state.Phase == "interval" ? "stage" : "") @(party ? "party" : "") @(party && state.Players.Length > 4 && state.Phase != "welcome" ? "crowd" : "")">
     <section>
+    @if (state.FullShow)
+    {
+        <span class="act-label">AKT @state.ActNumber / 4</span>
+    }
     @if (lobby)
     {
         var connected = state.Players.Count(p => p.Connected);
+        var waiting = party && connected != state.Players.Length;
         @if (state.Host)
         {
             <small>SKANNA MED MOBILEN</small>
             <img class="qr" src="@qr" alt="QR-kod för att gå med i spelrummet" />
             <h1>@state.Code</h1>
-            <button id="start" disabled="@(busy || !online || connected < 2)" @onclick="Start">Starta showen</button>
-            <p id="attendance" role="status">@(connected)/2 anslutna</p>
+            <button id="start" disabled="@(busy || !online || connected < 2 || waiting)" @onclick="Start">Starta showen</button>
+            <p id="attendance" role="status">@(connected)/@(party ? 16 : 2) anslutna</p>
+            @if (party)
+            {
+                <p>@(waiting ? "Väntar på återanslutning." : "2–16 spelare · Välj unika namn.")</p>
+            }
         }
         else
         {
             <small>RUM @state.Code</small>
             <h1>Du är med!</h1>
-            <p role="status">@(connected < 2 ? "Väntar på en spelare till." : "Båda är redo. Titta på TV:n.")</p>
+            <p role="status">@(connected < 2 ? "Väntar på en spelare till." : waiting ? "Väntar på återanslutning." : party ? "Titta på TV:n." : "Båda är redo. Titta på TV:n.")</p>
+        }
+    }
+    else if (state.Phase == "welcome")
+    {
+        <small>KVÄLLENS VÄRD · RUNE</small>
+        <h1>@(state.Host ? "Välkommen!" : "Titta på TV:n")</h1>
+        <p>Först ut · @FirstRound(state)</p>
+    }
+    else if (state.Phase == "interval")
+    {
+        <h1 class="interval">Paus</h1>
+        <p>Härnäst</p>
+        <h2>@NextAct(state.ActNumber)</h2>
+        @if (state.Host)
+        {
+            var waiting = state.Players.Count(p => p.Connected) < 2;
+            @if (waiting) { <p>Väntar på minst två anslutna spelare.</p> }
+            <button id="next-act" data-act="@(state.ActNumber + 1)" disabled="@(busy || !online || waiting)" @onclick="Start">Starta akt @(state.ActNumber + 1)</button>
+        }
+        else
+        {
+            <p>Värden startar nästa akt.</p>
         }
     }
     else if (result)
@@ -92,20 +134,21 @@ else
         <h1>@(state.Winners.Length > 1 ? "Delad seger!" : "Kvällens vinnare")</h1>
         @foreach (var winner in state.Players.Where(p => state.Winners.Contains(p.Id)))
         {
-            <h2>@winner.Avatar @winner.Name</h2>
+            <h2 class="winner">@winner.Avatar @winner.Name</h2>
         }
         <button @onclick="Restart">Till starten</button>
         @if (state.Host)
         {
-            <p class="episode-tip">På startsidan kan du välja extranumret.</p>
+            <p class="episode-tip">@(state.FullShow ? "Tack för en helkväll i studion!" : state.ActNumber > 0 ? "På startsidan kan du repetera akten igen." : "På startsidan kan du välja extranumret.")</p>
         }
     }
     else
     {
         var (seconds, visible) = ReadClock(state);
+        var memorySeconds = Math.Max(0, seconds - state.QuestionSeconds + 5);
         <div class="cue">
             <small>FRÅGA @state.Number / @state.Count</small>
-            <strong>@(reveal ? "FACIT" : $"{seconds} s")</strong>
+            <strong>@(reveal ? "FACIT" : $"{(memorizing ? memorySeconds : seconds)} s")</strong>
         </div>
         <div class="reel" aria-hidden="true">
             @for (int i = 1; i <= state.Count; i++)
@@ -119,9 +162,31 @@ else
         }
         else
         {
-            <small>@(picture ? "BIT FÖR BIT" : state.Kind == "closest" ? "PÅ HÅRET" : "MINIFINAL") · @(state.Kind == "final" ? 200 : 100) POÄNG</small>
+            <small>@RoundTitle(state.Kind).ToUpperInvariant() · @Points(state.Kind).ToUpperInvariant() POÄNG</small>
         }
-        <h2>@state.Prompt</h2>
+        @if (memorizing)
+        {
+            @if (state.Host && memorySeconds > 0)
+            {
+                <h2 class="memory" aria-live="polite">@state.Memory</h2>
+            }
+            else
+            {
+                <h2>@(memorySeconds > 0 ? "Titta på TV:n" : "Frågan kommer …")</h2>
+            }
+        }
+        else
+        {
+            <h2>@state.Prompt</h2>
+            @if (reveal && five)
+            {
+                <p class="memory">@state.Memory</p>
+            }
+        }
+        @if (state.Host && state.Phase == "intro")
+        {
+            <button id="replay" class="ghost">Spela igen</button>
+        }
         @if (state.Host && state.Phase == "final" && state.Players is [var first, var second])
         {
             <p class="stakes">@FinalStakes(first, second)</p>
@@ -143,15 +208,39 @@ else
                 }
             </div>
         }
-        @if (reveal && state.CorrectAnswer is int correct)
+        @if (!reveal && state.Kind == "risk" && state.Host)
         {
-            <h1 class="solution">@AnswerText(state, correct)</h1>
+            <p class="rules">Säkert ger 100 poäng vid rätt och 0 vid fel. Dubbel ger 200 vid rätt och −100 vid fel.</p>
+        }
+        @if (!reveal && state.Kind == "duel")
+        {
+            <p class="rules">Ensam om rätt svar? 200 poäng. Har flera rätt får ni 100 var.</p>
+        }
+        @if (!reveal && state.Kind is "majority" or "room")
+        {
+            <p class="rules">@(state.Kind == "room" ? "Flest röster vinner. Du får rösta på dig själv." : "Välj det som får mer än hälften av rösterna.") Minst två röster. Lika ger inga poäng.</p>
+        }
+        @if (reveal)
+        {
+            <h1 class="solution">@(state.CorrectAnswer is int answer ? AnswerText(state, answer) : "Ingen vinnare")</h1>
+            @if (state.Votes is { } votes)
+            {
+                <ul class="votes" aria-label="Röster">
+                    @for (int i = 0; i < votes.Length; i++)
+                    {
+                        @if (!compact || votes[i] > 0 || state.Kind == "majority")
+                        {
+                            <li><span>@state.Options[i]</span><strong>@votes[i]</strong></li>
+                        }
+                    }
+                </ul>
+            }
             @if (!state.Host)
             {
                 <div class="comparison" role="status">
                     <p class="my-answer">@(state.Receipt is { } own
-                        ? $"Ditt svar · {AnswerText(state, own.Answer)}" : "Inget svar")</p>
-                    @if (!picture && state.Receipt is { } submitted)
+                        ? $"Ditt svar · {OwnAnswer(state, own)}" : "Inget svar")</p>
+                    @if (state.Options.Length == 0 && state.CorrectAnswer is int correct && state.Receipt is { } submitted)
                     {
                         var distance = Math.Abs((long)submitted.Answer - correct);
                         <span class="distance">@(distance == 0 ? "Mitt i prick!" : $"Avstånd · {distance}")</span>
@@ -160,18 +249,29 @@ else
             }
             <p class="comment">@state.Explanation</p>
         }
-        else if (!state.Host && state.QuestionId is Guid question)
+        else if (!state.Host && !memorizing && state.QuestionId is Guid question)
         {
             @if (state.Receipt is { } receipt)
             {
-                <p class="locked" role="status">Svar låst · @AnswerText(state, receipt.Answer)</p>
+                <p class="locked" role="status">Svar låst · @OwnAnswer(state, receipt)</p>
             }
             else if (pendingQuestion == question)
             {
                 <p class="pending" role="status">Väntar på kvitto …</p>
             }
-            else if (picture)
+            else if (state.Options.Length > 0)
             {
+                @if (state.Kind == "risk")
+                {
+                    <div class="stakes" role="group" aria-label="Välj insats före svaret">
+                        <button aria-pressed="@(!doubled ? "true" : "false")" aria-label="Säkert" aria-describedby="safe-points" @onclick="() => doubled = false">
+                            Säkert <span id="safe-points">Rätt +100 · Fel 0</span>
+                        </button>
+                        <button aria-pressed="@(doubled ? "true" : "false")" aria-label="Dubbel" aria-describedby="double-points" @onclick="() => doubled = true">
+                            Dubbel <span id="double-points">Rätt +200 · Fel −100</span>
+                        </button>
+                    </div>
+                }
                 <div class="choices" @key="question">
                 @for (int i = 0; i < state.Options.Length; i++)
                 {
@@ -199,7 +299,15 @@ else
         }
     }
     </section>
-    @if (state.Host || lobby || reveal || result)
+    @if (compact && reveal && state.Players.FirstOrDefault(p => p.Id == state.Me) is { } me)
+    {
+        <p class="own-score">@AwardText(me.Award ?? 0) poäng · Du har @me.Score totalt</p>
+    }
+    else if (compact && lobby)
+    {
+        <p>@state.Players.Count(p => p.Connected) av 16 platser anslutna</p>
+    }
+    else if ((state.Host || lobby || reveal || result || state.Phase == "interval") && !(state.Phase == "welcome" && state.Players.Length > 4))
     {
         <aside>
             <small>@(lobby ? "I STUDION" : "STÄLLNING")</small>
@@ -210,9 +318,21 @@ else
                     <span>@player.Avatar @player.Name @(state.Me == player.Id ? "(du)" : "")</span>
                     @if (reveal && player.Award is int award)
                     {
-                        <b class="award" aria-label="@($"{award} poäng på frågan")">+@award</b>
+                        <b class="award" aria-label="@($"{award} poäng på frågan")">@AwardText(award)</b>
                     }
-                    <strong>@(!player.Connected ? "Paus" : lobby ? "Klar" : player.Score.ToString())</strong>
+                    @if (lobby && state.Host && !player.Connected)
+                    {
+                        <button class="release-seat ghost" aria-label="Frigör plats för @player.Name"
+                                disabled="@(busy || !online)" @onclick="() => ReleaseSeat(player.Id)">Frigör plats</button>
+                    }
+                    else
+                    {
+                        @if (!player.Connected && !lobby)
+                        {
+                            <span class="offline">Paus</span>
+                        }
+                        <strong>@(lobby ? player.Connected ? "Klar" : "Paus" : player.Score.ToString())</strong>
+                    }
                 </div>
             }
         </aside>

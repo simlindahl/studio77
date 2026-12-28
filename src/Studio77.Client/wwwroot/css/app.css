@@ -1,3 +1,4 @@
+@import "interval.css";
 * { box-sizing:border-box }
 :root { color-scheme:dark; font:clamp(17px,1.55vw,28px)/1.35 Arial,sans-serif; color:#fff1d2; background:#25120d }
 body {
@@ -365,7 +366,7 @@ aside { padding:1.25rem; border-radius:1rem; background:#071622bb; box-shadow:in
   white-space: nowrap;
 }
 .award + strong { text-align: right; white-space: nowrap }
-.stakes {
+p.stakes {
   margin: 1em auto 0;
   padding-top: .65em;
   border-top: 1px solid #d59853;
@@ -415,3 +416,123 @@ aside { padding:1.25rem; border-radius:1rem; background:#071622bb; box-shadow:in
   .intro:has(.encore) button:first-of-type { grid-row: 1 }
   .intro:has(.encore) .ghost { grid-row: 2 }
 }
+
+.memory {
+  color: #ffda99;
+  font-weight: bold;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+h2.memory { font-size: clamp(1.6rem, 3.8vw, 3.6rem); line-height: 1.18 }
+p.memory { margin: .35em 0; line-height: 1.2 }
+
+/* Akt 3 – ge hela sällskapet plats på tavlan. */
+.party, .party section, .party aside { min-width: 0; overflow-wrap: anywhere }
+.party .rules { font-size: .9rem; margin: .5em auto }
+.votes { padding: 0; margin: .45em auto; text-align: left }
+.votes li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .6em;
+  padding: .12em .5em;
+  border-bottom: 1px solid #876c54;
+}
+.votes strong { color: #ffcf80; font-variant-numeric: tabular-nums }
+.crowd .winner { font: bold 1rem/1.2 Arial, sans-serif; letter-spacing: normal }
+.crowd .player { gap: .4em; margin-top: .2em; padding-top: .2em }
+.crowd .choices { max-width: 38rem; display: grid; gap: .45rem }
+.crowd .choices button { width: 100%; margin: 0; padding-right: .55em }
+@media (min-width: 540px) {
+  .crowd .choices { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (min-width: 741px) and (min-height: 540px) {
+  main:has(#monitor):has(.crowd) {
+    grid-template-areas: "join guests";
+    padding: 2svh 3vw;
+    column-gap: 3vw;
+  }
+  main:has(.crowd) #monitor { display: none }
+  main:has(#monitor) .crowd aside { max-width: none; padding: .5rem .7rem }
+  main:has(#monitor) .crowd .player {
+    margin-top: 0;
+    padding-block: .2em;
+    font-size: clamp(13px, min(1.13vw, 2.25svh), 24px);
+    line-height: 1.18;
+  }
+  main:has(#monitor) .crowd :is(.winner, .votes) {
+    font-size: clamp(13px, 2.2svh, 24px);
+    line-height: 1.12;
+    margin-block: .22em;
+  }
+  .crowd .votes li { padding-block: .08em }
+  .crowd section:has(.votes, .winner) :is(.solution, h2:not(.winner), h1) {
+    font-size: 3.5svh;
+    margin-block: .25em;
+  }
+  .crowd section:has(.votes, .winner) p { font-size: 2.3svh; margin-block: .3em }
+}
+
+div.stakes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .45rem;
+  margin: .55rem auto;
+  max-width: 24rem;
+}
+.stakes button {
+  width: 100%;
+  margin: 0;
+  padding: .4rem .1rem;
+  min-height: 48px;
+  background: #102838;
+  color: #fff1d2;
+  border: 2px solid #977749;
+}
+.stakes button[aria-pressed=true] {
+  background: #ffcd80;
+  color: #321708;
+  border-color: #fff1d2;
+}
+.stakes button[aria-pressed=true]::before { content: "✓ " }
+.stakes span { display: block; font-size: .75rem; font-weight: normal }
+.stakes + .choices { margin-top: .5rem }
+
+#whole-show { padding-block: .45rem; background: #ffcf82 }
+#show-details { display: block; font-size: .79em; font-weight: normal }
+.act-label {
+  display: block;
+  color: #ffda99;
+  font-size: .72rem;
+  font-weight: bold;
+  letter-spacing: .13em;
+  margin-bottom: .35em;
+}
+@media (max-height: 640px) {
+  .intro:has(#whole-show) button { margin-block: .35rem; padding-block: .36rem }
+  .intro:has(#whole-show) .logo { font-size: 12svh }
+}
+
+@media (max-width: 480px) {
+  div.stakes + .choices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .55rem;
+  }
+  div.stakes + .choices button {
+    margin: 0;
+    padding: .5em .25em .5em 2em;
+    font-size: .95rem;
+  }
+  div.stakes + .choices button span { left: .3em }
+  section:has(div.stakes) h2 { font-size: 1.35rem }
+}
+
+.player .release-seat {
+  width: auto;
+  margin: 0;
+  padding: .3em .55em;
+  font-size: .85em;
+  white-space: nowrap;
+}
+.player .offline { font-size: .8em; color: #ffda99 }

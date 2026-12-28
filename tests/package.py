@@ -63,9 +63,20 @@ def check_runtime(root):
 
 def check_episodes(root, web):
     episodes = root / "Episodes"
-    for filename in ("pilot.json", "encore.json", "smoke.json"):
+    plan = required(episodes, "kvall.json")
+    acts = load(plan)
+    require(len(acts) == 4, "Expected four acts")
+    for act in acts:
+        segments = act["segments"]
+        require(len(segments) == 3 and sum(
+            s["rounds"] * (s["answerSeconds"] + s["revealSeconds"]) for s in segments
+        ) == 900, "Expected three segments in 900 seconds")
+    schedules = ("first-act.json", "second-act.json", "third-act.json", "fourth-act.json")
+    for filename in ("pilot.json", "encore.json", "smoke.json", *schedules):
         required(episodes, filename)
     for path in episodes.glob("*.json"):
+        if path == plan:
+            continue
         images = []
         questions = load(path)
         require(isinstance(questions, list) and questions, f"Empty or invalid episode: {path}")
@@ -83,6 +94,14 @@ def check_episodes(root, web):
                     f"Image outside wwwroot in {path.name} question {index}")
             required(web, image)
             images.append(image)
+        if path.name in schedules:
+            act = acts[schedules.index(path.name)]
+            expected = [s["id"] for s in act["segments"] for _ in range(s["rounds"])]
+            require([q["kind"].casefold() for q in questions] == expected, f"Unexpected segments in {path.name}")
+            for number, kind in enumerate(expected, 1):
+                if kind == "intro":
+                    required(root, f"Intros/{number}.mp3")
+                    require(not (web / "intro").exists(), "Intros must not be public static files")
         if path.name in ("pilot.json", "encore.json"):
             first = 1 if path.name == "pilot.json" else 6
             expected = [f"{i:02}.svg" for i in range(first, first + 5)]
@@ -90,7 +109,7 @@ def check_episodes(root, web):
 
 
 def check_web(web):
-    for name in ("css/app.css", "studio.js", "sound.js", *MEDIA):
+    for name in ("css/app.css", "css/interval.css", "studio.js", "sound.js", "intro.js", *MEDIA):
         required(web, name)
     html = required(web, "index.html").read_text(encoding="utf-8-sig")
     # Match the actual script, preload and import-map values, not the unhashed aliases.

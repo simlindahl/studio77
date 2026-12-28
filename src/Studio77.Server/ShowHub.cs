@@ -5,9 +5,21 @@ namespace Studio77.Server;
 
 public sealed class ShowHub(Rooms rooms) : Hub
 {
+    public bool HasShow() => rooms.HasShow;
+
     public long ServerTime() => rooms.ServerTime();
 
     public Session Create() => Run(rooms.Create);
+
+    public Session CreateShow() => Run(rooms.CreateShow);
+
+    public Session CreateFourthAct() => Run(rooms.CreateFourthAct);
+
+    public Session CreateThirdAct() => Run(rooms.CreateThirdAct);
+
+    public Session CreateSecondAct() => Run(rooms.CreateSecondAct);
+
+    public Session CreateFirstAct() => Run(rooms.CreateFirstAct);
 
     public Session CreateEncore() => Run(rooms.CreateEncore);
 
@@ -16,9 +28,14 @@ public sealed class ShowHub(Rooms rooms) : Hub
 
     public Session Resume(string code, string key) => Run(id => rooms.Resume(id, code, key));
 
+    public bool ReleaseSeat(Guid playerId) => Run(id => rooms.ReleaseSeat(id, playerId));
+
     public State Advance() => Run(rooms.Advance);
 
     public State Read() => Run(rooms.Read);
+
+    public AnswerReceipt? SubmitDouble(Guid questionId, int? answer) =>
+        Run(id => rooms.Submit(id, questionId, answer, doubled: true));
 
     public AnswerReceipt? Submit(Guid questionId, int? answer) =>
         Run(id => rooms.Submit(id, questionId, answer));
