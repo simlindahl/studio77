@@ -1,0 +1,92 @@
+name: Studio 77 Azure beta
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        type: choice
+        required: true
+        options: [image, deploy]
+        description: "image publicerar till GHCR. deploy skapar Azure-resurser."
+      confirm:
+        required: true
+        type: string
+        description: "Skriv PUBLICERA eller GODKÄNN KOSTNAD"
+permissions:
+  contents: read
+concurrency:
+  group: studio77-azure-beta
+  cancel-in-progress: false
+jobs:
+  image:
+    if: github.ref == 'refs/heads/main' && inputs.operation == 'image' && inputs.confirm == 'PUBLICERA'
+    runs-on: ubuntu-latest
+    environment: studio77-beta
+    permissions:
+      contents: read
+      packages: write
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: |
+          python -m pip install -r tests/requirements.txt
+          pwsh -NoProfile -File publish.ps1
+          python tests/package.py artifacts/show
+          tag="ghcr.io/simlindahl/studio77:$GITHUB_SHA"
+          docker build --label "org.opencontainers.image.source=https://github.com/simlindahl/studio77" --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$tag" .
+          bash infra/test-image.sh "$tag"
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$tag"
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.operation == 'deploy' && inputs.confirm == 'GODKÄNN KOSTNAD' && vars.STUDIO77_AZURE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: studio77-beta
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Kräv publik image för samma revision
+        run: |
+          tag="ghcr.io/simlindahl/studio77:$GITHUB_SHA"
+          docker pull "$tag"
+          test "$(docker inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$tag")" = "$GITHUB_SHA"
+          ref=$(docker inspect -f '{{index .RepoDigests 0}}' "$tag")
+          digest=${ref##*@}
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "DIGEST=$digest" >> "$GITHUB_ENV"
+          az bicep build --file infra/main.bicep --outfile "$RUNNER_TEMP/azure.json"
+          python infra/check.py "$RUNNER_TEMP/azure.json"
+          python -m pip install -r tests/screens-requirements.txt
+          python -m playwright install chromium --only-shell
+      - uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Kontrollera budget och tom resursgrupp före första installation
+        env:
+          BETA_LOCATION: ${{ vars.BETA_LOCATION }}
+          BETA_AMOUNT: ${{ vars.BETA_AMOUNT }}
+          BETA_CURRENCY: ${{ vars.BETA_CURRENCY }}
+        run: |
+          python infra/preflight.py
+          url=$(az deployment group create --resource-group rg-studio77-beta --template-file "$RUNNER_TEMP/azure.json" --parameters digest="$DIGEST" --query properties.outputs.url.value -o tsv)
+          [[ "$url" =~ ^https://[a-z0-9.-]+\.azurecontainerapps\.io$ ]]
+          actual=$(az resource show -g rg-studio77-beta --resource-type Microsoft.App/containerApps -n studio77-beta --api-version 2025-01-01 --query 'properties.template.containers[0].image' -o tsv)
+          test "$actual" = "ghcr.io/simlindahl/studio77@$DIGEST"
+          echo "STUDIO_TEST_URL=$url" >> "$GITHUB_ENV"
+          echo "$url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Kontrollera HTTPS, QR och WSS
+        run: |
+          start=$(date +%s%3N)
+          curl -fsS --retry 8 --retry-all-errors --max-time 30 "$STUDIO_TEST_URL/healthz" -o /dev/null
+          echo "Första hälsokontroll inklusive eventuella omförsök $(( $(date +%s%3N) - start )) ms"
+          python tests/cloud_https.py

@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!artifacts/
+artifacts/*
+!artifacts/show/
+!artifacts/show/**
+artifacts/show/*.pdb
+artifacts/show/start.ps1
+artifacts/show/SPELTEST.md

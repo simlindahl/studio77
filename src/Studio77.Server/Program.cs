@@ -18,7 +18,10 @@ var encore = smoke ? null : Episode.LoadEncore();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton(new Rooms(TimeProvider.System, timing, original, encore,
     smoke ? null : ScheduledAct.Load(1), smoke ? null : ScheduledAct.Load(2), smoke ? null : ScheduledAct.Load(3),
-    smoke ? null : ScheduledAct.Load(4)));
+    smoke ? null : ScheduledAct.Load(4))
+{
+    Cloud = builder.Configuration.GetValue<bool>("Show:Cloud")
+});
 builder.Services.AddHostedService<ShowClock>();
 
 var app = builder.Build();

@@ -4,6 +4,7 @@ public static class GameRoutes
 {
     public static void MapGame(this WebApplication app)
     {
+        app.MapGet("/healthz", () => Results.Ok());
         app.MapGet("/intro/{questionId:guid}", (Guid questionId, Rooms rooms, HttpResponse response) =>
         {
             response.Headers.CacheControl = "no-store";
