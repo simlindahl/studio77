@@ -94,7 +94,7 @@
   {
     "kind": "Timeline",
     "answer": 1,
-    "prompt": "Ridån går upp 20.00. Jag ska in åtta minuter senare men är fem minuter tidig. Kommer jag in före eller efter ridåöppningen?",
+    "prompt": "Ridån går upp 20.00. Jag ska in 8 minuter senare men är 5 minuter tidig. Går jag in före eller efter?",
     "options": [
       "Före",
       "Efter"
@@ -114,7 +114,7 @@
   {
     "kind": "Timeline",
     "answer": 0,
-    "prompt": "Vi börjar spela 23.55 och spelar i nio minuter. Taxin går 00.05 samma natt. Slutar vi före eller efter att taxin går?",
+    "prompt": "Vi spelar i nio minuter från 23.55. Slutar vi före eller efter nattens taxiavgång 00.05?",
     "options": [
       "Före",
       "Efter"
@@ -124,7 +124,7 @@
   {
     "kind": "Timeline",
     "answer": 1,
-    "prompt": "Min första mikrofon höll i sex år från våren 1970. Gösta började hösten 1975. Gick mikrofonen sönder före eller efter hans debut hos oss?",
+    "prompt": "Micken höll sex år från våren 1970. Gick den sönder före eller efter Göstas debut hösten 1975?",
     "options": [
       "Före",
       "Efter"

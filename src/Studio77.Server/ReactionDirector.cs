@@ -1,5 +1,7 @@
 using Studio77.Domain;
 
+[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("Studio77.Server.Tests")]
+
 namespace Studio77.Server;
 
 internal sealed class ReactionDirector
@@ -7,6 +9,31 @@ internal sealed class ReactionDirector
     private readonly HashSet<string> _played = [];
     private Guid? _lastSoleLeader;
     private int _nextAllowed = 1;
+
+    private int _round;
+
+    public string? Evening(int act, int number, bool last, QuestionKind kind, IReadOnlyList<Guid> leaders,
+        int players, bool answered, bool scored)
+    {
+        _round++;
+        var previous = _lastSoleLeader;
+        _lastSoleLeader = leaders.Count == 1 ? leaders[0] : null;
+        if (last || _round < _nextAllowed) return null;
+
+        var cue = kind switch
+        {
+            QuestionKind.Picture when players == 2 && answered && scored => "jubel",
+            QuestionKind.Closest when players == 2 && answered && scored => "lika",
+            QuestionKind.Timeline when act == 2 && number == 13 => "bulle",
+            QuestionKind.Bluff when act == 3 && number == 3 => "klipp",
+            _ when act == 4 && previous.HasValue && _lastSoleLeader.HasValue &&
+                previous != _lastSoleLeader => "vandning",
+            _ => null
+        };
+        if (cue is null || !_played.Add(cue)) return null;
+        _nextAllowed = _round + 3;
+        return cue;
+    }
 
     public string? Choose(int number, QuestionKind kind, IReadOnlyList<Guid> leaders, bool bothAnswered, bool bothScored)
     {

@@ -263,7 +263,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
             }
         }
 
-        private readonly ReactionDirector? _director = initial.Length == 12 ? new() : null;
+        private readonly ReactionDirector? _director = remaining is not null || initial.Length == 12 ? new() : null;
         private string? _reaction;
         private IReadOnlyDictionary<Guid, int>? _awards;
         private int _index = -1;
@@ -297,8 +297,12 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
             {
                 var scores = Board!.CloseQuestion(QuestionId!.Value);
                 _awards = scores;
-                _reaction = _director?.Choose(_index + 1, _questions[_index].Kind, Board.Winners,
-                    Players.All(player => player.Receipt is not null), scores.Values.All(points => points > 0));
+                var answered = Players.All(player => player.Receipt is not null);
+                var scored = scores.Values.All(points => points > 0);
+                _reaction = _fullShow
+                    ? _director!.Evening(_schedule!.Number, _index + 1, _index == _questions.Length - 1,
+                        _questions[_index].Kind, Board.Winners, scores.Count, answered, scored)
+                    : _director?.Choose(_index + 1, _questions[_index].Kind, Board.Winners, answered, scored);
                 _phase = "reveal";
                 Deadline = start.AddSeconds(Duration.RevealSeconds - (_index == 0 ? Duration.WelcomeSeconds : 0));
                 return;

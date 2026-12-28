@@ -137,7 +137,9 @@ window.studio = (() => {
                 return sound.ready;
             }).catch(() => {});
         }
-        const hasClip = (!actNumber && (number === 5 || number === 9)) || reactions.has(reaction);
+        const aside = reaction === "bulle" || reaction === "klipp";
+        const hasClip = !!monitor.offsetWidth &&
+            ((!actNumber && (number === 5 || number === 9)) || aside || reactions.has(reaction));
         sound?.direct(phase, number, deadline, questionSeconds, hasClip, silent);
 
         function cutaway(file, caption) {
@@ -163,6 +165,7 @@ window.studio = (() => {
         } else if (phase === "reveal") {
             if (!actNumber && number === 5) cutaway("bulle.webm");
             else if (!actNumber && number === 9) cutaway("klipp.webm");
+            else if (aside) cutaway(reaction + ".webm");
             else if (reactions.has(reaction)) cutaway(reaction + ".webm", reactions.get(reaction));
         } else if (phase === "result") {
             prize.dataset.played = "true";

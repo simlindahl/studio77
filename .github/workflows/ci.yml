@@ -22,6 +22,7 @@ jobs:
       - run: dotnet test tests/Studio77.Server.Tests -c Release
       - run: dotnet build tests/Studio77.Stage -c Release
       - run: pwsh -NoProfile -File publish.ps1
+      - run: python3 labs/release20.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -54,6 +55,13 @@ jobs:
           trap 'kill "$pid"' EXIT
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5189/pris.mp3 -o /dev/null
           timeout 90 python ../../tests/pilot.py ws://127.0.0.1:5189/show
+      - name: Prova alla 76 frågor med tre avbrott i Chromium
+        env:
+          OUTAGES: '1'
+        run: |
+          python -m pip install -r tests/screens-requirements.txt
+          python -m playwright install chromium --only-shell
+          timeout 180 python -u tests/all_rounds.py
       - name: Spara testad pilot
         uses: actions/upload-artifact@v4
         with:

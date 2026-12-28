@@ -10,7 +10,7 @@
       "Röd",
       "Grön"
     ],
-    "explanation": "Röd. Jag får gå barhuvad tills han vaknar."
+    "explanation": "Röd. Taxen får sova klart."
   },
   {
     "kind": "Five",
@@ -28,7 +28,7 @@
   {
     "kind": "Five",
     "answer": 3,
-    "memory": "Klockan åtta får basisten en sill i brevlådan.",
+    "memory": "Basisten får en sill med posten.",
     "prompt": "Vem får sillen?",
     "options": [
       "Pianisten",
@@ -210,7 +210,7 @@
   {
     "kind": "Closest",
     "answer": 84,
-    "prompt": "Vi har 7 termosar med 18 deciliter kaffe i varje. Hur många hela koppar på 1,5 deciliter räcker det till?",
+    "prompt": "7 termosar med 18 dl kaffe var. Hur många hela koppar på 1,5 dl räcker det till?",
     "explanation": "126 delat med 1,5 blir 84 koppar. Vera tar resten av dagen ledigt."
   },
   {

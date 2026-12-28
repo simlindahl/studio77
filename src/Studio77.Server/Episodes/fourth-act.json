@@ -13,7 +13,7 @@
   },
   {
     "kind": "Risk",
-    "prompt": "Fem musiker spelar var sitt solo på två minuter. Mellan varje par av solon i följd är det 30 sekunders tystnad. Hur lång är hela sviten?",
+    "prompt": "Fem solon på två minuter var. Mellan dem är det tyst i 30 sekunder varje gång. Hur lång är sviten?",
     "options": [
       "10 min",
       "11 min",
@@ -33,7 +33,7 @@
       "11"
     ],
     "answer": 0,
-    "explanation": "Fyra. Den fjärde måste matcha någon av de tre om alla tre har olika färg. Storleken är en annan fråga."
+    "explanation": "Fyra. Efter tre olika färger måste en gå igen. Storleken är en annan fråga."
   },
   {
     "kind": "Risk",
@@ -131,7 +131,7 @@
   },
   {
     "kind": "Duel",
-    "prompt": "Vem står närmast micken om Siv står 7 dm bort och Bo 75 cm bort?",
+    "prompt": "Siv står 7 dm från micken, Bo 75 cm. Vem står närmast?",
     "options": [
       "Siv",
       "Bo"

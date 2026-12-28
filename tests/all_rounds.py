@@ -7,12 +7,14 @@ from time import monotonic
 from playwright.sync_api import sync_playwright, expect
 from first_act import click
 from skew import SKEW
+from outage import disconnect
 
 url = "http://127.0.0.1:5294"
 out = Path("artifacts/all-rounds")
 out.mkdir(parents=True, exist_ok=True)
 plan = json.loads(Path("shows/kvall.json").read_text())
 errors = []
+outages = os.getenv("OUTAGES") == "1"
 
 
 def play(server, browser):
@@ -20,6 +22,10 @@ def play(server, browser):
                         for w, h in [(1280, 720), (390, 844), (320, 568)]]
     for page in pages:
         page.set_default_timeout(7000)
+        if outages:
+            page.add_init_script("""window.WebSocket = class extends WebSocket {
+                constructor(...args) { super(...args); window.gameSocket = this; }
+            };""")
         page.add_init_script("window.shiftMs = 0;" + SKEW.replace("OFFSET_MS", "window.shiftMs"))
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.on("response", lambda r: errors.append(r.url) if r.status >= 400 else None)
@@ -70,12 +76,39 @@ def play(server, browser):
                     pick = key if phone == a or kind == "majority" else (key+1) % len(item["options"])
                     click(phone, item["options"][pick])
                 phone.locator(".locked").wait_for()
+            if outages and kind == "risk" and n == 1:
+                disconnect(a, 10)
+                expect(a.locator(".locked")).to_contain_text("Dubbel")
+                expect(a.locator(".locked")).to_contain_text(item["options"][key])
+                expect(tv.locator(".player")).to_have_count(2)
             if kind == "intro":
                 tv.wait_for_function("n => performance.getEntriesByType('resource').filter(r=>r.name.includes('/intro/')).length >= n", arg=n)
+            drop_tv = outages and act == 4 and n == 2
+            if drop_tv:
+                tv.context.set_offline(True)
+                tv.evaluate("window.gameSocket.close()")
+                expect(tv.locator("header small")).to_contain_text("ANSLUTER")
             jump(elapsed + segment["answerSeconds"] + (5 if act == 1 and n == 1 else 0))
+            if drop_tv:
+                a.locator(".solution").wait_for()
+                reset = monotonic()
+                tv.context.set_offline(False)
+                expect(tv.locator("header small")).to_contain_text("DIREKT")
+                tv.locator(".solution").wait_for()
+                print("TV back at reveal", round(monotonic() - reset, 3))
+                assert monotonic() - reset < 5
             expected = "Ada" if kind == "room" else str(key) if kind == "closest" else item["options"][key]
             for page in pages:
                 expect(page.locator(".solution")).to_have_text(expected)
+            aside = {(2, 13): ("bulle", "Vilken bulle?"), (3, 3): ("klipp", "det här klipper vi bort.")}.get((act, n))
+            if aside:
+                clip, line = aside
+                expect(tv.locator("#monitor video")).to_have_attribute("src", clip + ".webm")
+                expect(tv.locator("#monitor .subtitle")).to_have_text(line)
+                for phone in (a, b):
+                    expect(phone.locator("#monitor")).to_have_count(0)
+                tv.screenshot(path=out / f"{clip}.png")
+                print("Rune", clip, line)
             if n == 1 or n == len(questions):
                 tv.screenshot(path=out / f"{act}-{n}.png")
             print(act, n, kind, expected)
@@ -83,6 +116,20 @@ def play(server, browser):
             jump(elapsed)
         if act < 4:
             tv.locator("#next-act").wait_for()
+            expect(tv.locator("section .interval ~ h2")).to_have_css("animation-duration", "0.46s")
+            if outages and act == 3:
+                b.context.set_offline(True)
+                b.evaluate("window.gameSocket.close()")
+                expect(b.locator("header small")).to_contain_text("ANSLUTER")
+                expect(tv.locator("#next-act")).to_be_disabled()
+                reset = monotonic()
+                b.context.set_offline(False)
+                expect(b.locator("header small")).to_contain_text("DIREKT")
+                expect(tv.locator("#next-act")).to_be_enabled()
+                print("Pause reconnected", round(monotonic() - reset, 3))
+                assert monotonic() - reset < 5
+                expect(b.locator(".act-label")).to_have_text("AKT 3 / 4")
+                print("Pause protected")
         assert elapsed == 900
     for page in pages:
         expect(page.locator(".winner")).to_contain_text("Ada")

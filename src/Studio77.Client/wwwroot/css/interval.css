@@ -1,0 +1,54 @@
+/* 01 */
+h1.interval {
+  margin: .45em auto;
+  font: bold 1.15rem/1.2 Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .22em;
+  color: #ffb765;
+}
+h1.interval::before, h1.interval::after {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 14%;
+  margin: 0 .6em;
+  border-block: 2px solid #d59853;
+  height: 3px;
+}
+
+/* 03 */
+section .interval ~ h2 {
+  font-size: clamp(1.6rem, 3.9vw, 4rem);
+  text-wrap: balance;
+  color: #fff1d2;
+  text-shadow: 0 .045em #974119, 0 .13em .25em #040f19;
+}
+
+/* 04 */
+section .interval + p {
+  margin: 1.2em auto .3em;
+  color: #fff1d2;
+  font-weight: bold;
+  letter-spacing: .12em;
+}
+
+/* 06 */
+@media (max-width: 740px) {
+  .party:has(.interval) aside { padding: .5rem }
+  .party:has(.interval) .player { padding-block: .2em; margin: 0; gap: .4em }
+  section .interval ~ p { margin-block: .4em }
+}
+
+/* 09 */
+@keyframes next-title {
+  from { transform: translateY(.22em); opacity: .8 }
+}
+@keyframes brass-lines {
+  from { transform: scaleX(.1) }
+}
+
+/* 10 */
+@media (prefers-reduced-motion: no-preference) {
+  section .interval ~ h2 { animation: next-title .46s ease-out }
+  h1.interval::before, h1.interval::after { animation: brass-lines .62s ease-out }
+}

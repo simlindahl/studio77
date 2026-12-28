@@ -109,7 +109,7 @@ def check_episodes(root, web):
 
 
 def check_web(web):
-    for name in ("css/app.css", "studio.js", "sound.js", "intro.js", *MEDIA):
+    for name in ("css/app.css", "css/interval.css", "studio.js", "sound.js", "intro.js", *MEDIA):
         required(web, name)
     html = required(web, "index.html").read_text(encoding="utf-8-sig")
     # Match the actual script, preload and import-map values, not the unhashed aliases.

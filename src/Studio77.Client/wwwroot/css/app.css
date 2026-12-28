@@ -1,3 +1,4 @@
+@import "interval.css";
 * { box-sizing:border-box }
 :root { color-scheme:dark; font:clamp(17px,1.55vw,28px)/1.35 Arial,sans-serif; color:#fff1d2; background:#25120d }
 body {

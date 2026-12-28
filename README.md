@@ -6,6 +6,8 @@ Rune leder en svensk frågeshow från en miniatyrstudio i valnöt, mässing och 
 
 Välj **Spela hela kvällen** för [fyra akter med Rune](docs/helkvall.md). Samma rum och poängställning följer 2–16 spelare genom tolv grenar och 76 frågor. Speltiden är en timme plus tre pauser som värden avslutar.
 
+Premium Labs [XVI · Tempo](docs/lab-16.md) · [XVII · Balans](docs/lab-17.md) · [XVIII · Rune](docs/lab-18.md) · [XIX · Aktövergångar](docs/lab-19.md) · [XX · Generalrepetition](docs/lab-20.md)
+
 ## Tiominuterspiloten
 
 [Sändningsklart](docs/sandningsklart.md) är en tio minuter lång pilot. Välj **Skapa spel** för resan genom fem städer eller **Spela extranumret** för tolv nya frågor med föremål från 70-talet. Kör testerna med .NET 10 och `dotnet test tests/Studio77.Domain.Tests -c Release`.
