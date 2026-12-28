@@ -12,31 +12,7 @@
 <body>
     <div id="app"><p role="status">Studion värmer upp …</p></div>
     <div id="blazor-error-ui">Sändningen bröts. <a href="">Ladda om</a></div>
-    <script>
-        document.addEventListener("click", event => {
-            if (event.target.closest("#start:enabled")) {
-                const prize = document.getElementById("prize");
-                prize.muted = true;
-                prize.play().then(() => {
-                    if (prize.muted) {
-                        prize.pause();
-                        prize.currentTime = 0;
-                    }
-                }).catch(() => {});
-                const rune = document.querySelector("video");
-                rune.currentTime = 0;
-                rune.play().catch(() => {});
-            }
-        }, true);
-        function playPrize() {
-            const prize = document.getElementById("prize");
-            if (!prize || prize.dataset.played) return;
-            prize.dataset.played = "true";
-            prize.muted = false;
-            prize.currentTime = 0;
-            prize.play().catch(() => {});
-        }
-    </script>
+    <script src="studio.js"></script>
     <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
 </body>
 </html>

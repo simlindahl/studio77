@@ -30,7 +30,7 @@ TV 1024 × 600 och 1280 × 720, mobil 320 × 568 och 360 × 740, liggande 740 ×
 | 09 | 74,5 → 7,5 | 61,6 → 0 | Går vidare, kräver mer utrymme |
 | 10 | 4 → 4 | 4 → 4 | Behåll ursprunglig bredd |
 
-Kör med beroenden för skärmtest och publicerad pilot på port 5188 med tre sekunders svar och en sekund för facit. Använd först `python labs/capture.py`. Därefter kan servern stoppas. Kör `python labs/layout.py cbe9d46` och `python labs/layout.py cbe9d46 combined` med full Git-historik. Filerna i artifacts/layout är lokala ögonblicksbilder. De innehåller en tillfällig rumskod, inga återanslutningsnycklar. Visuell kontroll av slutkombinationen är separat från de nio urvalstesterna.
+Kör från version c189406 med beroenden för skärmtest och publicerad pilot på port 5188 med tre sekunders svar och en sekund för facit. Använd först `python labs/capture.py`. Därefter kan servern stoppas. Kör `python labs/layout.py cbe9d46` och `python labs/layout.py cbe9d46 combined` med full Git-historik. Filerna i artifacts/layout är lokala ögonblicksbilder. De innehåller en tillfällig rumskod, inga återanslutningsnycklar. Visuell kontroll av slutkombinationen är separat från de nio urvalstesterna.
 
 ## Kombinerat prov
 

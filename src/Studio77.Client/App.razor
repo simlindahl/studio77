@@ -1,4 +1,9 @@
-<header><strong>STUDIO <b>77</b></strong><small>@(online ? "● DIREKT" : "ANSLUTER …")</small></header>
+<header><strong>STUDIO <b>77</b></strong>
+@if (view is { Host: true })
+{
+    <button id="sound" class="ghost" aria-label="Tyst läge" aria-pressed="@(muted ? "true" : "false")" @onclick="ToggleSound">@(muted ? "Ljud av" : "Ljud på")</button>
+}
+<small>@(online ? "● DIREKT" : "ANSLUTER …")</small></header>
 <main>
 @if (view == null)
 {
@@ -37,10 +42,7 @@ else
     @if (state.Host)
     {
         <audio id="prize" preload="auto" src="pris.mp3"></audio>
-    }
-    @if (state.Host && (lobby || greeting))
-    {
-        <video class="@(greeting ? "greeting" : "")" src="rune.webm" preload="auto" playsinline aria-label="Rune hälsar välkommen"></video>
+        <div id="monitor"></div>
     }
     <div class="@(state.Host || lobby || reveal || result ? "stage" : "")">
     <section>

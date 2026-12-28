@@ -39,14 +39,36 @@ aside { padding:1.25rem; border-radius:1rem; background:#071622bb; box-shadow:in
 .player strong { color:#ffc067 }
 .qr { display:block; margin:.7rem auto; border-radius:.65rem; max-width:100% }
 .qr { width:min(30vh,15rem) }
-video { position:absolute; width:16%; right:14%; top:4%; max-height:16%; border-radius:1em }
-video.greeting { inset:0; width:100%; height:100%; max-height:none; background:#0b1521; z-index:1; pointer-events:none }
+#sound {
+  width: auto;
+  margin: 0 0 0 auto;
+  padding: .35em .8em;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+#sound[aria-pressed=true] { color: #fff1d2; background: #723529 }
+#monitor { display: none }
+#monitor video { display: block; width: 100%; height: 100%; object-fit: cover }
+#monitor:empty {
+  background: repeating-radial-gradient(ellipse at 50% 140%, #13283b 0 5%, #1c3c4c 5% 10%);
+}
+#monitor:empty::before {
+  content: "77";
+  font: bold italic min(16svh, 12vw)/1 Georgia, serif;
+  color: #ffbd59;
+  letter-spacing: -.1em;
+  padding-right: .18em;
+  text-shadow: 0 .04em #ee6b2e, 0 .08em #b53520, 0 .12em #501c18;
+}
+@media (max-width:400px) {
+  header:has(#sound) { gap: .25rem; letter-spacing: 0; padding-inline: 0 }
+  header:has(#sound) small { font-size: .6rem; padding-inline: .5em }
+}
 #blazor-error-ui { display:none; position:fixed; bottom:0; padding:1rem; background:#801e13 }
 @media(max-width:740px) {
   body { padding:1rem 3vw }
   main { padding:1.6rem .85rem; border-radius:1.4rem; min-height:82svh }
   .stage { grid-template-columns:1fr; gap:1rem }
-  video:not(.greeting) { display:none }
   aside { padding:.9rem }
 }
 .cue,.reel { display:flex; gap:.3em; justify-content:space-between; align-items:center }
@@ -69,6 +91,7 @@ video.greeting { inset:0; width:100%; height:100%; max-height:none; background:#
 }
 
 @media (min-width:741px) and (min-height:540px) {
+  main:has(#monitor),
   main:has(#start) {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas: "join rune" "join guests";
@@ -79,7 +102,9 @@ video.greeting { inset:0; width:100%; height:100%; max-height:none; background:#
       radial-gradient(ellipse at 75% 16%, #b6753640, transparent 37%),
       radial-gradient(ellipse at 28% 22%, #254259, #0e2131 76%);
   }
+  main:has(#monitor) .stage,
   main:has(#start) .stage { display: contents }
+  main:has(#monitor) section,
   main:has(#start) section { grid-area: join }
   main:has(#start) .qr {
     width: min(34svh, 25vw);
@@ -95,7 +120,11 @@ video.greeting { inset:0; width:100%; height:100%; max-height:none; background:#
     text-indent: .12em;
   }
   main:has(#start) section p { margin: .8rem 0 0 }
-  main:has(#start) video:not(.greeting) {
+  main:has(#start) > video,
+  #monitor {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
     grid-area: rune;
     position: static;
     justify-self: center;
@@ -106,6 +135,7 @@ video.greeting { inset:0; width:100%; height:100%; max-height:none; background:#
     border-radius: 12% / 15%;
     box-shadow: 0 0 0 .24rem #2d170e, 0 0 0 .33rem #926f48, 0 .6rem 1.4rem #0009;
   }
+  main:has(#monitor) aside,
   main:has(#start) aside {
     grid-area: guests;
     justify-self: center;
@@ -114,8 +144,11 @@ video.greeting { inset:0; width:100%; height:100%; max-height:none; background:#
     padding: .8rem 1.1rem;
     border-color: #b9854a;
   }
+  main:has(#monitor) .player,
   main:has(#start) .player { padding-top: .42rem; margin-top: .42rem }
+  main:has(#monitor) .player strong,
   main:has(#start) .player strong { white-space: nowrap }
+  main:has(#monitor) [role="alert"],
   main:has(#start) [role="alert"] { grid-column: 1 / -1; margin: 0 }
 }
 
@@ -139,6 +172,9 @@ video.greeting { inset:0; width:100%; height:100%; max-height:none; background:#
   header { padding-block: 0 .4rem }
   .intro:has(fieldset) h1 { margin: .15em 0 }
   main:has(.solution) { padding-block: .4rem }
+  main:has(#start) { padding-block: .4rem }
+  main:has(#start) .qr { margin-block: .3rem; width: 26svh }
+  main:has(#start) h1 { margin-block: .2em }
   .stage:has(.solution) { gap: .45rem }
   .stage:has(.solution) .reel,
   .stage:has(.solution) h2 { margin-block: .3rem }
@@ -165,7 +201,6 @@ video.greeting { inset:0; width:100%; height:100%; max-height:none; background:#
 
 @media (min-width:640px) and (max-width:900px) and (max-height:480px) {
   main:has(.stage) { padding: .35rem .85rem; min-height: 78svh }
-  video:not(.greeting) { display: none }
   .stage {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     gap: .75rem;
@@ -179,4 +214,11 @@ video.greeting { inset:0; width:100%; height:100%; max-height:none; background:#
   .stage .qr { margin-block: .35rem; width: 30svh }
   .stage .slide.open { margin-block: .25rem; width: 30svh }
   .stage p { margin-block: .2rem; font-size: 1rem }
+}
+
+@media (min-width:741px) and (max-width:959px) and (min-height:540px) {
+  main:has(#monitor):not(:has(#start)) { display: block; align-content: center }
+  main:has(#monitor):not(:has(#start)) .stage { display: grid }
+  main:has(#monitor):not(:has(#start)) :is(section, aside) { grid-area: auto }
+  main:not(:has(#start)) #monitor { display: none }
 }

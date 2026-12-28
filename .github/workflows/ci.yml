@@ -34,7 +34,9 @@ jobs:
           pid=$!
           trap 'kill "$pid"' EXIT
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5187/ -o /dev/null
-          curl -fsS http://127.0.0.1:5187/rune.webm -o /dev/null
+          for file in rune.webm bulle.webm klipp.webm tack.webm studio.js; do
+            curl -fsS "http://127.0.0.1:5187/$file" -o /dev/null
+          done
           timeout 60 python ../../tests/live.py ws://127.0.0.1:5187/show
       - name: Kontrollera pilotens tolv frågor och alla facit
         env:

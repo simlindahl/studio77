@@ -27,7 +27,8 @@ public partial class App : IAsyncDisposable
     private View? view;
     private string code = "", name = "", avatar = Avatars[0], guess = "", qr = "";
     private string? error;
-    private bool joining, online, busy, greeting;
+    private bool joining, online, busy, muted;
+    private (string Code, string Phase, int Number)? directed;
     private int Seconds => Math.Max(0, (int)Math.Ceiling(((view?.Deadline ?? DateTimeOffset.UtcNow) - DateTimeOffset.UtcNow).TotalSeconds));
 
     protected override async Task OnInitializedAsync()
@@ -52,8 +53,17 @@ public partial class App : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (view is { Host: true, Phase: "result" })
-            await JS.InvokeVoidAsync("playPrize");
+        if (view is not { Host: true } host) return;
+        var scene = (host.Code, host.Phase, host.Number);
+        if (directed == scene) return;
+        directed = scene;
+        await JS.InvokeVoidAsync("studio.direct", host.Phase, host.Number, muted);
+    }
+
+    private async Task ToggleSound()
+    {
+        muted = !muted;
+        await JS.InvokeVoidAsync("studio.mute", muted);
     }
 
     private async Task Connect()
@@ -129,19 +139,7 @@ public partial class App : IAsyncDisposable
 
     private Task Create() => Run(async () => await Enter(await hub.InvokeAsync<Session>("Create")));
     private Task Join() => Run(async () => await Enter(await hub.InvokeAsync<Session>("Join", code.Trim().ToUpperInvariant(), name.Trim(), avatar)));
-    private Task Start() => Run(async () =>
-    {
-        greeting = true;
-        _ = EndGreeting();
-        await hub.InvokeAsync("Advance");
-    });
-
-    private async Task EndGreeting()
-    {
-        await Task.Delay(4200, lifetime.Token);
-        greeting = false;
-        StateHasChanged();
-    }
+    private Task Start() => Run(() => hub.InvokeAsync("Advance"));
 
     private Task Submit(int answer) => Run(async () =>
     {
