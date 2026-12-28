@@ -1,0 +1,22 @@
+name: Studio 77 concurrent rooms
+on:
+  push:
+    branches: [verify/studio77-azure]
+    paths: [.github/workflows/room-checks.yml]
+permissions:
+  contents: read
+jobs:
+  rooms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install -r tests/requirements.txt
+          curl -fsS --max-time 120 -o /dev/null -w "First HTTP %{http_code} total %{time_total}s\n" https://studio77-beta.ambitiousmushroom-b60a2653.swedencentral.azurecontainerapps.io/healthz
+          curl -fsS --max-time 30 -o /dev/null -w "Second HTTP %{http_code} total %{time_total}s\n" https://studio77-beta.ambitiousmushroom-b60a2653.swedencentral.azurecontainerapps.io/healthz
+          sed -i 's|ws://127.0.0.1:5187/show|wss://studio77-beta.ambitiousmushroom-b60a2653.swedencentral.azurecontainerapps.io/show|' tests/cloud_load.py
+          grep -F 'wss://studio77-beta.ambitiousmushroom-b60a2653.swedencentral.azurecontainerapps.io/show' tests/cloud_load.py
+          python -u tests/cloud_load.py
