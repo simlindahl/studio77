@@ -83,3 +83,7 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 [Generalrepetition med två samtidiga rum](docs/generalrepetition.md)
 
 [Innehåll och verifiering av pilotpaketet](docs/pilotpaket.md)
+
+[Körplan och tidskontroll för fyra akter](docs/korplan.md)
+
+[Status mot 1.0 och kvarvarande speltest](docs/status.md)

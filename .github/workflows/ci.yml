@@ -17,6 +17,7 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet test tests/Studio77.Domain.Tests -c Release
+      - run: dotnet run --project tools/Studio77.Schedule -c Release -- shows/kvall.json
       - run: dotnet test tests/Studio77.Server.Tests -c Release
       - run: pwsh -NoProfile -File publish.ps1
       - uses: actions/setup-python@v5
