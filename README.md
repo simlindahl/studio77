@@ -65,3 +65,5 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 [Finalmusik och ljudsignaler](docs/ljud.md)
 
 [Från QR-kod till första frågan](docs/lobby.md)
+
+[Mobilkontroller och svarskvitton](docs/mobil.md)

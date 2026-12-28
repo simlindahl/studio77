@@ -260,3 +260,57 @@ aside { padding:1.25rem; border-radius:1rem; background:#071622bb; box-shadow:in
   main:has(#start) .player { padding-top: .25em; margin-top: .25em }
   #attendance { margin: .3rem auto }
 }
+
+.choices, .guess { max-width: 19rem; margin: 1rem auto 0 }
+.choices button, .guess :is(input, button) { min-height: 48px; touch-action: manipulation }
+.choices button {
+  position: relative;
+  padding-inline: 2.3em;
+  overflow-wrap: anywhere;
+}
+.choices button span {
+  position: absolute;
+  left: .65em;
+  top: 50%;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  width: 1.6em;
+  line-height: 1.6em;
+  background: #482211;
+  color: #ffda99;
+}
+.choices button:enabled:active, .guess button[type=submit]:enabled:active {
+  transform: translateY(.18em);
+  box-shadow: inset 0 .16em .4em #7e341966;
+}
+.number-entry { display: grid; grid-template-columns: minmax(0, 1fr) 3rem; gap: .45rem }
+.number-entry :is(input, button) { margin: .35rem 0 }
+#number[aria-invalid=true] { border-color: #ff9155 }
+#guess-help { color: #ffce93; font-size: .9rem; text-align: left }
+.locked, .pending {
+  margin: 1.25rem auto;
+  padding: .8rem;
+  max-width: 19rem;
+  border: 2px solid #ffc16b;
+  border-radius: .65rem;
+  background: #091b2b;
+  font-weight: bold;
+}
+.locked { background: #114138; border-color: #9cddae; color: #f0ffe3 }
+.my-answer { font-weight: bold; color: #fff1d2; margin: .3em 0 }
+@media (max-width:740px) and (max-height:640px) {
+  section:has(.guess) h2, section:has(.my-answer) h2 { font-size: 1.23rem; line-height: 1.12 }
+  section:has(.guess) .reel, section:has(.my-answer) .reel { margin-bottom: .35rem }
+  .guess { margin-top: .5rem }
+  .guess :is(input, button) { padding-block: .4rem }
+  section:has(.my-answer) .slide.open { width: 24svh }
+  .my-answer { margin-block: .12em }
+  .my-answer + .comment { line-height: 1.15; margin-bottom: 0 }
+}
+@media (max-height:480px) and (orientation:landscape) {
+  .choices, .guess { max-width: none; margin-top: .25rem }
+  .number-entry { max-width: 19rem; margin-inline: auto }
+  section:has(.guess) h2, section:has(.my-answer) h2 { font-size: 1.1rem }
+  section:has(.my-answer) .slide.open { width: 23svh }
+  .my-answer + .comment { font-size: .9rem }
+}

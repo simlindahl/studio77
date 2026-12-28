@@ -27,6 +27,22 @@ public partial class App : IAsyncDisposable
     private View? view;
     private string code = "", name = "", avatar = Avatars[0], guess = "", qr = "";
     private string? error;
+    private Guid? pendingQuestion;
+    private int? NumericAnswer => int.TryParse(guess, System.Globalization.NumberStyles.AllowLeadingSign,
+        System.Globalization.CultureInfo.InvariantCulture, out var value) ? value : null;
+    private bool InvalidGuess => guess.Length > 0 && NumericAnswer is null;
+    private string GuessHelp
+    {
+        get
+        {
+            if (!InvalidGuess) return "";
+            var digits = guess[0] is '-' or '+' ? guess[1..] : guess;
+            return digits.Length > 0 && digits.All(char.IsAsciiDigit)
+                ? "Talet är för stort. Prova ett kortare tal."
+                : "Skriv ett heltal, till exempel 77.";
+        }
+    }
+
     private bool joining, online, busy, muted, prefilled;
     private bool ValidCode => code.Length == 6 && code[0] != '0' && code.All(char.IsAsciiDigit);
     private bool CodeError => code.Length > 0 && !ValidCode;
@@ -171,14 +187,42 @@ public partial class App : IAsyncDisposable
 
     private Task Start() => Run(() => hub.InvokeAsync("Advance"));
 
-    private Task Submit(int answer) => Run(async () =>
+    private static string AnswerText(View state, int answer) =>
+        state.Kind == "picture" ? state.Options[answer] : answer.ToString();
+
+    private void FlipSign()
     {
-        var question = view!.QuestionId;
-        var receipt = await hub.InvokeAsync<Receipt?>("Submit", question, answer);
-        if (view.QuestionId != question) return;
-        if (receipt == null) error = "Svaret togs inte emot.";
-        else view = view with { Receipt = receipt };
-    });
+        guess = guess.StartsWith('-') ? guess[1..] : "-" + guess.TrimStart('+');
+        ClearError();
+    }
+
+    private Task SubmitGuess(Guid question) => NumericAnswer is int value
+        ? Submit(question, value) : Task.CompletedTask;
+
+    private async Task Submit(Guid question, int answer)
+    {
+        if (!online || busy || pendingQuestion == question || view?.QuestionId != question ||
+            view.Receipt != null || view.Phase is "reveal" or "result") return;
+
+        pendingQuestion = question;
+        ClearError();
+        try
+        {
+            var receipt = await hub.InvokeAsync<Receipt?>("Submit", question, answer);
+            if (view?.QuestionId != question || view.Receipt != null) return;
+            if (receipt != null) view = view with { Receipt = receipt };
+            else if (view.Phase == view.Kind) error = "Svaret togs inte emot.";
+        }
+        catch (Exception)
+        {
+            if (view?.QuestionId == question && view.Phase == view.Kind && view.Receipt == null)
+                error = "Inget kvitto. Kontrollera anslutningen och försök igen.";
+        }
+        finally
+        {
+            if (pendingQuestion == question) pendingQuestion = null;
+        }
+    }
 
     private async Task Forget()
     {

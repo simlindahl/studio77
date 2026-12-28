@@ -118,26 +118,49 @@ else
         }
         @if (reveal && state.CorrectAnswer is int correct)
         {
-            <h1 class="solution">@(picture ? state.Options[correct] : correct.ToString())</h1>
+            <h1 class="solution">@AnswerText(state, correct)</h1>
+            @if (!state.Host)
+            {
+                <p class="my-answer" role="status">@(state.Receipt is { } own
+                    ? $"Ditt svar · {AnswerText(state, own.Answer)}" : "Inget svar")</p>
+            }
             <p class="comment">@state.Explanation</p>
         }
-        else if (!state.Host)
+        else if (!state.Host && state.QuestionId is Guid question)
         {
             @if (state.Receipt is { } receipt)
             {
-                <p role="status">Svar låst · @(picture ? state.Options[receipt.Answer] : receipt.Answer.ToString())</p>
+                <p class="locked" role="status">Svar låst · @AnswerText(state, receipt.Answer)</p>
+            }
+            else if (pendingQuestion == question)
+            {
+                <p class="pending" role="status">Väntar på kvitto …</p>
             }
             else if (picture)
             {
-                @foreach (var city in state.Options)
+                <div class="choices" @key="question">
+                @for (int i = 0; i < state.Options.Length; i++)
                 {
-                    <button disabled="@(!online || busy)" @onclick="() => Submit(Array.IndexOf(state.Options, city))">@city</button>
+                    var index = i;
+                    <button disabled="@(!online || busy)" @onclick="() => Submit(question, index)">
+                        <span aria-hidden="true">@((char)('A' + index))</span>@state.Options[index]
+                    </button>
                 }
+                </div>
             }
             else
             {
-                <label>Din gissning<input inputmode="numeric" @bind="guess" @bind:event="oninput" /></label>
-                <button disabled="@(!online || busy || !int.TryParse(guess, out _))" @onclick="() => int.TryParse(guess, out int n) ? Submit(n) : Task.CompletedTask">Lås svar</button>
+                <form class="guess" @key="question" @onsubmit="() => SubmitGuess(question)" @onsubmit:preventDefault>
+                    <label for="number">Din gissning</label>
+                    <div class="number-entry">
+                        <input id="number" inputmode="numeric" enterkeyhint="send" autocomplete="off"
+                               aria-invalid="@(InvalidGuess ? "true" : "false")" aria-describedby="guess-help"
+                               @bind="guess" @bind:event="oninput" @bind:after="ClearError" />
+                        <button class="ghost" type="button" aria-label="Byt tecken" @onclick="FlipSign">±</button>
+                    </div>
+                    <div id="guess-help" aria-live="polite">@GuessHelp</div>
+                    <button type="submit" disabled="@(!online || busy || NumericAnswer is null)">Lås svar</button>
+                </form>
             }
         }
     }
