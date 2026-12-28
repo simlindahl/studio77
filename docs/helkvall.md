@@ -74,3 +74,7 @@ Testet väntar 15 sekunder i varje paus. Det mäter uppspelningsposition och att
 ## Följdprov på återspolning
 
 När frågan stängdes spolade klienten tillbaka klippet. Det kan starta en ny hämtning efter att länken blivit ogiltig. I `tests/second_act.py` krävde vi att det färdigspelade klippet låg kvar vid slutet utan någon sökning i samband med facit. Beta 2 underkändes på den kontrollen. När enbart knappen för omspelning fick spola tillbaka passerade provet, inklusive tyst läge, omspelning, 404 vid en avsiktlig kontroll av den gamla länken, nästa intro och tysta mobiler. Det riktade provet omfattar övergången mellan de två första frågorna. Det ersätter inte en ny timmes generalrepetition.
+
+## Gränser vid kommande realtidsprov
+
+Vi använder en sekunds tolerans för avläst aktlängd och facit. Det ger utrymme för avläsningen i tre webbläsarkontexter. När tv:n avsiktligt kopplas från just vid facit används fem sekunder för det facitet. Testet sparar avvikelser och underkänner körningen efter finalen. Aktens tid läses av när pausknappen eller vinnaren syns, före eventuell avbrottsövning i pausen. Gränserna gäller det automatiserade provet på samma dator.

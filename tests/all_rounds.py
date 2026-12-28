@@ -92,6 +92,7 @@ def play(server, pw):
     if probe:
         for page in pages:
             page.evaluate("beginFrames()")
+    timing_faults = []
     for act, prefix in enumerate(("first", "second", "third", "fourth"), 1):
         questions = json.loads(Path(f"src/Studio77.Server/Episodes/{prefix}-act.json").read_text())
         timing = [s for s in plan[act-1]["segments"] for _ in range(s["rounds"])]
@@ -149,8 +150,12 @@ def play(server, pw):
             for page in pages:
                 expect(page.locator(".solution")).to_have_text(expected)
             if realtime:
-                print("Reveal drift", act, n, round(monotonic() - started - elapsed -
-                      segment["answerSeconds"] - (5 if act == 1 and n == 1 else 0), 3))
+                drift = monotonic() - started - elapsed - segment["answerSeconds"]
+                if act == 1 and n == 1:
+                    drift -= 5
+                print("Reveal drift", act, n, round(drift, 3))
+                if abs(drift) > (5 if drop_tv else 1):
+                    timing_faults.append(("reveal", act, n, drift))
             aside = {(2, 13): ("bulle", "Vilken bulle?"), (3, 3): ("klipp", "det här klipper vi bort.")}.get((act, n))
             if aside:
                 clip, line = aside
@@ -165,8 +170,13 @@ def play(server, pw):
             print(act, n, kind, expected)
             elapsed += segment["answerSeconds"] + segment["revealSeconds"]
             advance(elapsed)
+        tv.locator("#next-act" if act < 4 else ".winner").wait_for()
+        if realtime:
+            duration = monotonic() - started
+            print("Act seconds", act, round(duration, 3))
+            if abs(duration - 900) > 1:
+                timing_faults.append(("act", act, duration))
         if act < 4:
-            tv.locator("#next-act").wait_for()
             expect(tv.locator("section .interval ~ h2")).to_have_css("animation-duration", "0.46s")
             if outages and act == 3:
                 b.context.set_offline(True)
@@ -181,11 +191,7 @@ def play(server, pw):
                 assert monotonic() - reset < 5
                 expect(b.locator(".act-label")).to_have_text("AKT 3 / 4")
                 print("Pause protected")
-        if realtime:
-            if act == 4:
-                tv.locator(".winner").wait_for()
-            print("Act seconds", act, round(monotonic() - started, 3))
-            if act < 4:
+            if realtime:
                 sleep(15)
         assert elapsed == 900
     for page in pages:
@@ -195,6 +201,7 @@ def play(server, pw):
         intros = tv.evaluate("completedIntros")
         assert len(intros) == len({row[0] for row in intros}) == 6
     assert not errors, errors
+    assert not timing_faults, timing_faults
     if probe:
         feedback.summarize(pages, delayed)
     print("ALL 76 OK")
