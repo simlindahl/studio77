@@ -16,6 +16,9 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
     ScheduledAct? firstAct = null, ScheduledAct? secondAct = null, ScheduledAct? thirdAct = null,
     ScheduledAct? fourthAct = null)
 {
+    public bool Cloud { get; init; }
+
+    private readonly Queue<DateTimeOffset> _created = new();
     private readonly Dictionary<string, Room> _rooms = [];
     private readonly Dictionary<string, Member> _connections = [];
 
@@ -61,6 +64,19 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
         ScheduledAct[]? remaining = null)
     {
         EnsureFree(connection);
+        // ShowHub.Run holds the room lock from Tick through admission and registration.
+        if (Cloud)
+        {
+            if (_rooms.Count >= 4)
+                throw new HubException("Alla fyra spelrum är upptagna. Försök igen senare.");
+
+            var cutoff = clock.GetUtcNow().AddMinutes(-10);
+            while (_created.TryPeek(out var oldest) && oldest <= cutoff)
+                _created.Dequeue();
+            if (_created.Count >= 8)
+                throw new HubException("För många spelrum har skapats. Försök igen senare.");
+        }
+
         string code;
         do
         {
@@ -69,7 +85,9 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
 
         var room = new Room(code, episode, timing, schedule, remaining);
         _rooms.Add(code, room);
-        return Connect(connection, new Member(room, null, "", ""));
+        var session = Connect(connection, new Member(room, null, "", ""));
+        if (Cloud) _created.Enqueue(clock.GetUtcNow());
+        return session;
     }
 
     public Session Join(string connection, string code, string name, string avatar)
@@ -179,7 +197,10 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
         var now = clock.GetUtcNow();
         foreach (var room in _rooms.Values)
         {
-            if (room.LastDisconnect < now.AddMinutes(-30) && room.Members.All(m => m.Connection is null))
+            var expired = Cloud && room.Board is null
+                ? room.LastDisconnect <= now.AddMinutes(-2)
+                : room.LastDisconnect < now.AddMinutes(-30);
+            if (expired && room.Members.All(m => m.Connection is null))
             {
                 _rooms.Remove(room.Code);
                 continue;

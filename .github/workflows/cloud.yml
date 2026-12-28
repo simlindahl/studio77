@@ -1,0 +1,36 @@
+name: Studio 77 cloud checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Kontrollera kompilerad Azure-mall utan prenumeration
+        run: |
+          curl -fsSL --retry 3 https://github.com/Azure/bicep/releases/download/v0.50.24/bicep-linux-x64 -o "$RUNNER_TEMP/bicep"
+          echo "34ed5bae619f0f3ed2a131ea8b297a4a7236ca848ff31118a36732b52885a01f  $RUNNER_TEMP/bicep" | sha256sum -c
+          chmod +x "$RUNNER_TEMP/bicep"
+          "$RUNNER_TEMP/bicep" build infra/main.bicep --outfile "$RUNNER_TEMP/azure.json"
+          python infra/check.py "$RUNNER_TEMP/azure.json"
+          python infra/test_preflight.py
+      - name: Bygg och prova Docker utan publicering
+        run: |
+          python -m pip install -r tests/requirements.txt
+          pwsh -NoProfile -File publish.ps1
+          python tests/package.py artifacts/show
+          docker build -t studio77:probe .
+          bash infra/test-image.sh studio77:probe
