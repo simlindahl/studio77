@@ -96,8 +96,7 @@ else
     }
     else
     {
-        var seconds = Seconds;
-        var remaining = Math.Clamp(100 * seconds / Math.Max(1, state.QuestionSeconds), 0, 100);
+        var (seconds, visible) = ReadClock(state);
         <div class="cue">
             <small>FRÅGA @state.Number / @state.Count</small>
             <strong>@(reveal ? "FACIT" : $"{seconds} s")</strong>
@@ -113,7 +112,18 @@ else
         @if (picture && (state.Host || reveal))
         {
             <div class="slide @(reveal ? "open" : "")">
-                <img class="scene" src="@state.Image" alt="En stad i kvällsljus" style="clip-path:inset(0 0 @(reveal ? 0 : 80 * remaining / 100)% 0)" />
+                <img class="scene" src="@state.Image" alt="En stad i kvällsljus" />
+                @if (!reveal)
+                {
+                    var order = RevealOrder[(state.Number - 1) % RevealOrder.Length];
+                    <div class="shutters" aria-hidden="true" @key="state.QuestionId">
+                        @for (int cell = 1; cell <= 12; cell++)
+                        {
+                            var opened = Array.IndexOf(order, cell) < visible;
+                            <span class="shutter @(opened ? "is-open" : "")" data-cell="@cell">@cell</span>
+                        }
+                    </div>
+                }
             </div>
         }
         @if (reveal && state.CorrectAnswer is int correct)
@@ -121,8 +131,15 @@ else
             <h1 class="solution">@AnswerText(state, correct)</h1>
             @if (!state.Host)
             {
-                <p class="my-answer" role="status">@(state.Receipt is { } own
-                    ? $"Ditt svar · {AnswerText(state, own.Answer)}" : "Inget svar")</p>
+                <div class="comparison" role="status">
+                    <p class="my-answer">@(state.Receipt is { } own
+                        ? $"Ditt svar · {AnswerText(state, own.Answer)}" : "Inget svar")</p>
+                    @if (!picture && state.Receipt is { } submitted)
+                    {
+                        var distance = Math.Abs((long)submitted.Answer - correct);
+                        <span class="distance">@(distance == 0 ? "Mitt i prick!" : $"Avstånd · {distance}")</span>
+                    }
+                </div>
             }
             <p class="comment">@state.Explanation</p>
         }

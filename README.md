@@ -67,3 +67,5 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 [Från QR-kod till första frågan](docs/lobby.md)
 
 [Mobilkontroller och svarskvitton](docs/mobil.md)
+
+[Bit för bit och avståndet till rätt svar](docs/luckor.md)

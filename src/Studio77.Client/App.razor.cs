@@ -48,7 +48,23 @@ public partial class App : IAsyncDisposable
     private bool CodeError => code.Length > 0 && !ValidCode;
     private bool CanJoin => online && !busy && ValidCode && !string.IsNullOrWhiteSpace(name);
     private (string Code, string Phase, int Number)? directed;
-    private int Seconds => Math.Max(0, (int)Math.Ceiling(((view?.Deadline ?? DateTimeOffset.UtcNow) - DateTimeOffset.UtcNow).TotalSeconds));
+    // One row of numbers per city. Each group of three uncovers one clue.
+    private static readonly int[][] RevealOrder =
+    [
+        [2, 8, 10, 4, 7, 9, 1, 6, 11, 3, 5, 12],
+        [1, 6, 12, 3, 8, 10, 2, 5, 11, 4, 7, 9],
+        [3, 5, 11, 1, 7, 10, 4, 6, 9, 2, 8, 12],
+        [2, 7, 9, 4, 6, 11, 1, 8, 12, 3, 5, 10],
+        [3, 6, 12, 1, 7, 11, 2, 8, 9, 4, 5, 10]
+    ];
+
+    private static (int Seconds, int Visible) ReadClock(View state)
+    {
+        if (state.Deadline is not { } end) return (0, 0);
+        var left = Math.Max(0, (end - DateTimeOffset.UtcNow).TotalSeconds);
+        var quarter = Math.Clamp((int)(4 * (1 - left / Math.Max(1, state.QuestionSeconds))), 0, 3);
+        return ((int)Math.Ceiling(left), 3 * (quarter + 1));
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -115,10 +131,17 @@ public partial class App : IAsyncDisposable
 
     private async Task Tick()
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(500));
-        while (await timer.WaitForNextTickAsync(lifetime.Token))
-            if (view?.Deadline != null)
-                StateHasChanged();
+        (int Seconds, int Visible) previous = default;
+        while (!lifetime.IsCancellationRequested)
+        {
+            var showingPicture = view is { Host: true, Phase: "picture" };
+            await Task.Delay(showingPicture ? 100 : 500, lifetime.Token);
+            if (view?.Deadline == null) continue;
+            var clock = ReadClock(view);
+            if (clock == previous) continue;
+            previous = clock;
+            StateHasChanged();
+        }
     }
 
     private async Task Enter(Session session)
