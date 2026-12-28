@@ -63,3 +63,5 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 [Runes röst och komiska tajming](docs/tajming.md)
 
 [Finalmusik och ljudsignaler](docs/ljud.md)
+
+[Från QR-kod till första frågan](docs/lobby.md)

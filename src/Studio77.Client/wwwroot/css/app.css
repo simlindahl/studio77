@@ -238,3 +238,25 @@ aside { padding:1.25rem; border-radius:1rem; background:#071622bb; box-shadow:in
   main:has(#monitor):not(:has(#start)) :is(section, aside) { grid-area: auto }
   main:not(:has(#start)) #monitor { display: none }
 }
+
+.join { max-width: 19rem; margin-inline: auto }
+.invite { display: flex; align-items: center; justify-content: space-between; gap: .5rem }
+.invite strong { font-variant-numeric: tabular-nums }
+.invite button { width: auto; font-size: .9rem; min-height: 44px; margin-inline: 0 }
+#code-help { color: #ffce93; font-size: .9rem; text-align: left }
+.join input[aria-invalid=true] { border-color: #ff9155 }
+#attendance { font-variant-numeric: tabular-nums; color: #ffdda7 }
+
+@media (max-width:740px) and (max-height:640px) {
+  main:has(.join) { padding-block: .4rem }
+  .join :is(input, button) {
+    margin-block: .25rem;
+    padding-block: .4rem;
+    min-height: 44px;
+  }
+  .join fieldset button { margin: 0 }
+  main:has(.join) [role=alert] { font-size: .9rem; margin: .25rem 0 0 }
+  main:has(#start) aside { padding: .5rem }
+  main:has(#start) .player { padding-top: .25em; margin-top: .25em }
+  #attendance { margin: .3rem auto }
+}

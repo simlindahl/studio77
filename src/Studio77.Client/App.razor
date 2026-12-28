@@ -19,16 +19,36 @@
     else
     {
         <h1>Ta plats!</h1>
-        <label>Rumskod<input maxlength="10" @bind="code" @bind:event="oninput" /></label>
-        <label>Ditt namn<input maxlength="24" @bind="name" @bind:event="oninput" /></label>
-        <fieldset><legend>Välj symbol</legend>
-        @foreach (var icon in Avatars)
-        {
-            <button aria-pressed="@(avatar == icon ? "true" : "false")" @onclick="() => avatar = icon">@icon</button>
-        }
-        </fieldset>
-        <button disabled="@(!online || busy || string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(code))" @onclick="Join">Gå med</button>
-        <button class="ghost" @onclick="() => joining = false">Tillbaka</button>
+        <form class="join" @onsubmit="Join" @onsubmit:preventDefault>
+            <label>Ditt namn
+                <input maxlength="24" autocomplete="nickname" enterkeyhint="@(prefilled ? "go" : "next")"
+                       @bind="name" @bind:event="oninput" autofocus />
+            </label>
+            @if (prefilled)
+            {
+                <div class="invite">
+                    <strong>Rum @(code)</strong>
+                    <button class="ghost" type="button" @onclick="() => prefilled = false">Ändra kod</button>
+                </div>
+            }
+            else
+            {
+                <label>Rumskod
+                    <input inputmode="numeric" enterkeyhint="go" autocomplete="off" placeholder="Sex siffror"
+                           aria-invalid="@(CodeError ? "true" : "false")" aria-describedby="code-help"
+                           @bind="code" @bind:event="oninput" @bind:after="ClearError" />
+                </label>
+                <div id="code-help" aria-live="polite">@(CodeError ? "Sex siffror, börja med 1–9." : "")</div>
+            }
+            <fieldset><legend>Välj symbol</legend>
+            @foreach (var icon in Avatars)
+            {
+                <button type="button" aria-pressed="@(avatar == icon ? "true" : "false")" @onclick="() => avatar = icon">@icon</button>
+            }
+            </fieldset>
+            <button type="submit" disabled="@(!CanJoin)">@(busy ? "Ansluter …" : "Gå med")</button>
+            <button type="button" class="ghost" @onclick="Back">Tillbaka</button>
+        </form>
     }
     </section>
 }
@@ -48,19 +68,20 @@ else
     <section>
     @if (lobby)
     {
+        var connected = state.Players.Count(p => p.Connected);
         @if (state.Host)
         {
             <small>SKANNA MED MOBILEN</small>
             <img class="qr" src="@qr" alt="QR-kod för att gå med i spelrummet" />
             <h1>@state.Code</h1>
-            <button id="start" disabled="@(busy || !online || state.Players.Count(p => p.Connected) < 2)" @onclick="Start">Starta showen</button>
-            @if (state.Players.Count(p => p.Connected) < 2) { <p>Två spelare behövs.</p> }
+            <button id="start" disabled="@(busy || !online || connected < 2)" @onclick="Start">Starta showen</button>
+            <p id="attendance" role="status">@(connected)/2 anslutna</p>
         }
         else
         {
             <small>RUM @state.Code</small>
             <h1>Du är med!</h1>
-            <p>Håll ögonen på TV:n.</p>
+            <p role="status">@(connected < 2 ? "Väntar på en spelare till." : "Båda är redo. Titta på TV:n.")</p>
         }
     }
     else if (result)

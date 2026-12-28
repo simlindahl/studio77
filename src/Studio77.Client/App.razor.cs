@@ -27,7 +27,10 @@ public partial class App : IAsyncDisposable
     private View? view;
     private string code = "", name = "", avatar = Avatars[0], guess = "", qr = "";
     private string? error;
-    private bool joining, online, busy, muted;
+    private bool joining, online, busy, muted, prefilled;
+    private bool ValidCode => code.Length == 6 && code[0] != '0' && code.All(char.IsAsciiDigit);
+    private bool CodeError => code.Length > 0 && !ValidCode;
+    private bool CanJoin => online && !busy && ValidCode && !string.IsNullOrWhiteSpace(name);
     private (string Code, string Phase, int Number)? directed;
     private int Seconds => Math.Max(0, (int)Math.Ceiling(((view?.Deadline ?? DateTimeOffset.UtcNow) - DateTimeOffset.UtcNow).TotalSeconds));
 
@@ -35,6 +38,7 @@ public partial class App : IAsyncDisposable
     {
         code = System.Web.HttpUtility.ParseQueryString(new Uri(Nav.Uri).Query)["rum"] ?? "";
         joining = code.Length > 0;
+        prefilled = ValidCode;
         hub = new HubConnectionBuilder().WithUrl(Nav.ToAbsoluteUri("show")).Build();
         hub.On<View>("State", state => InvokeAsync(() => Update(state)));
         hub.Closed += reason => InvokeAsync(() =>
@@ -139,7 +143,32 @@ public partial class App : IAsyncDisposable
     }
 
     private Task Create() => Run(async () => await Enter(await hub.InvokeAsync<Session>("Create")));
-    private Task Join() => Run(async () => await Enter(await hub.InvokeAsync<Session>("Join", code.Trim().ToUpperInvariant(), name.Trim(), avatar)));
+    private void ClearError() => error = null;
+
+    private void Back()
+    {
+        joining = false;
+        ClearError();
+    }
+
+    private Task Join()
+    {
+        if (!CanJoin) return Task.CompletedTask;
+        return Run(async () =>
+        {
+            try
+            {
+                await Enter(await hub.InvokeAsync<Session>("Join", code, name.Trim(), avatar));
+                var roomUrl = Nav.GetUriWithQueryParameter("rum", code);
+                if (roomUrl != Nav.Uri) Nav.NavigateTo(roomUrl, replace: true);
+            }
+            catch (Microsoft.AspNetCore.SignalR.HubException)
+            {
+                error = "Rummet saknas eller är fullt. Kontrollera koden på TV:n.";
+            }
+        });
+    }
+
     private Task Start() => Run(() => hub.InvokeAsync("Advance"));
 
     private Task Submit(int answer) => Run(async () =>
