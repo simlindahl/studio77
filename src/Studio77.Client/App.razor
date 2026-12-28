@@ -109,6 +109,10 @@ else
         </div>
         <small>@(picture ? "BIT FÖR BIT" : state.Kind == "closest" ? "PÅ HÅRET" : "MINIFINAL") · @(state.Kind == "final" ? 200 : 100) POÄNG</small>
         <h2>@state.Prompt</h2>
+        @if (state.Host && state.Phase == "final" && state.Players is [var first, var second])
+        {
+            <p class="stakes">@FinalStakes(first, second)</p>
+        }
         @if (picture && (state.Host || reveal))
         {
             <div class="slide @(reveal ? "open" : "")">
@@ -189,7 +193,14 @@ else
             @if (state.Players.Length == 0) { <p>Väntar på första gästen …</p> }
             @foreach (var player in state.Players.OrderByDescending(p => p.Score))
             {
-                <div class="player"><span>@player.Avatar @player.Name @(state.Me == player.Id ? "(du)" : "")</span><strong>@(!player.Connected ? "Paus" : lobby ? "Klar" : player.Score.ToString())</strong></div>
+                <div class="player">
+                    <span>@player.Avatar @player.Name @(state.Me == player.Id ? "(du)" : "")</span>
+                    @if (reveal && player.Award is int award)
+                    {
+                        <b class="award" aria-label="@($"{award} poäng på frågan")">+@award</b>
+                    }
+                    <strong>@(!player.Connected ? "Paus" : lobby ? "Klar" : player.Score.ToString())</strong>
+                </div>
             }
         </aside>
     }

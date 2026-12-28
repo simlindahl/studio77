@@ -60,6 +60,7 @@ def pilot(stack, url):
         active = (number, kind)
         states = [scene(c, previous, active) for c in clients]
         verify(states, scores)
+        assert all(p.get("award") is None for state in states for p in state["players"])
         task = states[0]
         question = task["questionId"]
         assert question and question not in seen and task["kind"] == kind
@@ -93,11 +94,16 @@ def pilot(stack, url):
         verify(reveals, scores)
         assert reveals[0]["questionId"] == question and reveals[0]["correctAnswer"] == answer
         assert reveals[0]["explanation"].strip()
+        for state in reveals:
+            assert {p["id"]: p["award"] for p in state["players"]} == {
+                winner.me: 200 if kind == "final" else 100, loser.me: 0
+            }
         print(number, kind, scores[left.me], scores[right.me], flush=True)
 
     assert scores == {left.me: 600, right.me: 700}
     for client in clients:
         result = scene(client, previous, (len(ANSWERS), "result"))
+        assert all(p.get("award") is None for p in result["players"])
         assert result["winners"] == [right.me]
         winner = next(p for p in result["players"] if p["id"] == right.me)
         assert (winner["name"], winner["avatar"], winner["score"]) == ("Bo", "B", 700)

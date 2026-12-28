@@ -11,7 +11,7 @@ public partial class App : IAsyncDisposable
     [Inject] private NavigationManager Nav { get; set; } = null!;
     [Inject] private IJSRuntime JS { get; set; } = null!;
 
-    private record Player(Guid Id, string Name, string Avatar, int Score, bool Connected);
+    private record Player(Guid Id, string Name, string Avatar, int Score, bool Connected, int? Award);
     private record Receipt(int Answer);
     private record View(string Code, string Phase, Player[] Players, Guid? Me, bool Host,
         Guid? QuestionId, string? Kind, DateTimeOffset? Deadline, Receipt? Receipt,
@@ -209,6 +209,15 @@ public partial class App : IAsyncDisposable
     }
 
     private Task Start() => Run(() => hub.InvokeAsync("Advance"));
+
+    private static string FinalStakes(Player first, Player second) =>
+        Math.Abs(first.Score - second.Score) switch
+        {
+            0 => "Lika poäng. Vid lika utfall blir det delad seger.",
+            100 => "100 poäng skiljer. Tvåan kan gå om genom att ensam komma närmast.",
+            200 => "200 poäng skiljer. Tvåan kan nå delad seger genom att ensam komma närmast.",
+            var gap => $"{gap} poäng skiljer. Hur mycket kan avståndet krympa?"
+        };
 
     private static string AnswerText(View state, int answer) =>
         state.Kind == "picture" ? state.Options[answer] : answer.ToString();

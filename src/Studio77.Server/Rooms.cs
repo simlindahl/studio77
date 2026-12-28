@@ -5,7 +5,7 @@ using Studio77.Domain;
 namespace Studio77.Server;
 
 public sealed record Timing(int QuestionSeconds = 35, int RevealSeconds = 15);
-public sealed record Player(Guid Id, string Name, string Avatar, int Score, bool Connected);
+public sealed record Player(Guid Id, string Name, string Avatar, int Score, bool Connected, int? Award = null);
 public sealed record State(string Code, string Phase, Player[] Players, Guid? Me, bool Host, Guid? QuestionId,
     string? Kind, DateTimeOffset? Deadline, AnswerReceipt? Receipt, int? CorrectAnswer, Guid[] Winners,
     int Number, int Count, string Prompt, string[] Options, string? Image, int QuestionSeconds, string? Explanation,
@@ -174,6 +174,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
     {
         private readonly ReactionDirector? _director = questions.Length == 12 ? new() : null;
         private string? _reaction;
+        private IReadOnlyDictionary<Guid, int>? _awards;
         private int _index = -1;
         private string _phase = "lobby";
         private string? _kind;
@@ -193,6 +194,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
             if (_phase == _kind)
             {
                 var scores = Board!.CloseQuestion(QuestionId!.Value);
+                _awards = scores;
                 _reaction = _director?.Choose(_index + 1, questions[_index].Kind, Board.Winners,
                     Players.All(player => player.Receipt is not null), scores.Values.All(points => points > 0));
                 _phase = "reveal";
@@ -224,7 +226,8 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
             var totals = Board?.Totals;
             var question = _index < 0 ? null : questions[_index];
             var players = Players.Select(p => new Player(p.Id!.Value, p.Name, p.Avatar,
-                totals?[p.Id.Value] ?? 0, p.Connection is not null)).ToArray();
+                totals?[p.Id.Value] ?? 0, p.Connection is not null,
+                _phase == "reveal" ? _awards?[p.Id.Value] : null)).ToArray();
 
             return new State(Code, _phase, players, member.Id, member.Id is null, QuestionId, _kind,
                 Deadline, member.Receipt, _phase == "reveal" ? question?.Answer : null,

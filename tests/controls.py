@@ -44,6 +44,11 @@ def reveal(tv, a, b, correct, left, right):
         expect(page.locator(".my-answer")).to_have_text(text)
         expect(page.locator(".my-answer")).to_be_in_viewport(ratio=1)
         fits(page)
+    for page in (tv, a, b):
+        values = sorted(page.locator(".award").all_text_contents())
+        assert values == ["+0", "+200" if correct == 50 else "+100"], values
+    if correct == 100:
+        a.screenshot(path="artifacts/award-mobile.png", full_page=True)
     print("Reveal OK", correct, left, right, flush=True)
 
 

@@ -343,3 +343,30 @@ aside { padding:1.25rem; border-radius:1rem; background:#071622bb; box-shadow:in
   section:has(.my-answer) .slide.open { width: 23svh }
   .comparison + .comment { font-size: .9rem }
 }
+
+.player:has(.award) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.4em 2.7em;
+  gap: .45em;
+  font-variant-numeric: tabular-nums;
+}
+.award {
+  color: #ffe2a5;
+  background: #482211;
+  border: 1px solid #d59853;
+  border-radius: .4em;
+  text-align: center;
+  white-space: nowrap;
+}
+.award + strong { text-align: right; white-space: nowrap }
+.stakes {
+  margin: 1em auto 0;
+  padding-top: .65em;
+  border-top: 1px solid #d59853;
+  color: #ffda99;
+  font-weight: bold;
+  text-wrap: balance;
+}
+@media (max-width:740px) {
+  .stage:has(.award) { gap: .45rem }
+}

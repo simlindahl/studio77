@@ -69,3 +69,5 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 [Mobilkontroller och svarskvitton](docs/mobil.md)
 
 [Bit för bit och avståndet till rätt svar](docs/luckor.md)
+
+[Poängbalans och fyra finallägen](docs/poang.md)
