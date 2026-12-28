@@ -20,6 +20,7 @@ jobs:
       - run: dotnet run --project tools/Studio77.Schedule -c Release -- shows/kvall.json
       - run: timeout 20 bash tests/rehearsal.sh
       - run: dotnet test tests/Studio77.Server.Tests -c Release
+      - run: dotnet build tests/Studio77.Stage -c Release
       - run: pwsh -NoProfile -File publish.ps1
       - uses: actions/setup-python@v5
         with:

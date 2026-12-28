@@ -17,7 +17,7 @@ public partial class App : IAsyncDisposable
         Guid? QuestionId, string? Kind, DateTimeOffset? Deadline, Receipt? Receipt,
         int? CorrectAnswer, Guid[] Winners, int Number, int Count, string Prompt, string[] Options,
         string? Image, int QuestionSeconds, string? Explanation, string? Reaction, string? NextKind,
-        string? Memory, int ActNumber);
+        string? Memory, int ActNumber, int[]? Votes);
     private record Session(string Code, string Key, View State);
     private record Ticket(string Code, string Key);
 
@@ -80,7 +80,7 @@ public partial class App : IAsyncDisposable
     {
         var query = System.Web.HttpUtility.ParseQueryString(new Uri(Nav.Uri).Query);
         code = query["rum"] ?? "";
-        rehearsal = query["akt"] switch { "1" => 1, "2" => 2, _ => 0 };
+        rehearsal = query["akt"] switch { "1" => 1, "2" => 2, "3" => 3, _ => 0 };
         joining = code.Length > 0;
         prefilled = ValidCode;
         hub = new HubConnectionBuilder().WithUrl(Nav.ToAbsoluteUri("show")).Build();
@@ -101,6 +101,17 @@ public partial class App : IAsyncDisposable
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (view is { Host: false, ActNumber: 3 } mobile)
+        {
+            var step = (mobile.Code, mobile.Phase, mobile.Number);
+            if (directed != step)
+            {
+                directed = step;
+                await JS.InvokeVoidAsync("window.scrollTo", 0, 0);
+            }
+            return;
+        }
+
         if (view is not { Host: true } host) return;
         var scene = (host.Code, host.Phase, host.Number);
         if (directed == scene) return;
@@ -232,6 +243,7 @@ public partial class App : IAsyncDisposable
     {
         1 => "CreateFirstAct",
         2 => "CreateSecondAct",
+        3 => "CreateThirdAct",
         _ => "Create"
     })));
     private Task CreateEncore() => Run(async () => await Enter(await hub.InvokeAsync<Session>("CreateEncore")));
@@ -254,6 +266,10 @@ public partial class App : IAsyncDisposable
                 var roomUrl = Nav.GetUriWithQueryParameter("rum", code);
                 if (roomUrl != Nav.Uri) Nav.NavigateTo(roomUrl, replace: true);
             }
+            catch (Microsoft.AspNetCore.SignalR.HubException ex) when (ex.Message.Contains("Namnet används redan", StringComparison.Ordinal))
+            {
+                error = "Namnet används redan. Välj ett annat namn.";
+            }
             catch (Microsoft.AspNetCore.SignalR.HubException)
             {
                 error = "Rummet saknas eller är fullt. Kontrollera koden på TV:n.";
@@ -263,16 +279,17 @@ public partial class App : IAsyncDisposable
 
     private Task Start() => Run(() => hub.InvokeAsync("Advance"));
 
-    private static string FirstRound(View state) => RoundTitle(state.ActNumber switch { 1 => "five", 2 => "intro", _ => "picture" });
+    private static string FirstRound(View state) => RoundTitle(state.ActNumber switch { 1 => "five", 2 => "intro", 3 => "bluff", _ => "picture" });
 
     private static string Announce(View state) => state.Phase switch
     {
         "welcome" => $"Rune hälsar välkommen. Först ut är {FirstRound(state)}.",
         "five" when state.Prompt.Length == 0 => state.Host ? "Kom ihåg det du ser på TV:n." : "Titta på TV:n.",
-        "five" or "picture" or "intro" or "timeline" or "connection" or "closest" or "final" =>
+        "five" or "picture" or "intro" or "timeline" or "connection" or "bluff" or "majority" or "room" or "closest" or "final" =>
             $"Fråga {state.Number}. {state.Prompt} {(state.Kind == "final" ? 200 : 100)} poäng.",
         "reveal" when state.CorrectAnswer is int answer =>
             $"Rätt svar på fråga {state.Number} är {AnswerText(state, answer)}.",
+        "reveal" => "Ingen vinnare.",
         "result" => $"Segern går till {string.Join(" och ", state.Players
             .Where(player => state.Winners.Contains(player.Id)).Select(player => player.Name))}.",
         _ => ""
@@ -287,6 +304,9 @@ public partial class App : IAsyncDisposable
 
     private static string RoundTitle(string? kind) => kind switch
     {
+        "bluff" => "Bluffmakaren",
+        "majority" => "Majoriteten",
+        "room" => "Vem i rummet",
         "intro" => "Gissa introt",
         "timeline" => "Före eller efter",
         "connection" => "Röda tråden",

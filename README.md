@@ -12,7 +12,7 @@ Spelrummet körs i ASP.NET Core med SignalR. Servern ordnar inkommande svar per 
 
 Lägg till `?akt=1` i serverns adress på TV:n och välj **Repetera akt 1**. [Ridån går upp](docs/akt1.md) ger två spelare 22 frågor på 15 minuter med minnesprovet Fem sekunder, Bit för bit och På håret.
 
-Välj `?akt=2` för [Minnesmaskinen](docs/akt2.md). Lyssna på sex originalintro, red ut händelserna bakom scenen och lös musikgåtor. De två akterna körs ännu var för sig.
+Välj `?akt=2` för [Minnesmaskinen](docs/akt2.md). Lyssna på sex originalintro, red ut händelserna bakom scenen och lös musikgåtor. Med `?akt=3` kan 2–16 spelare prova [Vänner och fiender](docs/akt3.md). Akterna körs ännu var för sig.
 
 ## Vägen till premiär
 

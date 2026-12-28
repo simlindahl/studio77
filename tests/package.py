@@ -71,7 +71,8 @@ def check_episodes(root, web):
         require(len(segments) == 3 and sum(
             s["rounds"] * (s["answerSeconds"] + s["revealSeconds"]) for s in segments
         ) == 900, "Expected three segments in 900 seconds")
-    for filename in ("pilot.json", "encore.json", "smoke.json", "first-act.json", "second-act.json"):
+    schedules = ("first-act.json", "second-act.json", "third-act.json")
+    for filename in ("pilot.json", "encore.json", "smoke.json", *schedules):
         required(episodes, filename)
     for path in episodes.glob("*.json"):
         if path == plan:
@@ -93,8 +94,8 @@ def check_episodes(root, web):
                     f"Image outside wwwroot in {path.name} question {index}")
             required(web, image)
             images.append(image)
-        if path.name in ("first-act.json", "second-act.json"):
-            act = acts[0 if path.name == "first-act.json" else 1]
+        if path.name in schedules:
+            act = acts[schedules.index(path.name)]
             expected = [s["id"] for s in act["segments"] for _ in range(s["rounds"])]
             require([q["kind"].casefold() for q in questions] == expected, f"Unexpected segments in {path.name}")
             for number, kind in enumerate(expected, 1):

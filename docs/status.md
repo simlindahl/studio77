@@ -17,6 +17,6 @@ Två avsnitt om tio minuter har tekniska prov. En tv och två separata mobiler i
 
 ## Produktionsplattform
 
-Första steget är en [körplan](korplan.md) med fyra akter. Körplanen kan repeteras i terminalen med paus och återstart från valfri sekund. Den ligger separat från pilotens två avsnitt. [Akt 1](akt1.md) använder nu körplanens tider i spelrummen. [Akt 2](akt2.md) kan spelas separat med sex originalintro. De sex grenarna i akt 3–4 behöver innehåll, regler och kontrollvyer innan hela programmet kan provas. Stöd för upp till 16 deltagare, gruppbeta och verifierad leverans av 1.0 återstår.
+Första steget är en [körplan](korplan.md) med fyra akter. Körplanen kan repeteras i terminalen med paus och återstart från valfri sekund. Den ligger separat från pilotens två avsnitt. [Akt 1](akt1.md) använder nu körplanens tider i spelrummen. [Akt 2](akt2.md) kan spelas separat med sex originalintro. [Akt 3](akt3.md) stöder upp till 16 deltagare i ett eget rum. Akt 4, sammanhängande spel med gemensam poängställning, gruppbeta och verifierad leverans av 1.0 återstår.
 
 Ändra inte pilotens facit för att fylla ut timmen. Bevara originalmaterial och ge nya frågor och spelmoment egna kontroller. Musikgrenar behöver klarerat material. Säkerställ återupptagning före längre speltest.

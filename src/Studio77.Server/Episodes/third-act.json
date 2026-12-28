@@ -1,0 +1,137 @@
+[
+  {
+    "kind": "Bluff",
+    "prompt": "Av sex lampor lyser precis två. Vilket påstående är falskt?",
+    "options": [
+      "Fyra är släckta",
+      "Hälften lyser",
+      "Fler är släckta än tända"
+    ],
+    "answer": 1,
+    "explanation": "Hälften vore tre. Vi får råd med den tredje lampan nästa år."
+  },
+  {
+    "kind": "Bluff",
+    "prompt": "I kön till sminket står bara Bo, Siv och jag. Siv står först och jag står sist. Vad är falskt?",
+    "options": [
+      "Bo står före Siv",
+      "Jag står bakom Bo",
+      "Bo står i mitten"
+    ],
+    "answer": 0,
+    "explanation": "Bo står efter Siv. Min mustasch och jag räknas som en person."
+  },
+  {
+    "kind": "Bluff",
+    "prompt": "Vi spelar in från 18.50 till 19.10 utan paus samma kväll. Vad är falskt?",
+    "options": [
+      "Vi börjar före 19.00",
+      "Vi slutar efter 19.00",
+      "Vi spelar in i en halvtimme"
+    ],
+    "answer": 2,
+    "explanation": "Det blir tjugo minuter. Resten av halvtimmen går åt till att säga tack."
+  },
+  {
+    "kind": "Bluff",
+    "prompt": "Alla i kören bär basker. Ingen med basker får plats i hissen. Vad är falskt om körmedlemmen Vera?",
+    "options": [
+      "Hon får plats i hissen",
+      "Hon bär basker",
+      "Hon är med i kören"
+    ],
+    "answer": 0,
+    "explanation": "Vera får inte plats i hissen. Vi har beställt mindre baskrar."
+  },
+  {
+    "kind": "Bluff",
+    "prompt": "I väskan ligger bara tre röda och två blå maracas. Jag tar upp tre utan att titta. Vad är falskt?",
+    "options": [
+      "Jag kan få tre röda",
+      "Jag kan få tre blå",
+      "Jag får minst en röd"
+    ],
+    "answer": 1,
+    "explanation": "Det finns bara två blå. Jag skakade väskan för säkerhets skull."
+  },
+  {
+    "kind": "Majority",
+    "prompt": "Du får välja hur jag gör entré i kväll. Hur kommer jag in?",
+    "options": [
+      "På rullskridskor",
+      "Ur en jättetårta"
+    ],
+    "answer": 0,
+    "explanation": "Jag skulle gärna vilja veta när jag får repetera."
+  },
+  {
+    "kind": "Majority",
+    "prompt": "Vi får bara behålla en ljudeffekt till väderrapporten. Vilken tar vi?",
+    "options": [
+      "Åska på plåt",
+      "Regn på virveltrumma"
+    ],
+    "answer": 0,
+    "explanation": "Meteorologen har bett att få sitta under tak."
+  },
+  {
+    "kind": "Majority",
+    "prompt": "Du ska synas i färg-tv för första gången. Vad har du på dig?",
+    "options": [
+      "Limegrön overall",
+      "Lila sammetskostym"
+    ],
+    "answer": 0,
+    "explanation": "Tittare med svartvit TV får en skriftlig beskrivning."
+  },
+  {
+    "kind": "Majority",
+    "prompt": "Vår pausbild har gått sönder. Vad ska vi filma i tre minuter?",
+    "options": [
+      "En ost som smälter",
+      "En katt som väntar på ost"
+    ],
+    "answer": 0,
+    "explanation": "Vi har redan sålt rättigheterna till uppföljaren."
+  },
+  {
+    "kind": "Majority",
+    "prompt": "Telefonväxeln behöver pausmusik. Vad vill du höra i luren?",
+    "options": [
+      "Disco på dragspel",
+      "Vals på såg"
+    ],
+    "answer": 0,
+    "explanation": "För att byta melodi, lägg på och ring igen nästa år."
+  },
+  {
+    "kind": "Room",
+    "prompt": "Vem i rummet skulle kunna få hela publiken att klappa i takt med en enda blick?",
+    "answer": 0,
+    "explanation": "Jag har själv provat. En herre på rad tre blinkade tillbaka."
+  },
+  {
+    "kind": "Room",
+    "prompt": "Vem i rummet skulle göra en minnesvärd duett med en tekanna?",
+    "answer": 0,
+    "explanation": "Kannan har ett högt register men behöver en stund för att bli varm."
+  },
+  {
+    "kind": "Room",
+    "prompt": "Vem i rummet skulle kunna förvandla en gammal gardin till kvällens snyggaste scenkostym?",
+    "answer": 0,
+    "explanation": "Vaktmästaren undrar vilken tid han kan dra för i kväll."
+  },
+  {
+    "kind": "Room",
+    "prompt": "Vem i rummet skulle få en nervös gäst att känna sig hemma redan före sändning?",
+    "answer": 0,
+    "explanation": "Vi har ställt fram tofflor i tre storlekar. Fyra om man räknar mina."
+  },
+  {
+    "kind": "Room",
+    "prompt": "Vem i rummet skulle kunna improvisera en hel refräng om det som finns i kylskåpet?",
+    "answer": 0,
+    "explanation": "I studions kylskåp finns en citron. Det får bli en kort refräng."
+  }
+]
