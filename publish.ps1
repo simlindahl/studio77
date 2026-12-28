@@ -13,6 +13,7 @@ try {
     New-Item -ItemType Directory -Force artifacts/show/wwwroot | Out-Null
     Copy-Item artifacts/client/wwwroot/* artifacts/show/wwwroot -Recurse -Force
     Copy-Item media/rune.webm, media/bulle.webm, media/klipp.webm, media/tack.webm artifacts/show/wwwroot
+    Copy-Item media/jubel.webm, media/lika.webm, media/vandning.webm artifacts/show/wwwroot
     Copy-Item media/pris.mp3 artifacts/show/wwwroot
 }
 finally {

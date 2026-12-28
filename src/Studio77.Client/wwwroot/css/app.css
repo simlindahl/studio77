@@ -49,6 +49,22 @@ aside { padding:1.25rem; border-radius:1rem; background:#071622bb; box-shadow:in
 #sound[aria-pressed=true] { color: #fff1d2; background: #723529 }
 #monitor { display: none }
 #monitor video { display: block; width: 100%; height: 100%; object-fit: cover }
+#monitor:has(.reaction) {
+  grid-template-rows: minmax(0, 1fr) 16%;
+  grid-template-columns: minmax(0, 1fr);
+  background: #0b1521;
+}
+#monitor video[data-reaction] { object-fit: contain; min-height: 0 }
+#monitor .reaction {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-top: 1px solid #d59853;
+  background: #15172a;
+  color: #ffedcb;
+  font: bold min(2.85svh, 2.15vw)/1.15 Georgia, serif;
+}
 #monitor:empty {
   background: repeating-radial-gradient(ellipse at 50% 140%, #13283b 0 5%, #1c3c4c 5% 10%);
 }

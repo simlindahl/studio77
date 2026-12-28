@@ -1,9 +1,14 @@
 window.studio = (() => {
     let muted = false;
+    const reactions = new Map([
+        ["jubel", "Båda rätt! Dubbel konfetti."],
+        ["lika", "Lika nära. Jag har mätt."],
+        ["vandning", "Ny ledare! Håll i hatten."]
+    ]);
 
     function mute(value) {
         muted = value;
-        document.querySelectorAll("#monitor video, #prize").forEach(media => media.muted = value);
+        document.querySelectorAll("#monitor video:not([data-reaction]), #prize").forEach(media => media.muted = value);
     }
 
     function clip(monitor, file, kind) {
@@ -37,7 +42,7 @@ window.studio = (() => {
         greeting.play().catch(() => greeting.remove());
     }, true);
 
-    function direct(phase, number, silent) {
+    function direct(phase, number, silent, reaction) {
         muted = silent;
         const monitor = document.getElementById("monitor");
         const prize = document.getElementById("prize");
@@ -47,17 +52,31 @@ window.studio = (() => {
         monitor.querySelector("video")?.pause();
         monitor.replaceChildren();
 
-        function cutaway(file) {
+        function cutaway(file, caption) {
             if (!monitor.isConnected || !monitor.offsetWidth) return;
             const video = clip(monitor, file, "cutaway");
-            video.play().catch(() => video.remove());
+            if (caption) {
+                video.muted = true;
+                video.dataset.reaction = reaction;
+                const line = document.createElement("span");
+                line.className = "reaction";
+                line.textContent = caption;
+                line.setAttribute("role", "status");
+                monitor.append(line);
+                video.onended = video.onerror = () => {
+                    video.remove();
+                    line.remove();
+                };
+            }
+            video.play().catch(video.onerror);
         }
 
         if (phase === "lobby") {
             clip(monitor, "rune.webm", "greeting");
         } else if (phase === "reveal") {
             if (number === 5) cutaway("bulle.webm");
-            if (number === 9) cutaway("klipp.webm");
+            else if (number === 9) cutaway("klipp.webm");
+            else if (reactions.has(reaction)) cutaway(reaction + ".webm", reactions.get(reaction));
         } else if (phase === "result") {
             prize.dataset.played = "true";
             prize.muted = muted;

@@ -57,3 +57,5 @@ Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i
 [Scenprov med TV och mobiler](docs/scenprov.md)
 
 [Kameraregi och klipptester](docs/kameraregi.md)
+
+[Runes tre reaktioner på spelarnas svar](docs/reaktioner.md)

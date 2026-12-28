@@ -8,7 +8,8 @@ public sealed record Timing(int QuestionSeconds = 35, int RevealSeconds = 15);
 public sealed record Player(Guid Id, string Name, string Avatar, int Score, bool Connected);
 public sealed record State(string Code, string Phase, Player[] Players, Guid? Me, bool Host, Guid? QuestionId,
     string? Kind, DateTimeOffset? Deadline, AnswerReceipt? Receipt, int? CorrectAnswer, Guid[] Winners,
-    int Number, int Count, string Prompt, string[] Options, string? Image, int QuestionSeconds, string? Explanation);
+    int Number, int Count, string Prompt, string[] Options, string? Image, int QuestionSeconds, string? Explanation,
+    string? Reaction);
 public sealed record Session(string Code, string Key, State State);
 
 public sealed class Rooms(TimeProvider clock, Timing timing, Question[] questions)
@@ -171,6 +172,8 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
 
     private sealed class Room(string code, Question[] questions, Timing duration)
     {
+        private readonly ReactionDirector? _director = questions.Length == 12 ? new() : null;
+        private string? _reaction;
         private int _index = -1;
         private string _phase = "lobby";
         private string? _kind;
@@ -189,7 +192,9 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
             Dirty = true;
             if (_phase == _kind)
             {
-                Board!.CloseQuestion(QuestionId!.Value);
+                var scores = Board!.CloseQuestion(QuestionId!.Value);
+                _reaction = _director?.Choose(_index + 1, questions[_index].Kind, Board.Winners,
+                    Players.All(player => player.Receipt is not null), scores.Values.All(points => points > 0));
                 _phase = "reveal";
                 Deadline = start.AddSeconds(duration.RevealSeconds);
                 return;
@@ -226,7 +231,8 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
                 _phase == "result" ? Board!.Winners.ToArray() : [],
                 _index + 1, questions.Length, question?.Prompt ?? "", question?.Options ?? [],
                 member.Id is null || _phase == "reveal" ? question?.Image : null,
-                duration.QuestionSeconds, _phase == "reveal" ? question?.Explanation : null);
+                duration.QuestionSeconds, _phase == "reveal" ? question?.Explanation : null,
+                member.Id is null && _phase == "reveal" ? _reaction : null);
         }
     }
 }

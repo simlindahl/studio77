@@ -16,7 +16,7 @@ public partial class App : IAsyncDisposable
     private record View(string Code, string Phase, Player[] Players, Guid? Me, bool Host,
         Guid? QuestionId, string? Kind, DateTimeOffset? Deadline, Receipt? Receipt,
         int? CorrectAnswer, Guid[] Winners, int Number, int Count, string Prompt, string[] Options,
-        string? Image, int QuestionSeconds, string? Explanation);
+        string? Image, int QuestionSeconds, string? Explanation, string? Reaction);
     private record Session(string Code, string Key, View State);
     private record Ticket(string Code, string Key);
 
@@ -57,7 +57,7 @@ public partial class App : IAsyncDisposable
         var scene = (host.Code, host.Phase, host.Number);
         if (directed == scene) return;
         directed = scene;
-        await JS.InvokeVoidAsync("studio.direct", host.Phase, host.Number, muted);
+        await JS.InvokeVoidAsync("studio.direct", host.Phase, host.Number, muted, host.Reaction);
     }
 
     private async Task ToggleSound()
