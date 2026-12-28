@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#813958"/><stop offset=".7" stop-color="#f17543"/><stop offset="1" stop-color="#ffc66d"/></linearGradient>
+ <pattern id="arcade" width="20" height="33" patternUnits="userSpaceOnUse"><path d="M4 29V13a6 6 0 0 1 12 0v16z" fill="#56354a"/></pattern>
+ <g id="tree"><path d="M0 0q-19-20 1-119 19 96 4 119z" fill="#35253c"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h640v360H0z"/>
+<circle cx="265" cy="168" r="125" fill="#ffdc92"/>
+<path fill="#ac4a47" d="M0 185q62-23 140 18t196 24q143-4 185-30t119-17v180H0z"/>
+<path fill="#70344a" d="M0 174q82 36 177 66t240-2q126-54 223-15v137H0z"/>
+<path fill="#3c273e" d="M0 303V183q16-49 57-55v-17h11v17q49 17 57 70v105zM104 303V178l67-59 70 59v125z"/>
+<path fill="url(#arcade)" d="M0 195h232v93H0zM145 162h50v36h-50z"/>
+<g transform="translate(345 301) rotate(7) translate(-60 -297)">
+ <path d="M0 297V66h20V25h80v41h20v231z" fill="#f3b86e"/>
+ <path fill="url(#arcade)" d="M0 66h120v198H0zM20 31h80v35H20z"/>
+ <path stroke="#ffdb92" stroke-width="6" d="M14 30h92M-5 65h130M-5 98h130M-5 131h130M-5 164h130M-5 197h130M-5 230h130M-5 263h130"/>
+ <path fill="#523146" d="M47 297v-19a13 13 0 1 1 26 0v19z"/>
+ <path fill="#452c43" opacity=".32" d="M80 66h40v231H80z"/>
+</g>
+<use href="#tree" x="470" y="306"/><use href="#tree" x="505" y="293"/><use href="#tree" x="559" y="274"/>
+<path fill="#191f31" d="M0 286q117-11 236 9t404-50v115H0z"/>
+<path fill="#dc6f47" d="M176 360l149-55-82 55z"/>
+</svg>

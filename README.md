@@ -4,9 +4,9 @@ Rune leder en svensk frågeshow från en miniatyrstudio i valnöt, mässing och 
 
 ## Första etappen
 
-[Sändningsklart](docs/sandningsklart.md) är en tio minuter lång pilot. Första byggstenen är poängmotorn. Kör testerna med .NET 10 och `dotnet test tests/Studio77.Domain.Tests -c Release`.
+[Sändningsklart](docs/sandningsklart.md) är en tio minuter lång pilot. Piloten finns som lokalt testbygge. Kör testerna med .NET 10 och `dotnet test tests/Studio77.Domain.Tests -c Release`.
 
-Nästa steg är ett spelrum i ASP.NET Core med SignalR. Servern ordnar inkommande svar per rum och avgör tiden. Blazor WebAssembly visar kontrollerna och Three.js gestaltar Rune. Prova först med två mobiler, inklusive ett avbrott efter bekräftat svar.
+Spelrummet körs i ASP.NET Core med SignalR. Servern ordnar inkommande svar per rum och avgör tiden. Blazor WebAssembly visar kontrollerna och ett förinspelat klipp från Three.js visar Rune. Prova först med två mobiler, inklusive ett avbrott efter bekräftat svar.
 
 ## Vägen till premiär
 
@@ -43,11 +43,11 @@ dotnet Studio77.Server.dll --urls http://127.0.0.1:5188
 
 Bygget ersätter katalogerna `artifacts/client` och `artifacts/show`. Öppna adressen på värdskärmen. Välj **Skapa spel**. För test på en dator kan två separata webbläsarprofiler gå med via rumskoden. För två mobiler på samma betrodda lokala nät behöver värden lyssna på datorns LAN-adress och TV:n öppna den adressen så att QR-koden blir rätt. Använd inga personuppgifter över okrypterad HTTP.
 
-Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i minnet och försvinner vid serveromstart. Detta är ett teknikprov med tre exempelfrågor och en fyra sekunder lång hälsning ur Rune-Tal. Tidsbudgeten är preliminär. En riktig pilot behöver fler frågor och mer regi.
+Varje rum har plats för två spelare. Återanslut i samma flik. Rummen ligger i minnet och försvinner vid serveromstart. Pilotens fem bilder, sex sifferfrågor och minifinal får vardera 35 sekunder för svar och 15 för facit. Runes fyra sekunder långa hälsning spelas under första frågan. Vid prisutdelningen spelar TV:n en egen jingel. Show__Smoke=true väljer ett separat testavsnitt med tre frågor.
 
 ## Kontroller
 
 - Kör `dotnet test tests/Studio77.Server.Tests -c Release` för serverreglerna.
 - Se GitHub Actions för integrationstest med två samtidiga SignalR-klienter och en värd.
-- För webbläsartestet, sätt miljövariablerna `Show__QuestionSeconds=10` och `Show__RevealSeconds=3` före serverstart på port 5188. Installera `python -m pip install -r tests/screens-requirements.txt` och `python -m playwright install chromium`. Kör `python tests/screens.py` från projektroten. Skärmbilder hamnar i `artifacts/screens`.
+- För webbläsartestet, sätt miljövariablerna `Show__QuestionSeconds=6` och `Show__RevealSeconds=2` före serverstart på port 5188. Installera `python -m pip install -r tests/screens-requirements.txt` och `python -m playwright install chromium`. Kör `python tests/screens.py` från projektroten. Skärmbilder hamnar i `artifacts/screens`.
 - [Första kontrastförsöket](docs/lab-01.md) jämför två sätt att placera text vid rampljuset.

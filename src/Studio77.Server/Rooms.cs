@@ -4,13 +4,14 @@ using Studio77.Domain;
 
 namespace Studio77.Server;
 
-public sealed record Timing(int QuestionSeconds, int RevealSeconds);
+public sealed record Timing(int QuestionSeconds = 35, int RevealSeconds = 15);
 public sealed record Player(Guid Id, string Name, string Avatar, int Score, bool Connected);
 public sealed record State(string Code, string Phase, Player[] Players, Guid? Me, bool Host, Guid? QuestionId,
-    string? Kind, DateTimeOffset? Deadline, AnswerReceipt? Receipt, int? CorrectAnswer, Guid[] Winners);
+    string? Kind, DateTimeOffset? Deadline, AnswerReceipt? Receipt, int? CorrectAnswer, Guid[] Winners,
+    int Number, int Count, string Prompt, string[] Options, string? Image, int QuestionSeconds, string? Explanation);
 public sealed record Session(string Code, string Key, State State);
 
-public sealed class Rooms(TimeProvider clock, Timing timing)
+public sealed class Rooms(TimeProvider clock, Timing timing, Question[] questions)
 {
     private readonly Dictionary<string, Room> _rooms = [];
     private readonly Dictionary<string, Member> _connections = [];
@@ -24,7 +25,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing)
             code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
         } while (_rooms.ContainsKey(code));
 
-        var room = new Room(code);
+        var room = new Room(code, questions, timing);
         _rooms.Add(code, room);
         return Connect(connection, new Member(room, null, "", ""));
     }
@@ -76,7 +77,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing)
         }
 
         room.Board = new Scoreboard(room.Players.Select(m => m.Id!.Value));
-        room.Next(clock.GetUtcNow(), timing);
+        room.Next(clock.GetUtcNow());
         return Read(connection);
     }
 
@@ -114,7 +115,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing)
 
             while (room.Deadline is { } deadline && deadline <= now)
             {
-                room.Next(deadline, timing);
+                room.Next(deadline);
             }
         }
     }
@@ -168,11 +169,8 @@ public sealed class Rooms(TimeProvider clock, Timing timing)
         public AnswerReceipt? Receipt { get; set; }
     }
 
-    private sealed class Room(string code)
+    private sealed class Room(string code, Question[] questions, Timing duration)
     {
-        private static readonly (QuestionKind Kind, int Answer)[] Questions =
-            [(QuestionKind.Picture, 2), (QuestionKind.Closest, 100), (QuestionKind.Final, 50)];
-
         private int _index = -1;
         private string _phase = "lobby";
         private string? _kind;
@@ -186,7 +184,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing)
         public DateTimeOffset? LastDisconnect { get; set; }
         public bool Dirty { get; set; }
 
-        public void Next(DateTimeOffset start, Timing duration)
+        public void Next(DateTimeOffset start)
         {
             Dirty = true;
             if (_phase == _kind)
@@ -197,7 +195,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing)
                 return;
             }
 
-            if (_index == Questions.Length - 1)
+            if (_index == questions.Length - 1)
             {
                 _phase = "result";
                 Deadline = null;
@@ -209,22 +207,26 @@ public sealed class Rooms(TimeProvider clock, Timing timing)
                 player.Receipt = null;
             }
 
-            var (kind, answer) = Questions[++_index];
-            _phase = _kind = kind.ToString().ToLowerInvariant();
+            var question = questions[++_index];
+            _phase = _kind = question.Kind.ToString().ToLowerInvariant();
             QuestionId = Guid.NewGuid();
             Deadline = start.AddSeconds(duration.QuestionSeconds);
-            Board!.OpenQuestion(QuestionId.Value, kind, answer, Deadline.Value);
+            Board!.OpenQuestion(QuestionId.Value, question.Kind, question.Answer, Deadline.Value);
         }
 
         public State Snapshot(Member member)
         {
             var totals = Board?.Totals;
+            var question = _index < 0 ? null : questions[_index];
             var players = Players.Select(p => new Player(p.Id!.Value, p.Name, p.Avatar,
                 totals?[p.Id.Value] ?? 0, p.Connection is not null)).ToArray();
 
             return new State(Code, _phase, players, member.Id, member.Id is null, QuestionId, _kind,
-                Deadline, member.Receipt, _phase == "reveal" ? Questions[_index].Answer : null,
-                _phase == "result" ? Board!.Winners.ToArray() : []);
+                Deadline, member.Receipt, _phase == "reveal" ? question?.Answer : null,
+                _phase == "result" ? Board!.Winners.ToArray() : [],
+                _index + 1, questions.Length, question?.Prompt ?? "", question?.Options ?? [],
+                member.Id is null || _phase == "reveal" ? question?.Image : null,
+                duration.QuestionSeconds, _phase == "reveal" ? question?.Explanation : null);
         }
     }
 }

@@ -10,7 +10,7 @@ public class ShowTests
     public void Start_RequiresHostAndTwoConnectedPlayers()
     {
         // Arrange
-        var rooms = new Rooms(_clock, new Timing(3, 1));
+        var rooms = new Rooms(_clock, new Timing(3, 1), Episode.Load(true));
         var host = rooms.Create("h");
         var first = rooms.Join("a", host.Code, "Ada", "A");
 
@@ -32,7 +32,7 @@ public class ShowTests
     public void Resume_IsolatesRoomsReceiptsAndReplacedConnections()
     {
         // Arrange
-        var rooms = new Rooms(_clock, new Timing(3, 1));
+        var rooms = new Rooms(_clock, new Timing(3, 1), Episode.Load(true));
         var host = rooms.Create("h");
         var other = rooms.Create("other");
         var first = rooms.Join("a", host.Code, "Ada", "A");
@@ -60,7 +60,7 @@ public class ShowTests
     public void Tick_ScoresOnlyOnceAndFinishesWithDisconnectedFinalist()
     {
         // Arrange
-        var rooms = new Rooms(_clock, new Timing(3, 1));
+        var rooms = new Rooms(_clock, new Timing(3, 1), Episode.Load(true));
         var host = rooms.Create("h");
         var first = rooms.Join("a", host.Code, "Ada", "A");
         var second = rooms.Join("b", host.Code, "Bo", "B");

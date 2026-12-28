@@ -1,4 +1,4 @@
-"""Local published show with 10-second questions and 3-second reveals."""
+"""Local published show with 6-second questions and 2-second reveals."""
 import io
 import os
 from pathlib import Path
@@ -7,6 +7,7 @@ from time import monotonic
 from PIL import Image
 from playwright.sync_api import sync_playwright
 from zxingcpp import read_barcode
+from pilot import ANSWERS, CITIES
 
 base = "http://127.0.0.1:5188/"
 folder = Path("artifacts/screens")
@@ -53,29 +54,44 @@ with sync_playwright() as pw:
     print("Lobby seconds", monotonic() - start)
     tv.wait_for_function("document.querySelector('video')?.currentTime > .5")
     photo(tv, "rune")
-    photo(a, "choices")
-    click(a, "Paris")
-    click(b, "Rom")
-    a.get_by_text("Svar låst · Paris").wait_for()
-    start = monotonic()
-    a.reload()
-    a.get_by_text("Svar låst · Paris").wait_for()
-    print("Resume seconds", monotonic() - start)
-    tv.locator("video").wait_for(state="detached")
-    photo(tv, "city")
-    tv.get_by_text("Paris", exact=True).wait_for()
-    photo(tv, "answer")
-    for phase, answers in [("closest", ["94", "103"]), ("final", ["49", "50"])]:
-        for page, answer in zip([a, b], answers):
-            page.get_by_label("Din gissning").fill(answer)
-            click(page, "Lås svar")
-            page.get_by_text("Svar låst · " + answer).wait_for()
-        photo(tv, phase)
-        photo(b, phase + "-mobile")
+    show_start = monotonic()
+    for i, correct in enumerate(ANSWERS, 1):
+        tv.get_by_text(f"FRÅGA {i} / 12", exact=True).wait_for()
+        for page, wins in [(a, i % 2), (b, not i % 2)]:
+            if i <= len(CITIES):
+                city = CITIES[i-1]
+                page.get_by_role("button", name=city, exact=True).wait_for()
+                if page == a:
+                    photo(page, f"{i:02}-choices")
+                if wins:
+                    click(page, city)
+                else:
+                    page.locator("section button").nth((correct + 1) % 4).click()
+            else:
+                page.get_by_label("Din gissning").fill(str(correct if wins else correct + 4))
+                click(page, "Lås svar")
+            page.get_by_text("Svar låst", exact=False).wait_for()
+        if i == 1:
+            start = monotonic()
+            a.reload()
+            a.get_by_text("Svar låst · Paris").wait_for()
+            print("Resume seconds", monotonic() - start)
+            tv.locator("video").wait_for(state="detached")
+        photo(tv, f"{i:02}-question")
+        tv.locator(".solution").wait_for(timeout=45000)
+        if i <= len(CITIES):
+            assert tv.locator(".scene").evaluate("img => img.naturalWidth > 0")
+        photo(tv, f"{i:02}-reveal")
+        photo(b, f"{i:02}-mobile")
+        print(i, tv.locator(".solution").inner_text())
     for page in [tv, a, b]:
         page.get_by_text("Kvällens vinnare").wait_for()
         assert "Bo" in page.locator("h2").inner_text()
-        assert page.locator(".player strong").all_text_contents() == ["300", "100"]
+        assert page.locator(".player strong").all_text_contents() == ["700", "600"]
+    print("Elapsed seconds from greeting sample", monotonic() - show_start)
+    tv.wait_for_function("document.querySelector('#prize')?.currentTime > .4")
+    for page in [a, b]:
+        assert page.evaluate("!document.querySelector('#prize')?.currentTime")
     photo(tv, "result")
     photo(a, "result-mobile")
     assert not errors, errors

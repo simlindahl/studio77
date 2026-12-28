@@ -15,11 +15,11 @@ public partial class App : IAsyncDisposable
     private record Receipt(int Answer);
     private record View(string Code, string Phase, Player[] Players, Guid? Me, bool Host,
         Guid? QuestionId, string? Kind, DateTimeOffset? Deadline, Receipt? Receipt,
-        int? CorrectAnswer, Guid[] Winners);
+        int? CorrectAnswer, Guid[] Winners, int Number, int Count, string Prompt, string[] Options,
+        string? Image, int QuestionSeconds, string? Explanation);
     private record Session(string Code, string Key, View State);
     private record Ticket(string Code, string Key);
 
-    private static readonly string[] Cities = ["Rom", "London", "Paris", "Berlin"];
     private static readonly string[] Avatars = ["★", "♠", "♥", "☀", "♫", "◆"];
     private readonly CancellationTokenSource lifetime = new();
     private HubConnection hub = null!;
@@ -48,6 +48,12 @@ public partial class App : IAsyncDisposable
             ticket = stored;
         _ = Tick();
         await Connect();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (view is { Host: true, Phase: "result" })
+            await JS.InvokeVoidAsync("playPrize");
     }
 
     private async Task Connect()

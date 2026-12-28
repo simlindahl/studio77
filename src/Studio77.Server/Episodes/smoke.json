@@ -1,0 +1,27 @@
+[
+  {
+    "kind": "Picture",
+    "answer": 2,
+    "image": "01.svg",
+    "prompt": "I vilken stad är vi?",
+    "options": [
+      "Rom",
+      "London",
+      "Paris",
+      "Berlin"
+    ],
+    "explanation": "Paris. Det där är Eiffeltornet. Min antenn är något kortare."
+  },
+  {
+    "kind": "Closest",
+    "answer": 100,
+    "prompt": "Hur många öre gick det på en svensk krona 1977?",
+    "explanation": "100 öre. Det blev en hel del småpengar."
+  },
+  {
+    "kind": "Final",
+    "answer": 50,
+    "prompt": "Hur många stjärnor hade USA:s flagga 1977?",
+    "explanation": "50 stjärnor. Vi räknade två gånger."
+  }
+]

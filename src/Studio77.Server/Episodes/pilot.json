@@ -1,0 +1,62 @@
+[
+  {
+    "kind": "Picture", "answer": 2, "image": "01.svg",
+    "prompt": "I vilken stad är vi?", "options": ["Rom", "London", "Paris", "Berlin"],
+    "explanation": "Paris. Det där är Eiffeltornet. Min antenn är något kortare."
+  },
+  {
+    "kind": "Picture", "answer": 0, "image": "02.svg",
+    "prompt": "Till vilken stad har vi rest?", "options": ["London", "Dublin", "Edinburgh", "Bryssel"],
+    "explanation": "London. Vi fick låna bilden fram till klockan fem. Sedan är det te."
+  },
+  {
+    "kind": "Picture", "answer": 3, "image": "03.svg",
+    "prompt": "Vilken huvudstad syns i rutan?", "options": ["Oslo", "Köpenhamn", "Helsingfors", "Stockholm"],
+    "explanation": "Stockholm. Resekassan räckte precis till tunnelbanan."
+  },
+  {
+    "kind": "Picture", "answer": 1, "image": "04.svg",
+    "prompt": "I vilken italiensk stad står vi?", "options": ["Rom", "Pisa", "Florens", "Venedig"],
+    "explanation": "Pisa. Vi har kontrollerat vattenpasset två gånger."
+  },
+  {
+    "kind": "Picture", "answer": 2, "image": "05.svg",
+    "prompt": "Vilken amerikansk stad ser vi?", "options": ["Chicago", "Boston", "New York", "San Francisco"],
+    "explanation": "New York. Här slutar vår resa. Bagaget fortsätter till Boston."
+  },
+  {
+    "kind": "Closest", "answer": 365,
+    "prompt": "Hur många dagar hade året 1977?",
+    "explanation": "365. Skottdagen hade varit här året innan."
+  },
+  {
+    "kind": "Closest", "answer": 31,
+    "prompt": "Hur många hela veckor hade gått från midnatt den 1 januari till midnatt den 6 augusti 1977? Räkna från dagens början i båda fallen.",
+    "explanation": "217 dagar delat med sju blir 31 veckor. Vi sparade almanackan."
+  },
+  {
+    "kind": "Closest", "answer": 77,
+    "prompt": "En jingel är 7 sekunder lång. Hur många sekunder tar 11 spelningar utan paus?",
+    "explanation": "7 gånger 11 är 77. Efter den tredje ringde växeln."
+  },
+  {
+    "kind": "Closest", "answer": 144,
+    "prompt": "Vi har 12 rader med 13 stolar i varje. En stol per rad är trasig. Hur många går att sitta på?",
+    "explanation": "12 gånger 12 blir 144. Vaktmästaren sitter redan."
+  },
+  {
+    "kind": "Closest", "answer": 60,
+    "prompt": "En singelskiva snurrar 45 varv i minuten. Hur många varv gör den på 80 sekunder?",
+    "explanation": "45 gånger 80 delat med 60 blir 60 varv. Jag blir yr vid fyra."
+  },
+  {
+    "kind": "Closest", "answer": 24,
+    "prompt": "Ett kassettband rymmer 45 minuter per sida. Hur många hela låtar på 3 minuter och 40 sekunder ryms på båda sidor utan att någon låt delas?",
+    "explanation": "12 låtar per sida ger 24. Två minuter blir över för bandbrus."
+  },
+  {
+    "kind": "Final", "answer": 1977,
+    "prompt": "I arkivet finns fem fulla sextimmarsband och ett band med 2 timmar och 57 minuter. Hur många minuter har vi spelat in totalt?",
+    "explanation": "32 timmar och 57 minuter blir 1 977 minuter. Ett utmärkt år, för övrigt."
+  }
+]

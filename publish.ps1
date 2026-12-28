@@ -13,6 +13,7 @@ try {
     New-Item -ItemType Directory -Force artifacts/show/wwwroot | Out-Null
     Copy-Item artifacts/client/wwwroot/* artifacts/show/wwwroot -Recurse -Force
     Copy-Item media/rune.webm artifacts/show/wwwroot
+    Copy-Item media/pris.mp3 artifacts/show/wwwroot
 }
 finally {
     Pop-Location
