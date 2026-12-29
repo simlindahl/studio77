@@ -2,7 +2,7 @@
 
 Rune leder en svensk frågeshow från en miniatyrstudio i valnöt, mässing och sammet. TV:n visar showen. Varje spelare eller lag svarar med sin mobil.
 
-[Slå på studion](https://simlindahl.github.io/studio77/) · [XXII · Innan sändning](docs/lab-22.md) · [XXI · Studio i molnet](docs/azure.md)
+[Slå på studion](https://simlindahl.github.io/studio77/) · [XXIII · Kontrollrummet](docs/lab-23.md) · [XXII · Innan sändning](docs/lab-22.md) · [XXI · Studio i molnet](docs/azure.md)
 
 ## Spela hela kvällen
 

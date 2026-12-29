@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>STUDIO 77 · Innan sändning</title>
+<title>STUDIO 77 · Kontrollrummet</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--cream:#fff0cc;--gold:#ffbf61;font:16px/1.45 Arial,sans-serif;color:var(--cream);background:#190f13}
@@ -43,16 +43,73 @@ header,footer{padding:10px 4%;letter-spacing:.08em}.bars{width:24%}
 p{font-size:17px;margin-bottom:10px}#hint{margin-top:11px;font-size:13px}#action{padding:.68em 1em}
 }
 @media(min-width:681px) and (max-width:950px){section{gap:4%;padding:4%}h1{font-size:6.25vw}}
+[hidden]{display:none!important}
+button{color:inherit;background:#211b28;border:1px solid #ac845f;border-radius:22px;font:bold 15px Arial;padding:10px 15px;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:hover{border-color:var(--cream)}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+#panel{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#mute{border:0;background:none;color:var(--gold);padding:3px 4px;min-height:36px}
+#console{border:1px solid #845c44;padding:12px;background:#100e18;border-radius:18px;margin:12px 0 16px}
+#display{min-height:36px;display:flex;align-items:center;justify-content:space-between;font:bold 13px Arial;color:#ffcf80;letter-spacing:.11em}
+#keys{display:flex;gap:10px;margin:10px 0}
+#keys button{flex:1;position:relative;font-size:23px;border:2px solid var(--light);color:var(--light);border-radius:11px;box-shadow:0 3px #090709,inset 0 -4px #0005;background:linear-gradient(#352b31,#1c1b27)}
+#keys button.lit{background:var(--light);box-shadow:0 0 17px var(--light);color:#171023}
+#keys button:disabled{cursor:default}
+#keys button:nth-child(1){--light:#ff885e}#keys button:nth-child(2){--light:#ffda81}#keys button:nth-child(3){--light:#7bdfce}
+#feedback{font:bold 16px Arial;min-height:1.2em}
+#repeat{font-size:13px;border:0;text-decoration:underline;background:none;min-height:34px;padding:4px 2px;color:#ffcf80}
+#console div:last-child{min-height:34px;display:flex;align-items:center;justify-content:space-between}
+#caption{position:absolute;bottom:6%;left:5%;right:5%;z-index:2;text-align:center;pointer-events:none}
+#caption span{background:#100c15ee;padding:4px 9px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone;font:bold clamp(14px,1.6vw,22px)/1.55 Arial}
+#caption span:empty{display:none}
+main.active h1{font-size:clamp(34px,4.2vw,56px);margin:0 0 12px}
+main.active b,main.active #line{display:none}
+main.active #hint{margin-top:12px}
+@media(prefers-reduced-motion:reduce){video{visibility:hidden}}
+@media(orientation:portrait){
+#panel{justify-content:center}#console{max-width:460px;margin:8px auto 14px}
+main.active figure{width:min(32svh,85%,370px)}main.active section{gap:15px;padding:20px 5%}
+}
+@media(max-width:950px){
+#panel{gap:9px}#action,button{font-size:14px;padding:11px 12px}
+#console{padding:8px}#feedback{font-size:14px}
+}
+@media(max-height:680px) and (orientation:portrait){
+main.active h1,main.active footer{display:none}main.active figure{width: min(33svh,85%)}
+main.active section{gap:6px;padding:12px 4%}#panel{gap:7px}
+#panel button,#action{font-size:13px;padding:10px}
+}
+@media(max-height:500px) and (orientation:landscape){
+main.active h1,main.active #hint{display:none}main.active section{padding:2% 4%;gap:4%}
+#console{margin:0 0 10px;padding:5px 9px}#keys{margin:5px 0}
+#panel{gap:6px}#panel button,#action{font-size:13px;padding:10px}
+}
+@media(max-height:360px) and (orientation:landscape){
+section{padding:10px 4%;gap:3%;grid-template-columns: .8fr 1.2fr}
+article b{display:none}#hint{font-size:12px}
+#action,#panel button{padding:9px 10px;font-size:12px}
+}
+@media(min-width:951px){
+#console{padding:16px 20px}#keys button{min-height:62px;font-size:28px}
+#feedback{font-size:18px}#repeat{font-size:15px}
+}
 </style>
 <main>
-<header><span id="status" role="status">INNAN SÄNDNING</span><span class="bars"></span><span>KANAL 77</span></header>
+<header><span id="status" role="status">KONTROLLRUMMET</span><span class="bars"></span><span>KANAL 77</span></header>
 <section>
-<figure><video muted playsinline poster="vila.webp" preload="none" aria-hidden="true"></video><span id="count" aria-hidden="true"></span></figure>
+<figure><video muted playsinline poster="vila.webp" preload="none" aria-hidden="true"></video><div id="caption"><span id="words"></span></div><span id="count" aria-hidden="true"></span></figure>
 <article>
 <b>EN FRÅGESHOW MED RUNE</b>
 <h1>STUDIO <i>77</i></h1>
 <p id="line">”Ni står för svaren. Jag står för mustaschen.”</p>
+<div id="console" hidden>
+<div id="display"><span id="level">LAMPPROV</span><button id="mute" aria-pressed="false">Ljud på</button></div>
+<div id="keys" aria-label="Härma lamporna"><button disabled>1</button><button disabled>2</button><button disabled>3</button></div>
+<div><span role="status" id="feedback">Ljudprov med Rune</span><button id="repeat">Hoppa över</button></div>
+</div>
+<div id="panel">
 <a id="action" href="https://studio77-beta.ambitiousmushroom-b60a2653.swedencentral.azurecontainerapps.io/">Slå på studion →</a>
+<button id="preview" hidden>Ljudprov & spel</button></div>
 <span id="hint">Öppna på stor skärm. Spelarna ansluter med mobilen via QR-kod.</span>
 </article>
 </section>
@@ -67,37 +124,172 @@ const count = document.querySelector('#count')
 const rune = document.querySelector('video')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const studio = action.href
-const messages = [
-  '”Ett ögonblick. Jag ska bara hitta på-knappen.”',
-  '”Kontrollrummet hälsar att båda lamporna fungerar.”',
-  '”Ta fram mobilerna. Nej, inte miniräknarna.”',
-  '”Frisören är klar. Han tog betalt per hårstrå.”',
-  '”Sista ljudprovet. Ett, två … sjuttiosju.”',
-  '”Vi väntar fortfarande på signal. Tack för tålamodet.”'
-]
-let busy = false
-function cue(index) {
-  line.textContent = messages[index]
-  if (!reduced.matches && !document.hidden) {
-    if (!rune.hasAttribute('src')) rune.src = 'rune.webm'
-    rune.play().catch(() => {})
-  }
+const $ = id => document.getElementById(id)
+const main = document.querySelector('main')
+const deck = $('console')
+const keys = [...$('keys').children]
+const feedback = $('feedback')
+const preview = $('preview')
+const repeat = $('repeat')
+const mute = $('mute')
+const caption = $('words')
+let mode = 'idle', pattern = [], cursor = 0, pending = [], session = 0
+const later = (fn, delay) => pending.push(setTimeout(fn,delay))
+
+function light(number) {
+  keys.forEach((key,i) => key.classList.toggle('lit', i === number))
 }
+function resetPanel() {
+  pending.forEach(clearTimeout)
+  pending = []
+  session++
+  rune.pause()
+  rune.hidden = true
+  caption.textContent = ''
+  light(-1)
+  keys.forEach(key => key.disabled = true)
+}
+function closePanel() {
+  resetPanel()
+  mode = 'idle'
+  main.classList.remove('active')
+  deck.hidden = true
+  preview.hidden = false
+  preview.textContent = 'Ljudprov & spel'
+  if (!busy) statusText.textContent = 'KONTROLLRUMMET'
+}
+function startPanel() {
+  resetPanel()
+  const current = session
+  mode = 'sound'
+  pattern = []
+  main.classList.add('active')
+  mute.hidden = repeat.hidden = false
+  deck.hidden = false
+  preview.hidden = true
+  if (!busy) statusText.textContent = 'LJUDPROV'
+  hint.textContent = busy ? 'Studion öppnas automatiskt när den är redo.' : 'Öva här så länge du vill. Inga poäng sparas.'
+  feedback.textContent = 'Ljudprov med Rune'
+  $('level').textContent = 'MIKROFON 01'
+  repeat.textContent = 'Hoppa över'
+  rune.hidden = false
+  rune.src = 'kontroll.webm'
+  rune.muted = mute.getAttribute('aria-pressed') === 'true'
+  mute.textContent = rune.muted ? 'Ljud av' : 'Ljud på'
+  rune.play().catch(() => {
+    if (session !== current) return
+    feedback.textContent = 'Starta ljudet ↗'
+    mute.textContent = 'Spela ljud'
+    rune.muted = true
+    rune.play().catch(() => {
+      if (session === current) nextLevel()
+    })
+  })
+  later(nextLevel,16000)
+}
+function syncVoice() {
+  if (mode !== 'sound') return
+  const t = rune.currentTime
+  const fragments = ['Ljudprov. Ett, två…','Sjuttiosju.','Hörde ni tre?','Inte jag heller.','Nu är det er tur.','Härma lamporna.']
+  const phrase = fragments[Math.floor(t/2)] || ''
+  if (caption.textContent === phrase) return
+  caption.textContent = phrase
+  if (t >= 8) feedback.textContent = 'Härma lamporna'
+  else if (t >= 4) feedback.textContent = 'Var tog trean vägen?'
+  else if (t >= 2) feedback.textContent = '1 · 2 · 77?!'
+  if (t >= 8) $('level').textContent = 'LAMPPROV'
+}
+rune.onplaying = () => {
+  const current = session
+  function tick() {
+    if (session !== current || rune.paused || mode !== 'sound') return
+    const t = rune.currentTime
+    light(t >= 1.16 && t < 1.39 ? 0 : t >= 1.39 && t < 1.95 ? 1 : -1)
+    if (t < 2) requestAnimationFrame(tick)
+  }
+  tick()
+}
+rune.ontimeupdate = syncVoice
+rune.onended = () => { if (mode === 'sound') nextLevel() }
+mute.onclick = () => {
+  rune.muted = !rune.muted
+  mute.setAttribute('aria-pressed',String(rune.muted))
+  mute.textContent = rune.muted ? 'Ljud av' : 'Ljud på'
+  if (!rune.muted && mode === 'sound') rune.play().catch(() => { if (mode === 'sound') nextLevel() })
+}
+
+function nextLevel() {
+  if (!pattern.length || pattern.length === 6) pattern = [Math.floor(Math.random()*3)]
+  pattern.push((pattern.at(-1)+1+Math.floor(Math.random()*2))%3)
+  demonstrate()
+}
+function demonstrate() {
+  resetPanel()
+  mode = 'watch'
+  cursor = 0
+  if (!busy) statusText.textContent = 'UPPVÄRMNING'
+  $('level').textContent = 'NIVÅ ' + (pattern.length-1) + ' / 5'
+  feedback.textContent = 'Titta på lamporna'
+  repeat.hidden = true
+  mute.hidden = true
+  if (!busy) { preview.hidden = false; preview.textContent = 'Nytt ljudprov' }
+  pattern.forEach((key,i) => {
+    later(() => { light(key); feedback.textContent = 'Lampa ' + (key+1) }, 650+i*900)
+    later(() => light(-1),1250+i*900)
+  })
+  later(() => {
+    mode = 'play'
+    keys.forEach(key => key.disabled = false)
+    feedback.textContent = 'Din tur · 0 av ' + pattern.length
+    repeat.textContent = 'Visa igen'
+    repeat.hidden = false
+  },550+pattern.length*900)
+}
+function hit(i) {
+  if (mode !== 'play') return
+  light(i)
+  if (pattern[cursor] !== i) {
+    mode = 'retry'
+    feedback.textContent = 'Nästan! Vi tar om.'
+    repeat.hidden = true
+    later(demonstrate,1100)
+  } else if (++cursor === pattern.length) {
+    mode = 'won'
+    feedback.textContent = cursor === 6 ? 'Alla fem! Bravo!' : 'Rätt! Bra jobbat.'
+    repeat.textContent = cursor === 6 ? 'Spela igen' : 'Nästa nivå'
+    later(() => light(-1),350)
+  } else {
+    feedback.textContent = 'Din tur · ' + cursor + ' av ' + pattern.length
+    later(() => { if (mode === 'play') light(-1) },240)
+  }
+  if (mode !== 'play') keys.forEach(key => key.disabled = true)
+}
+keys.forEach((key,i) => key.onclick = () => hit(i))
+document.addEventListener('keydown', e => {
+  if (!e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey && /^[123]$/.test(e.key)) hit(Number(e.key)-1)
+})
+repeat.onclick = () => mode === 'play' ? demonstrate() : nextLevel()
+preview.onclick = startPanel
+let busy = false
+preview.hidden = false
 function wake() {
   busy = true
   const started = performance.now()
   statusText.textContent = 'SÖKER SIGNAL'
+  preview.hidden = true
   action.textContent = 'Öppna direkt →'
   hint.textContent = 'En kall studio kan ta ungefär en minut att starta. Du släpps in automatiskt.'
-  const timers = messages.map((_, i) => setTimeout(() => cue(i), 700 + 12000*i))
+  const warmup = setTimeout(() => {
+    if (mode === 'idle') startPanel()
+  }, 1400)
   // A decoded, uncached game asset proves more than an opaque cross-origin response.
   const signal = new Image()
   const limit = setTimeout(() => finish(false), 90000)
   function finish(ok) {
     signal.onload = signal.onerror = null
-    timers.forEach(clearTimeout)
+    clearTimeout(warmup)
     clearTimeout(limit)
-    rune.pause()
+    closePanel()
     if (!ok) {
       busy = false
       statusText.textContent = 'INGEN SIGNAL'
@@ -108,6 +300,7 @@ function wake() {
     }
     const enter = () => location.replace(studio)
     if (performance.now() - started < 3000 || reduced.matches || document.hidden) return enter()
+    preview.hidden = true
     statusText.textContent = 'SIGNAL KLAR'
     hint.textContent = 'Studion är redo. Du kan hoppa över nedräkningen.'
     line.textContent = '”Tystnad, tack. Jag också.”'
