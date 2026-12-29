@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>STUDIO 77 · Innan sändning</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--cream:#fff0cc;--gold:#ffbf61;font:16px/1.45 Arial,sans-serif;color:var(--cream);background:#190f13}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:clamp(12px,4vmin,54px);background:radial-gradient(ellipse at 48% 42%,#9e4e27aa,transparent 74%),repeating-linear-gradient(94deg,#1d090c40 0 1px,transparent 2px 6px),repeating-linear-gradient(90deg,#271315,#4b2117 4%,#321712 8%,#160c0c 8.3%)}
+main{width:min(1400px,152svh,100%);background:linear-gradient(140deg,#332331,#16141f 65%);border:1px solid #e8ad61;border-radius:26px;box-shadow:0 0 0 6px #241211,0 0 0 7px #96552c,0 20px 60px #080305bc;overflow:hidden}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 4%;font:bold clamp(10px,1.3vw,14px) Arial;letter-spacing:.15em}
+header{border-bottom:1px solid #fac98245}footer{border-top:1px solid #fac98245;color:#e2c497}
+header span:first-child:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff763d;box-shadow:0 0 10px #ff5c21;margin-right:.8em}
+section{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:5%;padding:5%}
+figure{margin:0;position:relative;overflow:hidden;aspect-ratio:640/540;border-radius:15% / 18%;background:#170d15 url(vila.webp) center/cover;box-shadow:0 0 0 5px #100b10,0 0 0 7px #a36a38,0 18px 30px #0007}
+video{width:100%;height:100%;object-fit:cover}
+figure:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#10081414 0 1px,transparent 1px 4px);box-shadow:inset 0 0 36px #160913aa;border-radius:inherit}
+article{min-width:0}
+b{color:var(--gold);letter-spacing:.18em;font-size:clamp(11px,1.2vw,15px)}
+h1{font:900 italic clamp(38px,6.6vw,84px)/1 Georgia,serif;letter-spacing:-.06em;margin:.14em 0 .28em;text-shadow:0 3px #ae4a26,0 6px #69221e;white-space:nowrap}
+h1 i{color:var(--gold)}
+p{font:italic clamp(19px,2.1vw,27px)/1.25 Georgia,serif;margin:0 0 1em;text-wrap:balance}
+a{color:inherit;text-underline-offset:.25em}
+#action{display:inline-block;font:bold clamp(16px,1.5vw,20px) Arial;background:linear-gradient(#ffce78,#ff9e47);color:#28151a;padding:.85em 1.4em;border-radius:50px;text-decoration:none;box-shadow:0 4px #a64625}
+a:focus-visible{outline:3px solid white;outline-offset:6px}
+#action:hover{filter:brightness(1.12)}
+#hint{display:block;color:#ecd5b4;margin-top:1.2em;font-size:clamp(14px,1.3vw,17px)}
+.bars{width:33%;height:15px;background:linear-gradient(90deg,#ffedc8 14%,#f6b548 14% 28%,#63babb 28% 42%,#68794e 42% 56%,#c07084 56% 70%,#de5230 70% 84%,#515a87 84%)}
+#count{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(circle,#271521ed 31%,#f8c071 31.2% 31.8%,#271521e6 32%);font:bold clamp(52px,9vw,110px) Georgia}
+#count:empty{display:none}
+@media(max-width:680px) and (orientation:portrait),(min-height:970px) and (orientation:portrait){
+section{grid-template-columns:1fr;gap:22px;text-align:center;padding:24px 6%}
+figure{width:min(90%,40svh,360px);margin:auto}h1{font-size:clamp(39px,12vw,66px)}p{margin-bottom:16px}
+header,footer{padding:14px 5%}
+}
+@media(max-height:500px) and (orientation:landscape){
+body{padding:10px}main{max-width:164svh}section{padding:3% 5%;grid-template-columns: .87fr 1.13fr}header{padding:9px 4%}footer{display:none}h1{font-size:clamp(30px,10svh,52px)}p{font-size:17px;margin-bottom:10px}#hint{margin-top:11px;font-size:13px}#action{padding:.64em 1em}
+}
+@media(max-width:680px) and (orientation:portrait) and (max-height:690px){
+section{padding:14px 5%;gap:13px}figure{width:min(72%,32svh)}
+header,footer{padding:10px 4%;letter-spacing:.08em}.bars{width:24%}
+p{font-size:17px;margin-bottom:10px}#hint{margin-top:11px;font-size:13px}#action{padding:.68em 1em}
+}
+@media(min-width:681px) and (max-width:950px){section{gap:4%;padding:4%}h1{font-size:6.25vw}}
+</style>
+<main>
+<header><span id="status" role="status">INNAN SÄNDNING</span><span class="bars"></span><span>KANAL 77</span></header>
+<section>
+<figure><video muted playsinline poster="vila.webp" preload="none" aria-hidden="true"></video><span id="count" aria-hidden="true"></span></figure>
+<article>
+<b>EN FRÅGESHOW MED RUNE</b>
+<h1>STUDIO <i>77</i></h1>
+<p id="line">”Ni står för svaren. Jag står för mustaschen.”</p>
+<a id="action" href="https://studio77-beta.ambitiousmushroom-b60a2653.swedencentral.azurecontainerapps.io/">Slå på studion →</a>
+<span id="hint">Öppna på stor skärm. Spelarna ansluter med mobilen via QR-kod.</span>
+</article>
+</section>
+<footer><span>4 AKTER × 15 MIN</span><span>2–16 SPELARE</span></footer>
+</main>
+<script>
+const action = document.querySelector('#action')
+const statusText = document.querySelector('#status')
+const hint = document.querySelector('#hint')
+const line = document.querySelector('#line')
+const count = document.querySelector('#count')
+const rune = document.querySelector('video')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+const studio = action.href
+const messages = [
+  '”Ett ögonblick. Jag ska bara hitta på-knappen.”',
+  '”Kontrollrummet hälsar att båda lamporna fungerar.”',
+  '”Ta fram mobilerna. Nej, inte miniräknarna.”',
+  '”Frisören är klar. Han tog betalt per hårstrå.”',
+  '”Sista ljudprovet. Ett, två … sjuttiosju.”',
+  '”Vi väntar fortfarande på signal. Tack för tålamodet.”'
+]
+let busy = false
+function cue(index) {
+  line.textContent = messages[index]
+  if (!reduced.matches && !document.hidden) {
+    if (!rune.hasAttribute('src')) rune.src = 'rune.webm'
+    rune.play().catch(() => {})
+  }
+}
+function wake() {
+  busy = true
+  const started = performance.now()
+  statusText.textContent = 'SÖKER SIGNAL'
+  action.textContent = 'Öppna direkt →'
+  hint.textContent = 'En kall studio kan ta ungefär en minut att starta. Du släpps in automatiskt.'
+  const timers = messages.map((_, i) => setTimeout(() => cue(i), 700 + 12000*i))
+  // A decoded, uncached game asset proves more than an opaque cross-origin response.
+  const signal = new Image()
+  const limit = setTimeout(() => finish(false), 90000)
+  function finish(ok) {
+    signal.onload = signal.onerror = null
+    timers.forEach(clearTimeout)
+    clearTimeout(limit)
+    rune.pause()
+    if (!ok) {
+      busy = false
+      statusText.textContent = 'INGEN SIGNAL'
+      line.textContent = '”Hallå, kontrollrummet?”'
+      action.textContent = 'Försök igen →'
+      hint.innerHTML = 'Kontrollera nätet eller <a href="' + studio + '">öppna studion direkt</a>.'
+      return
+    }
+    const enter = () => location.replace(studio)
+    if (performance.now() - started < 3000 || reduced.matches || document.hidden) return enter()
+    statusText.textContent = 'SIGNAL KLAR'
+    hint.textContent = 'Studion är redo. Du kan hoppa över nedräkningen.'
+    line.textContent = '”Tystnad, tack. Jag också.”'
+    count.textContent = '3'
+    setTimeout(() => count.textContent = '2', 1000)
+    setTimeout(() => count.textContent = '1', 2000)
+    setTimeout(enter, 3000)
+  }
+  signal.onload = () => finish(signal.naturalWidth > 0)
+  signal.onerror = () => finish(false)
+  signal.src = studio + '01.svg?signal=' + Date.now()
+}
+action.addEventListener('click', event => {
+  if (busy || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  wake()
+})
+</script>
+</html>
