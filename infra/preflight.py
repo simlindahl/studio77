@@ -1,4 +1,4 @@
-"""Refuse activation without a dedicated empty resource group and a current budget."""
+"""Check the approved budget and distinguish installation from an idle update."""
 from datetime import datetime, timezone
 import os
 import json
@@ -8,6 +8,10 @@ import subprocess
 def validate(resources, budget, now, amount, currency):
     if resources:
         raise ValueError("Resource group must be empty. Never replace a running show.")
+    validate_budget(budget, now, amount, currency)
+
+
+def validate_budget(budget, now, amount, currency):
     p = budget["properties"]
     if (p["amount"] != amount or len(currency) != 3 or not currency.isalpha()
             or (p.get("currentSpend") or {}).get("unit") != currency):
@@ -34,6 +38,12 @@ if __name__ == "__main__":
     scope = target["id"]
     budget = az("rest", "--url", "https://management.azure.com" + scope +
                 "/providers/Microsoft.Consumption/budgets/studio77?api-version=2024-08-01")
-    validate(az("resource", "list", "-g", group), budget, datetime.now(timezone.utc).date().isoformat(),
-             float(os.environ["BETA_AMOUNT"]), os.environ["BETA_CURRENCY"])
-    print("Empty resource group and active budget checked. Charges are not capped.")
+    args = (budget, datetime.now(timezone.utc).date().isoformat(),
+            float(os.environ["BETA_AMOUNT"]), os.environ["BETA_CURRENCY"])
+    if os.environ.get("OPERATION") == "update":
+        validate_budget(*args)
+        if budget["properties"]["currentSpend"]["amount"] >= args[2]:
+            raise ValueError("Monthly budget already reached")
+    else:
+        validate(az("resource", "list", "-g", group), *args)
+    print("Preflight passed. Charges are not capped.")
