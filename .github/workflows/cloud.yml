@@ -27,6 +27,7 @@ jobs:
           "$RUNNER_TEMP/bicep" build infra/main.bicep --outfile "$RUNNER_TEMP/azure.json"
           python infra/check.py "$RUNNER_TEMP/azure.json"
           python infra/test_preflight.py
+          python tests/test_cloud_media.py
       - name: Bygg och prova Docker utan publicering
         run: |
           python -m pip install -r tests/requirements.txt
