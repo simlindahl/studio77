@@ -76,6 +76,10 @@ else
     {
         <audio id="prize" preload="auto" src="pris.mp3"></audio>
         <div id="monitor"></div>
+        <div id="continuity" aria-hidden="true">
+            <video muted loop playsinline preload="none" poster="vila.webp"></video>
+            <span>Rune Bildström</span>
+        </div>
     }
     <div class="@(state.Host || lobby || reveal || result || state.Phase == "interval" ? "stage" : "") @(party ? "party" : "") @(party && state.Players.Length > 4 && state.Phase != "welcome" ? "crowd" : "")">
     <section>

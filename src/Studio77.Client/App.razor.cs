@@ -119,7 +119,8 @@ public partial class App : IAsyncDisposable
         if (directed == scene) return;
         directed = scene;
         await JS.InvokeVoidAsync("studio.direct", host.Phase, host.Number, muted, host.Reaction,
-            LocalDeadline(host), host.QuestionSeconds, host.ActNumber, host.QuestionId);
+            LocalDeadline(host), host.QuestionSeconds, host.ActNumber, host.QuestionId,
+            host.Phase == "reveal" ? host.Players.Count(p => p.Award is > 0) : 0);
     }
 
     private async Task ToggleSound()
