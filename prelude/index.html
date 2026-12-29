@@ -12,6 +12,7 @@ main{width:min(1400px,152svh,100%);background:linear-gradient(140deg,#332331,#16
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 4%;font:bold clamp(10px,1.3vw,14px) Arial;letter-spacing:.15em}
 header{border-bottom:1px solid #fac98245}footer{border-top:1px solid #fac98245;color:#e2c497}
 header span:first-child:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff763d;box-shadow:0 0 10px #ff5c21;margin-right:.8em}
+@media(prefers-reduced-motion:no-preference){main.active #status:before{box-shadow:0 0 var(--halo,10px) 2px #ff5c21;transition:box-shadow .14s}}
 section{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:5%;padding:5%}
 figure{margin:0;position:relative;overflow:hidden;aspect-ratio:640/540;border-radius:15% / 18%;background:#170d15 url(vila.webp) center/cover;box-shadow:0 0 0 5px #100b10,0 0 0 7px #a36a38,0 18px 30px #0007}
 video{width:100%;height:100%;object-fit:cover}
@@ -48,7 +49,11 @@ button{color:inherit;background:#211b28;border:1px solid #ac845f;border-radius:2
 button:hover{border-color:var(--cream)}
 button:focus-visible{outline:3px solid white;outline-offset:3px}
 #panel{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-#mute{border:0;background:none;color:var(--gold);padding:3px 4px;min-height:36px}
+#mute{font-size:clamp(12px,1.3vw,15px);white-space:nowrap;min-height:32px;margin:-8px 0;padding:5px 12px;color:var(--gold)}
+#mute[aria-pressed=true]{color:var(--cream)}
+#vu{display:flex;align-items:center;gap:6px;width:42%;font:11px monospace;color:#e2c497}
+#vu i{position:relative;flex:1;height:12px;background:linear-gradient(90deg,#7bdfce 61%,#ffda81 61% 83%,#ff7b51 83%);mask:repeating-linear-gradient(90deg,black 0 4%,transparent 4% 5%)}
+#vu i:after{content:"";position:absolute;inset:0;background:#100e18df;transform:scaleX(var(--unlit,1));transform-origin:right}
 #console{border:1px solid #845c44;padding:12px;background:#100e18;border-radius:18px;margin:12px 0 16px}
 #display{min-height:36px;display:flex;align-items:center;justify-content:space-between;font:bold 13px Arial;color:#ffcf80;letter-spacing:.11em}
 #keys{display:flex;gap:10px;margin:10px 0}
@@ -95,7 +100,7 @@ article b{display:none}#hint{font-size:12px}
 }
 </style>
 <main>
-<header><span id="status" role="status">KONTROLLRUMMET</span><span class="bars"></span><span>KANAL 77</span></header>
+<header><span id="status" role="status">KONTROLLRUMMET</span><span class="bars"></span><span id="channel">KANAL 77</span><button hidden id="mute" aria-pressed="false">Ljud på</button></header>
 <section>
 <figure><video muted playsinline poster="vila.webp" preload="none" aria-hidden="true"></video><div id="caption"><span id="words"></span></div><span id="count" aria-hidden="true"></span></figure>
 <article>
@@ -103,7 +108,7 @@ article b{display:none}#hint{font-size:12px}
 <h1>STUDIO <i>77</i></h1>
 <p id="line">”Ni står för svaren. Jag står för mustaschen.”</p>
 <div id="console" hidden>
-<div id="display"><span id="level">LAMPPROV</span><button id="mute" aria-pressed="false">Ljud på</button></div>
+<div id="display"><span id="level">LAMPPROV</span><span id="vu" aria-hidden="true">VU<i></i></span></div>
 <div id="keys" aria-label="Härma lamporna"><button disabled>1</button><button disabled>2</button><button disabled>3</button></div>
 <div><span role="status" id="feedback">Ljudprov med Rune</span><button id="repeat">Hoppa över</button></div>
 </div>
@@ -136,10 +141,93 @@ const caption = $('words')
 let mode = 'idle', pattern = [], cursor = 0, pending = [], session = 0
 const later = (fn, delay) => pending.push(setTimeout(fn,delay))
 
+// Decode once per visit, after a gesture. The media clock keeps the loop
+// running independently of the lamp timers and the network probe.
+let mix, muted = false, fading = false, laterMeter
+function loadTrack(context, file) {
+  return fetch(file).then(r => {
+    if (!r.ok) throw new Error(file)
+    return r.arrayBuffer()
+  }).then(data => context.decodeAudioData(data)).catch(() => null)
+}
+function openMix() {
+  const context = new AudioContext()
+  const master = context.createGain(), music = context.createGain()
+  const meter = context.createAnalyser()
+  meter.fftSize = 1024
+  music.gain.value = master.gain.value = 0
+  music.connect(master)
+  master.connect(meter).connect(context.destination)
+  loadTrack(context, 'orkester.mp3').then(buffer => {
+    if (!buffer) return
+    const band = context.createBufferSource()
+    band.buffer = buffer
+    band.loop = true
+    band.connect(music)
+    band.start()
+  })
+  const audience = context.createGain()
+  audience.gain.value = 0
+  audience.connect(master)
+  loadTrack(context, 'publik.mp3').then(buffer => mix.applause = buffer)
+  return {context, master, music, audience, meter, samples:new Float32Array(meter.fftSize)}
+}
+function fader(param, target, time) {
+  const now = mix.context.currentTime
+  param.cancelScheduledValues(now)
+  param.setValueAtTime(param.value, now)
+  param.linearRampToValueAtTime(target, now + time)
+}
+function balance() {
+  if (!mix) return
+  // Keep the orchestra under Rune, then lift it as the sequence grows.
+  const bed = mode === 'sound' ? .105 : .31 + .025 * pattern.length
+  fader(mix.music.gain, bed, mode === 'sound' ? .09 : .45)
+  fader(mix.audience.gain, mode === 'won' ? .36 : 0, mode === 'won' ? .03 : .2)
+  fader(mix.master.gain, muted || fading || document.hidden ? 0 : 1, .035)
+}
+function startMusic() {
+  mute.hidden = false
+  $('channel').hidden = true
+  if (!muted && window.AudioContext) {
+    try {
+      mix ??= openMix()
+      mix.context.resume().catch(() => {})
+    } catch { /* Rune remains available without Web Audio. */ }
+  }
+  balance()
+}
+function cheer() {
+  if (!mix?.applause || muted || document.hidden) return
+  balance()
+  const sound = mix.context.createBufferSource()
+  sound.buffer = mix.applause
+  sound.connect(mix.audience)
+  sound.start()
+}
+function showMeter(current) {
+  if (current !== session) return
+  let energy = 0
+  if (mix && !muted && !reduced.matches) {
+    mix.meter.getFloatTimeDomainData(mix.samples)
+    for (const sample of mix.samples) energy += sample * sample
+    energy = Math.sqrt(energy / mix.samples.length)
+  }
+  const lit = Math.max(0, Math.min(20, Math.round(20 + 6 * Math.log10(energy * 6))))
+  $('vu').style.setProperty('--unlit', 1 - lit / 20)
+  statusText.style.setProperty('--halo', (6 + lit) + 'px')
+  laterMeter = setTimeout(() => showMeter(current), 70)
+}
+document.addEventListener('visibilitychange', balance)
+window.addEventListener('pagehide', () => {
+  if (mix) mix.context.suspend().catch(() => {})
+})
+
 function light(number) {
   keys.forEach((key,i) => key.classList.toggle('lit', i === number))
 }
 function resetPanel() {
+  clearTimeout(laterMeter)
   pending.forEach(clearTimeout)
   pending = []
   session++
@@ -163,6 +251,9 @@ function startPanel() {
   const current = session
   mode = 'sound'
   pattern = []
+  fading = false
+  startMusic()
+  showMeter(session)
   main.classList.add('active')
   mute.hidden = repeat.hidden = false
   deck.hidden = false
@@ -174,13 +265,15 @@ function startPanel() {
   repeat.textContent = 'Hoppa över'
   rune.hidden = false
   rune.src = 'kontroll.webm'
-  rune.muted = mute.getAttribute('aria-pressed') === 'true'
+  rune.muted = muted
   mute.textContent = rune.muted ? 'Ljud av' : 'Ljud på'
   rune.play().catch(() => {
     if (session !== current) return
     feedback.textContent = 'Starta ljudet ↗'
     mute.textContent = 'Spela ljud'
-    rune.muted = true
+    rune.muted = muted = true
+    mute.setAttribute('aria-pressed','true')
+    balance()
     rune.play().catch(() => {
       if (session === current) nextLevel()
     })
@@ -212,7 +305,8 @@ rune.onplaying = () => {
 rune.ontimeupdate = syncVoice
 rune.onended = () => { if (mode === 'sound') nextLevel() }
 mute.onclick = () => {
-  rune.muted = !rune.muted
+  rune.muted = muted = !muted
+  startMusic()
   mute.setAttribute('aria-pressed',String(rune.muted))
   mute.textContent = rune.muted ? 'Ljud av' : 'Ljud på'
   if (!rune.muted && mode === 'sound') rune.play().catch(() => { if (mode === 'sound') nextLevel() })
@@ -231,7 +325,8 @@ function demonstrate() {
   $('level').textContent = 'NIVÅ ' + (pattern.length-1) + ' / 5'
   feedback.textContent = 'Titta på lamporna'
   repeat.hidden = true
-  mute.hidden = true
+  balance()
+  showMeter(session)
   if (!busy) { preview.hidden = false; preview.textContent = 'Nytt ljudprov' }
   pattern.forEach((key,i) => {
     later(() => { light(key); feedback.textContent = 'Lampa ' + (key+1) }, 650+i*900)
@@ -255,6 +350,7 @@ function hit(i) {
     later(demonstrate,1100)
   } else if (++cursor === pattern.length) {
     mode = 'won'
+    cheer()
     feedback.textContent = cursor === 6 ? 'Alla fem! Bravo!' : 'Rätt! Bra jobbat.'
     repeat.textContent = cursor === 6 ? 'Spela igen' : 'Nästa nivå'
     later(() => light(-1),350)
@@ -274,6 +370,8 @@ let busy = false
 preview.hidden = false
 function wake() {
   busy = true
+  fading = false
+  startMusic()
   const started = performance.now()
   statusText.textContent = 'SÖKER SIGNAL'
   preview.hidden = true
@@ -291,6 +389,10 @@ function wake() {
     clearTimeout(limit)
     closePanel()
     if (!ok) {
+      fading = true
+      balance()
+      mute.hidden = true
+      $('channel').hidden = false
       busy = false
       statusText.textContent = 'INGEN SIGNAL'
       line.textContent = '”Hallå, kontrollrummet?”'
@@ -305,8 +407,13 @@ function wake() {
     hint.textContent = 'Studion är redo. Du kan hoppa över nedräkningen.'
     line.textContent = '”Tystnad, tack. Jag också.”'
     count.textContent = '3'
+    balance()
     setTimeout(() => count.textContent = '2', 1000)
-    setTimeout(() => count.textContent = '1', 2000)
+    setTimeout(() => {
+      count.textContent = '1'
+      fading = true
+      if (mix) fader(mix.master.gain, 0, .94)
+    }, 2000)
     setTimeout(enter, 3000)
   }
   signal.onload = () => finish(signal.naturalWidth > 0)

@@ -108,6 +108,15 @@ else
     }
     else if (state.Phase == "welcome")
     {
+        @if (state.Host)
+        {
+            <div class="ident" aria-hidden="true">
+                <div class="marquee">
+                    <span>STUDIO</span>
+                    <b>7</b><b>7</b>
+                </div>
+            </div>
+        }
         <small>KVÄLLENS VÄRD · RUNE</small>
         <h1>@(state.Host ? "Välkommen!" : "Titta på TV:n")</h1>
         <p>Först ut · @FirstRound(state)</p>

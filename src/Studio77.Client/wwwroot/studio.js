@@ -18,9 +18,149 @@ window.studio = (() => {
         ["vandning", { opening: "Ny ledare!", punchline: "Jag blinkade ju bara.", at: 1.91 }]
     ]);
 
+    // Unlock on the TV's create gesture. Joining from a phone never loads the band.
+    let band;
+    function unlockBand() {
+        if (!window.AudioContext) return;
+        try {
+            band ??= createBand(new AudioContext());
+            band.resume();
+        } catch { /* Optional score. Never block room creation or Rune's own player. */ }
+    }
+
+    function createBand(context) {
+        const master = context.createGain();
+        master.connect(context.destination);
+        const clips = new Map();
+        const voices = new Map();
+        let phase, observer, players = 0, entrance = false, entering = false;
+        const now = () => context.currentTime;
+
+        function stop(name, fade = .12) {
+            const voice = voices.get(name);
+            if (!voice) return;
+            voices.delete(name);
+            const { gain, node } = voice;
+            gain.cancelScheduledValues(now());
+            gain.setTargetAtTime(0, now(), fade / 5);
+            node.stop(now() + fade);
+        }
+
+        function play(name, volume, loop = false) {
+            if (document.hidden || muted || !clips.has(name) || context.state !== "running") return;
+            stop(name);
+            const node = context.createBufferSource();
+            const strip = context.createGain();
+            const gain = strip.gain;
+            const filter = context.createBiquadFilter();
+            filter.type = "lowpass";
+            filter.frequency.value = 18000;
+            filter.Q.value = -3;
+            node.buffer = clips.get(name);
+            node.loop = loop;
+            node.connect(filter).connect(strip).connect(master);
+            const voice = { node, gain, filter };
+            voices.set(name, voice);
+            gain.value = volume;
+            node.onended = () => {
+                if (voices.get(name) === voice) voices.delete(name);
+                node.disconnect();
+                filter.disconnect();
+                strip.disconnect();
+            };
+            node.start();
+            return voice;
+        }
+
+        // Open up the high end as people join. Keep one continuous musical clock.
+        function mix() {
+            if (phase !== "interval" && (phase !== "lobby" || entering)) return;
+            const bed = voices.get("orkester") || play("orkester", 0, true);
+            if (!bed) return;
+            const stage = phase === "interval" ? 1 : Math.min(players, 2);
+            bed.filter.frequency.setTargetAtTime([1800, 4800, 16000][stage], now(), .26);
+            bed.gain.setTargetAtTime(voices.has("vinjett") ? .035 : [.24, .30, .38][stage], now(), .20);
+        }
+
+        function attendance() {
+            const count = parseInt(document.getElementById("attendance")?.textContent, 10) || 0;
+            document.documentElement.dataset.studioPlayers = count;
+            if (players < 2 && count >= 2 && !entering) play("publik", .19);
+            players = count;
+            mix();
+        }
+
+        function live() {
+            master.gain.value = muted || document.hidden ? 0 : 1;
+            if (!master.gain.value) {
+                for (const name of voices.keys()) stop(name);
+                entrance = false;
+                return;
+            }
+            if (context.state !== "running") return;
+            if (phase === "lobby" && entrance && clips.has("vinjett")) {
+                entrance = false;
+                const fanfare = play("vinjett", .44);
+                if (fanfare) fanfare.node.addEventListener("ended", mix);
+            }
+            mix();
+        }
+
+        // No awaited downloads in the room or question paths.
+        for (const name of ["vinjett", "orkester", "publik"]) {
+            fetch(name + ".mp3").then(async response => {
+                if (!response.ok) return;
+                clips.set(name, await context.decodeAudioData(await response.arrayBuffer()));
+                live();
+            }).catch(() => {});
+        }
+
+        document.addEventListener("visibilitychange", live);
+        context.addEventListener("statechange", live);
+        return {
+            live,
+            resume() {
+                if (context.state !== "running") context.resume().catch(() => {});
+            },
+            start() {
+                entering = true;
+                entrance = false;
+                for (const name of voices.keys()) stop(name, .06);
+            },
+            scene(next) {
+                observer?.disconnect();
+                if (phase !== next) {
+                    for (const name of voices.keys()) stop(name, next === "intro" ? .02 : .14);
+                    phase = next;
+                }
+                entering = false;
+                if (phase === "lobby") {
+                    const status = document.getElementById("attendance");
+                    if (!status) return;
+                    entrance = true;
+                    // Player updates don't change Blazor's scene key.
+                    observer = new MutationObserver(attendance);
+                    observer.observe(status, { subtree: true, childList: true, characterData: true });
+                    attendance();
+                } else if (phase === "welcome") {
+                    // Rune's voice is mixed much lower than the music masters.
+                    play("vinjett", .045);
+                }
+                live();
+            },
+            afterLine(file) {
+                if (file === "rune.webm" && phase === "welcome")
+                    voices.get("vinjett")?.gain.setTargetAtTime(.38, now(), .09);
+                if (file === "tack.webm" && phase === "result") play("publik", .28);
+            }
+        };
+    }
+
     function mute(value) {
         muted = value;
         sound?.mute(value);
+        if (!value) band?.resume();
+        band?.live();
         if (currentAct === 2) window.studioIntro.mute(value);
         if (!value) sound?.unlock();
         document.querySelectorAll("#monitor video, #prize").forEach(media => media.muted = value);
@@ -44,7 +184,9 @@ window.studio = (() => {
             video.after(line);
             syncLine();
         }, { once: true });
-        video.onended = video.onerror = () => {
+        video.onended = video.onerror = event => {
+            // Hold Rune through the final brass hit. The next scene clears the monitor.
+            if (event?.type === "ended" && welcoming && video.classList.contains("greeting")) return;
             video.remove();
             line.remove();
         };
@@ -55,6 +197,7 @@ window.studio = (() => {
         video.className = kind;
         video.src = file;
         video.preload = "auto";
+        video.addEventListener("ended", () => band?.afterLine(file), { once: true });
         video.playsInline = true;
         video.muted = muted;
         video.setAttribute("aria-label", kind === "greeting" ? "Rune hälsar välkommen" : "Rune kommenterar");
@@ -66,18 +209,22 @@ window.studio = (() => {
 
     // Use the host's actual start click to unlock playback.
     document.addEventListener("click", event => {
+        if (event.target.closest("main .intro > button:enabled:not(.ghost)")) unlockBand();
         if (introId !== null && event.target.closest("#replay")) {
             window.studioIntro.play(introId, muted);
             return;
         }
         const nextAct = event.target.closest("#next-act:enabled");
         if (nextAct) {
+            band?.start();
             sound?.unlock();
             if (nextAct.dataset.act === "2") window.studioIntro.unlock();
             return;
         }
         if (!event.target.closest("#start:enabled")) return;
         started = true;
+        if (document.getElementById("attendance")) unlockBand();
+        band?.start();
         sound?.unlock();
         const prize = document.getElementById("prize");
         prize.muted = true;
@@ -102,6 +249,8 @@ window.studio = (() => {
     function direct(phase, number, silent, reaction, deadline, questionSeconds, actNumber = 0, questionId = null) {
         muted = silent;
         currentAct = actNumber;
+        document.documentElement.dataset.studioPhase = phase;
+        band?.scene(phase);
         if (introId !== null) window.studioIntro.stop();
         introId = phase === "intro" ? questionId : null;
         if (introId !== null) window.studioIntro.play(introId, muted);

@@ -62,6 +62,8 @@ jobs:
           python -m pip install -r tests/screens-requirements.txt
           python -m playwright install chromium --only-shell
           timeout 180 python -u tests/all_rounds.py
+      - name: Prova orkestern med verkliga ljudfiler
+        run: timeout 70 python -u tests/band.py
       - name: Håll mobilknappen stilla när menyn ansluter
         run: |
           (cd artifacts/show && exec dotnet Studio77.Server.dll --urls http://127.0.0.1:5188) &
