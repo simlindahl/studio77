@@ -35,3 +35,33 @@ for case in ("existing", "filter", "expired", "no_email", "disabled", "late", "f
         print("Rejected", case)
     else:
         raise AssertionError(case)
+
+from update import host, registry, update
+
+digest = "sha256:" + "1" * 64
+props = dict(configuration=dict(ingress=dict(fqdn=host), activeRevisionsMode="Single"),
+             provisioningState="Succeeded", latestReadyRevisionName="old", latestRevisionName="old",
+             template=dict(containers=[dict(name="studio77", image=registry + "sha256:" + "0"*64)],
+                           scale=dict(minReplicas=0, maxReplicas=1)))
+for case in ("idle", "busy", "revision", "host", "scale", "digest", "unknown"):
+    state = deepcopy(props)
+    writes = []
+    if case == "host":
+        state["configuration"]["ingress"]["fqdn"] = "other"
+    if case == "scale":
+        state["template"]["scale"]["minReplicas"] = 1
+
+    def fake(*args):
+        if args[0] == "show":
+            return {"properties": state}
+        if args[0] == "revision":
+            return [dict(name="other" if case == "revision" else "old", properties=dict(active=True))]
+        if args[0] == "replica":
+            return None if case == "unknown" else [1] if case == "busy" else []
+        writes.append(args)
+
+    try:
+        update("bad" if case == "digest" else digest, fake)
+    except ValueError:
+        assert case != "idle"
+    assert writes == ([("update", "--image", registry + digest)] if case == "idle" else [])
