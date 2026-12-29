@@ -20,6 +20,7 @@ try {
     if ($revision -notmatch '^[0-9a-f]{40}$') { throw 'Okänd Git-version.' }
     Set-Content artifacts/show/VERSION.txt -Value $revision -Encoding ascii
     Copy-Item media/pris.mp3, media/final.mp3, media/tick.mp3, media/facit.mp3 artifacts/show/wwwroot
+    Copy-Item media/orkester.mp3, media/vinjett.mp3, media/publik.mp3 artifacts/show/wwwroot
 }
 finally {
     Pop-Location

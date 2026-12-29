@@ -6,6 +6,8 @@ on:
     paths:
       - prelude/**
       - labs/vila.webp
+      - media/orkester.mp3
+      - media/publik.mp3
       - .github/workflows/prelude.yml
   workflow_dispatch:
 permissions:
@@ -25,7 +27,7 @@ jobs:
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           mkdir -p artifacts/pages
-          cp prelude/index.html prelude/kontroll.webm labs/vila.webp artifacts/pages/
+          cp prelude/index.html prelude/kontroll.webm labs/vila.webp media/orkester.mp3 media/publik.mp3 artifacts/pages/
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:

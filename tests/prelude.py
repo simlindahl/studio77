@@ -8,6 +8,7 @@ html = (root / "prelude/index.html").read_text()
 studio = html.split('id="action" href="')[1].split('"')[0]
 start = 'https://simlindahl.github.io/studio77/'
 assets = {'':root/'prelude/index.html','vila.webp':root/'labs/vila.webp','kontroll.webm':root/'prelude/kontroll.webm'}
+assets.update({name:root/"media"/name for name in ("orkester.mp3","publik.mp3")})
 out = root/'artifacts/prelude'
 out.mkdir(parents=True, exist_ok=True)
 

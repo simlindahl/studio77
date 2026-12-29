@@ -9,6 +9,7 @@ MEDIA = (
     "rune.webm", "bulle.webm", "klipp.webm", "tack.webm",
     "jubel.webm", "lika.webm", "vandning.webm",
     "pris.mp3", "final.mp3", "tick.mp3", "facit.mp3",
+    "orkester.mp3", "vinjett.mp3", "publik.mp3",
 )
 EXCLUDED = {
     ".git", ".github", ".ssh", ".vs", "tests", "obj", "testresults", ".vscode",
