@@ -40,7 +40,7 @@ jobs:
           pid=$!
           trap 'kill "$pid"' EXIT
           curl --retry 8 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:5187/ -o /dev/null
-          for file in {01..10}.svg jubel.webm lika.webm vandning.webm rune.webm bulle.webm klipp.webm tack.webm studio.js sound.js pris.mp3 final.mp3 tick.mp3 facit.mp3; do
+          for file in {01..10}.svg jubel.webm lika.webm vandning.webm retur.webm rune.webm bulle.webm klipp.webm tack.webm studio.js sound.js pris.mp3 final.mp3 tick.mp3 facit.mp3; do
             curl -fsS "http://127.0.0.1:5187/$file" -o /dev/null
           done
           timeout 60 python ../../tests/live.py ws://127.0.0.1:5187/show
@@ -64,6 +64,8 @@ jobs:
           timeout 180 python -u tests/all_rounds.py
       - name: Prova orkestern med verkliga ljudfiler
         run: timeout 70 python -u tests/band.py
+      - name: Kontrollera Runes återkomst och textning
+        run: timeout 35 python -u tests/caption_clock.py
       - name: Håll mobilknappen stilla när menyn ansluter
         run: |
           (cd artifacts/show && exec dotnet Studio77.Server.dll --urls http://127.0.0.1:5188) &

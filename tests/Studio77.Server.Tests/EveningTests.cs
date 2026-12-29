@@ -29,6 +29,29 @@ public class EveningTests
     }
 
     [Fact]
+    public void ComebackRequiresALostLeadAndIsRememberedOnlyInThisRoom()
+    {
+        var a = Guid.NewGuid();
+        var b = Guid.NewGuid();
+        var director = new ReactionDirector();
+        string? Reveal(int n, Guid leader) =>
+            director.Evening(4, n, false, QuestionKind.Risk, [leader], 4, true, false);
+
+        Assert.Null(Reveal(1, a));
+        Assert.Equal("vandning", Reveal(2, b));
+        Assert.Null(Reveal(3, b));
+        Assert.Null(Reveal(4, b));
+        Assert.Equal("retur", Reveal(5, a));
+        Assert.Null(Reveal(6, a));
+        Assert.Null(Reveal(7, a));
+        Assert.Null(Reveal(8, b));
+
+        var other = new ReactionDirector();
+        Assert.Null(other.Evening(4, 1, false, QuestionKind.Risk, [b], 4, true, false));
+        Assert.Equal("vandning", other.Evening(4, 2, false, QuestionKind.Risk, [a], 4, true, false));
+    }
+
+    [Fact]
     public void Once()
     {
         var director = new ReactionDirector();

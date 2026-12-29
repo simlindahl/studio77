@@ -7,6 +7,7 @@ namespace Studio77.Server;
 internal sealed class ReactionDirector
 {
     private readonly HashSet<string> _played = [];
+    private readonly HashSet<Guid> _pastLeaders = [];
     private Guid? _lastSoleLeader;
     private int _nextAllowed = 1;
 
@@ -18,6 +19,8 @@ internal sealed class ReactionDirector
         _round++;
         var previous = _lastSoleLeader;
         _lastSoleLeader = leaders.Count == 1 ? leaders[0] : null;
+        // Keep the room's history even when this reveal has no time for a line.
+        var returning = _lastSoleLeader is Guid leader && !_pastLeaders.Add(leader);
         if (last || _round < _nextAllowed) return null;
 
         var cue = kind switch
@@ -27,7 +30,7 @@ internal sealed class ReactionDirector
             QuestionKind.Timeline when act == 2 && number == 13 => "bulle",
             QuestionKind.Bluff when act == 3 && number == 3 => "klipp",
             _ when act == 4 && previous.HasValue && _lastSoleLeader.HasValue &&
-                previous != _lastSoleLeader => "vandning",
+                previous != _lastSoleLeader => returning ? "retur" : "vandning",
             _ => null
         };
         if (cue is null || !_played.Add(cue)) return null;

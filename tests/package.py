@@ -7,7 +7,7 @@ from pathlib import Path
 
 MEDIA = (
     "rune.webm", "bulle.webm", "klipp.webm", "tack.webm",
-    "jubel.webm", "lika.webm", "vandning.webm",
+    "jubel.webm", "lika.webm", "vandning.webm", "retur.webm",
     "pris.mp3", "final.mp3", "tick.mp3", "facit.mp3",
     "orkester.mp3", "vinjett.mp3", "publik.mp3",
 )
