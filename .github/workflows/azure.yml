@@ -42,7 +42,10 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$tag"
   deploy:
-    if: github.ref == 'refs/heads/main' && contains(fromJSON('["deploy","update"]'), inputs.operation) && inputs.confirm == 'GODKÄNN KOSTNAD' && vars.STUDIO77_AZURE_ENABLED == 'true'
+    if: >-
+      github.ref == 'refs/heads/main' && inputs.confirm == 'GODKÄNN KOSTNAD' &&
+      (inputs.operation == 'update' ||
+      (inputs.operation == 'deploy' && vars.STUDIO77_AZURE_ENABLED == 'true'))
     runs-on: ubuntu-latest
     outputs:
       url: ${{ steps.release.outputs.url }}
@@ -82,8 +85,10 @@ jobs:
           python infra/preflight.py
           if [[ "$OPERATION" == update ]]; then
             url=$(python infra/update.py)
-          else
+          elif [[ "$OPERATION" == deploy ]]; then
             url=$(az deployment group create --resource-group rg-studio77-beta --template-file "$RUNNER_TEMP/azure.json" --parameters digest="$DIGEST" --query properties.outputs.url.value -o tsv)
+          else
+            exit 1
           fi
           [[ "$url" =~ ^https://[a-z0-9.-]+\.azurecontainerapps\.io$ ]]
           actual=$(az resource show -g rg-studio77-beta --resource-type Microsoft.App/containerApps -n studio77-beta --api-version 2025-01-01 --query 'properties.template.containers[0].image' -o tsv)
