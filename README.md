@@ -14,7 +14,7 @@ Premium Labs [XVI · Tempo](docs/lab-16.md) · [XVII · Balans](docs/lab-17.md) 
 
 [Sändningsklart](docs/sandningsklart.md) är en tio minuter lång pilot. Välj **Skapa spel** för resan genom fem städer eller **Spela extranumret** för tolv nya frågor med föremål från 70-talet. Kör testerna med .NET 10 och `dotnet test tests/Studio77.Domain.Tests -c Release`.
 
-Spelrummet körs i ASP.NET Core med SignalR. Servern ordnar inkommande svar per rum och avgör tiden. Blazor WebAssembly visar kontrollerna och ett förinspelat klipp från Three.js visar Rune. Prova först med två mobiler, inklusive ett avbrott efter bekräftat svar.
+Spelrummet körs i ASP.NET Core med SignalR. Servern ordnar inkommande svar per rum och avgör tiden. Blazor WebAssembly visar kontrollerna och Rune medverkar i förinspelade bredbildsklipp från Blender och Cycles (640 × 360, 24 bilder/s). Prova först med två mobiler, inklusive ett avbrott efter bekräftat svar.
 
 ## Repetera akterna
 

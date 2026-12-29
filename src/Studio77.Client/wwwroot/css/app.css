@@ -49,9 +49,9 @@ aside { padding:1.25rem; border-radius:1rem; background:#071622bb; box-shadow:in
 }
 #sound[aria-pressed=true] { color: #fff1d2; background: #723529 }
 #monitor { display: none }
-#monitor video { display: block; width: 100%; height: 100%; object-fit: cover }
+#monitor video { display: block; width: 100%; height: 100%; object-fit: contain }
 #monitor:has(.reaction, .subtitle) {
-  grid-template-rows: minmax(0, 1fr) 16%;
+  grid-template-rows: minmax(0, 1fr) 18%;
   grid-template-columns: minmax(0, 1fr);
   background: #0b1521;
 }
@@ -173,9 +173,9 @@ aside { padding:1.25rem; border-radius:1rem; background:#071622bb; box-shadow:in
     justify-self: center;
     width: min(48svh, 100%);
     max-height: none;
-    aspect-ratio: 640/540;
+    aspect-ratio: 16/11;
     border: .13rem solid #f2bf75;
-    border-radius: 12% / 15%;
+    border-radius: 7% / 10%;
     box-shadow: 0 0 0 .24rem #2d170e, 0 0 0 .33rem #926f48, 0 .6rem 1.4rem #0009;
   }
   main:has(#monitor) aside,
@@ -572,10 +572,10 @@ main:has(.ident) #monitor {
   justify-self: center;
   overflow: hidden;
   width: min(100%, 70svh);
-  aspect-ratio: 640/540;
+  aspect-ratio: 16/11;
   background-color: #141322;
   border: .13rem solid #f2bf75;
-  border-radius: 12% / 15%;
+  border-radius: 7% / 10%;
   box-shadow: 0 0 0 .24rem #2d170e, 0 0 0 .33rem #926f48, 0 .6rem 1.4rem #0009;
 }
 main:has(.ident) #monitor .subtitle { font-size: min(3.2vw, 3.65svh) }

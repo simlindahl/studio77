@@ -10,12 +10,12 @@
 body{margin:0;min-height:100svh;display:grid;place-items:center;padding:clamp(12px,4vmin,54px);background:radial-gradient(ellipse at 48% 42%,#9e4e27aa,transparent 74%),repeating-linear-gradient(94deg,#1d090c40 0 1px,transparent 2px 6px),repeating-linear-gradient(90deg,#271315,#4b2117 4%,#321712 8%,#160c0c 8.3%)}
 main{width:min(1400px,152svh,100%);background:linear-gradient(140deg,#332331,#16141f 65%);border:1px solid #e8ad61;border-radius:26px;box-shadow:0 0 0 6px #241211,0 0 0 7px #96552c,0 20px 60px #080305bc;overflow:hidden}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 4%;font:bold clamp(10px,1.3vw,14px) Arial;letter-spacing:.15em}
-header{border-bottom:1px solid #fac98245}footer{border-top:1px solid #fac98245;color:#e2c497}
+header{border-bottom:1px solid #fac98245}footer{text-align:center;border-top:1px solid #fac98245;color:#e2c497}
 header span:first-child:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:#ff763d;box-shadow:0 0 10px #ff5c21;margin-right:.8em}
 @media(prefers-reduced-motion:no-preference){main.active #status:before{box-shadow:0 0 var(--halo,10px) 2px #ff5c21;transition:box-shadow .14s}}
 section{display:grid;grid-template-columns:1.04fr 1fr;align-items:center;gap:5%;padding:5%}
-figure{margin:0;position:relative;overflow:hidden;aspect-ratio:640/540;border-radius:15% / 18%;background:#170d15 url(vila.webp) center/cover;box-shadow:0 0 0 5px #100b10,0 0 0 7px #a36a38,0 18px 30px #0007}
-video{width:100%;height:100%;object-fit:cover}
+figure{margin:0;position:relative;overflow:hidden;aspect-ratio:16/9;border-radius:7% / 11%;background:#170d15 url(vila.webp) center/cover;box-shadow:0 0 0 5px #100b10,0 0 0 7px #a36a38,0 18px 30px #0007}
+video{width:100%;height:100%;object-fit:contain}
 figure:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#10081414 0 1px,transparent 1px 4px);box-shadow:inset 0 0 36px #160913aa;border-radius:inherit}
 article{min-width:0}
 b{color:var(--gold);letter-spacing:.18em;font-size:clamp(11px,1.2vw,15px)}
@@ -118,7 +118,7 @@ article b{display:none}#hint{font-size:12px}
 <span id="hint">Öppna på stor skärm. Spelarna ansluter med mobilen via QR-kod.</span>
 </article>
 </section>
-<footer><span>4 AKTER × 15 MIN</span><span>2–16 SPELARE</span></footer>
+<footer><span>4 AKTER × 15 MIN</span><a href="studio.webm">Rune i studion · 18 s</a><span>2–16 SPELARE</span></footer>
 </main>
 <script>
 const action = document.querySelector('#action')

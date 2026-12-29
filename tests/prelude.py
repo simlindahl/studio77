@@ -169,7 +169,7 @@ with sync_playwright() as pw:
     for i,words in enumerate(['Ljudprov','Sjuttiosju','Hörde','Inte jag','Nu är','Härma']):
         p.wait_for_function('t => document.querySelector("video").currentTime >= t',arg=2*i+.8,timeout=5000)
         assert words in p.locator('#words').inner_text(), (words,p.locator('#words').inner_text())
-        assert p.locator('video').evaluate('v => v.videoWidth === 640 && !v.muted && !v.paused')
+        assert p.locator('video').evaluate('v => v.videoWidth === 640 && v.videoHeight === 360 && !v.muted && !v.paused')
         p.screenshot(path=out/f'cue-{i}.png')
     p.wait_for_function('document.querySelector("video").ended',timeout=4000)
     assert p.evaluate('flashes.slice(0,2)') == ['1','2']
