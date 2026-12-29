@@ -59,3 +59,9 @@ Jämför Azure-mätvärden och kostnadsutfall när dessa finns. Vid 0,25 vCPU oc
 | 10 | En budget som bara existerar räcker inte. | Första kontrollen accepterade fel belopp. Skärpt kontroll godkände en giltig testbudget och avvisade tio felvarianter inklusive fel valuta och befintliga resurser. Beloppet 50 i testdata är ett exempel. |
 
 Om Azure ännu inte rapporterar valutan för en ny budget behöver ägaren invänta uppdaterade uppgifter. En separat kravgranskning och en oberoende QA-granskning fann inga hinder för den förberedande PR:n. Godkännande av kostnad, Azure-proven XXI-07–09 och publiktest återstår.
+
+### Kontroll efter revisionsbyte
+
+En frisk instans kan fortfarande svara med den tidigare versionens filer under ett byte. Jobbet `verify` körs efter en lyckad driftsättning. Det väntar på hälsosvar och jämför därefter alla publika spelklipp, ljudfiler och JavaScript-filer med arbetskopian i en sammanhängande kontroll. Vid nätfel eller avvikande innehåll börjar kontrollen om från första filen. Efter högst åtta försök blir jobbet rött. Först när allt stämmer öppnar testet ett rum och ansluter en spelare via QR-koden.
+
+För att upprepa kontrollen utan att byta image, välj **Studio 77 Azure beta** på main, `verify` och `VERIFIERA`. Det kräver ingen Azure-inloggning eller aktiveringsvariabel. Det kan väcka appen och medföra vanlig driftkostnad. Använd när filerna på main motsvarar publicerad version. En grön separat kontroll intygar filinnehåll och anslutning. Den jämför inte containerns digest och ersätter inte en hel spelomgång.

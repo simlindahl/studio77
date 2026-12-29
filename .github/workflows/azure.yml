@@ -5,12 +5,12 @@ on:
       operation:
         type: choice
         required: true
-        options: [image, deploy, update]
-        description: "image publicerar till GHCR. deploy skapar Azure-resurser. update byter image vid vila."
+        options: [image, deploy, update, verify]
+        description: "image publicerar till GHCR. deploy skapar Azure-resurser. update byter image vid vila. verify testar befintlig drift."
       confirm:
         required: true
         type: string
-        description: "Skriv PUBLICERA eller GODKÄNN KOSTNAD"
+        description: "Skriv PUBLICERA, GODKÄNN KOSTNAD eller VERIFIERA"
 permissions:
   contents: read
 concurrency:
@@ -44,6 +44,8 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main' && contains(fromJSON('["deploy","update"]'), inputs.operation) && inputs.confirm == 'GODKÄNN KOSTNAD' && vars.STUDIO77_AZURE_ENABLED == 'true'
     runs-on: ubuntu-latest
+    outputs:
+      url: ${{ steps.release.outputs.url }}
     timeout-minutes: 25
     environment: studio77-beta
     permissions:
@@ -64,14 +66,13 @@ jobs:
           echo "DIGEST=$digest" >> "$GITHUB_ENV"
           az bicep build --file infra/main.bicep --outfile "$RUNNER_TEMP/azure.json"
           python infra/check.py "$RUNNER_TEMP/azure.json"
-          python -m pip install -r tests/screens-requirements.txt
-          python -m playwright install chromium --only-shell
       - uses: azure/login@514eba5804f0f7e4d1ff10eb33856fe14bc5f3f2 # v2
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Kontrollera budget och vald åtgärd
+        id: release
         env:
           OPERATION: ${{ inputs.operation }}
           BETA_LOCATION: ${{ vars.BETA_LOCATION }}
@@ -87,14 +88,35 @@ jobs:
           [[ "$url" =~ ^https://[a-z0-9.-]+\.azurecontainerapps\.io$ ]]
           actual=$(az resource show -g rg-studio77-beta --resource-type Microsoft.App/containerApps -n studio77-beta --api-version 2025-01-01 --query 'properties.template.containers[0].image' -o tsv)
           test "$actual" = "ghcr.io/simlindahl/studio77@$DIGEST"
-          echo "STUDIO_TEST_URL=$url" >> "$GITHUB_ENV"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "$url" >> "$GITHUB_STEP_SUMMARY"
-      - name: Kontrollera HTTPS, QR och WSS
+
+  verify:
+    needs: deploy
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (needs.deploy.result == 'success' ||
+      (inputs.operation == 'verify' && inputs.confirm == 'VERIFIERA'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install -r tests/screens-requirements.txt
+          python -m playwright install chromium --only-shell
+      - name: Kontrollera HTTPS, publicerade filer, QR och WSS
+        env:
+          RELEASE_URL: ${{ needs.deploy.outputs.url }}
         run: |
+          if [[ "${{ inputs.operation }}" == verify ]]; then
+            export STUDIO_TEST_URL="https://$(python -c 'from infra.update import host; print(host)')"
+          else
+            export STUDIO_TEST_URL="${RELEASE_URL:?Missing deployment URL}"
+          fi
           start=$(date +%s%3N)
           curl -fsS --retry 8 --retry-all-errors --max-time 30 "$STUDIO_TEST_URL/healthz" -o /dev/null
           echo "Första hälsokontroll inklusive eventuella omförsök $(( $(date +%s%3N) - start )) ms"
+          python tests/cloud_media.py
           python tests/cloud_https.py
-          for clip in media/*.webm; do
-            curl -fsS "$STUDIO_TEST_URL/${clip##*/}" | cmp - "$clip"
-          done
