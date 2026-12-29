@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 MEDIA = (
+    "vila.webp", "vila.webm", "blick.webm", "nick.webm", "blink.webm",
     "rune.webm", "bulle.webm", "klipp.webm", "tack.webm",
     "jubel.webm", "lika.webm", "vandning.webm", "retur.webm",
     "pris.mp3", "final.mp3", "tick.mp3", "facit.mp3",

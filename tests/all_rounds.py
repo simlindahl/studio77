@@ -76,6 +76,10 @@ def play(server, pw):
     tv.goto(url)
     click(tv, "Spela hela kvällen")
     tv.locator(".qr").wait_for()
+    tv.wait_for_function("""() => {
+        const idle = document.querySelector('#continuity video');
+        return idle?.muted && idle.currentTime > 0;
+    }""")
     code = tv.locator("main h1").inner_text()
     for phone, name in [(a, "Ada"), (b, "Bo")]:
         phone.goto(url + "/?rum=" + code)
@@ -111,6 +115,7 @@ def play(server, pw):
         for n, (item, segment) in enumerate(zip(questions, timing, strict=True), 1):
             kind, key = segment["id"], item["answer"]
             expect(tv.locator(".cue small")).to_have_text(f"FRÅGA {n} / {len(questions)}")
+            expect(tv.locator("#continuity")).to_be_visible()
             if kind == "five":
                 expect(tv.locator(".memory")).to_have_text(item["memory"])
                 advance(elapsed + (10 if n == 1 else 5))
@@ -169,7 +174,7 @@ def play(server, pw):
                 expect(tv.locator("#monitor video")).to_have_attribute("src", clip + ".webm")
                 expect(tv.locator("#monitor .subtitle")).to_have_text(line)
                 for phone in (a, b):
-                    expect(phone.locator("#monitor")).to_have_count(0)
+                    expect(phone.locator("#monitor, #continuity")).to_have_count(0)
                 tv.screenshot(path=out / f"{clip}.png")
                 print("Rune", clip, line)
             if n == 1 or n == len(questions):

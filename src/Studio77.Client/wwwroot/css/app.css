@@ -667,3 +667,67 @@ main:has(.ident) p { margin: .4em auto }
   19% { transform: scale(1.075) }
   53% { transform: scale(.99) }
 }
+
+/* Same aperture for spoken takes and silent close-ups. */
+#continuity { display:none }
+@media (min-width:960px) and (min-height:540px) {
+  main:has(#continuity) { --camera:52svh }
+  main:has(#continuity):has(.ident) { --camera:70svh }
+  main:has(#continuity):has(.crowd) {
+    --camera:39svh;
+    grid-template-areas:"join rune" "join guests";
+  }
+  #continuity, main:has(#continuity) #monitor {
+    display:grid;
+    grid-area:rune;
+    grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr) 18%;
+    width:min(var(--camera),100%);
+    aspect-ratio:16/11;
+    justify-self:center;
+    place-items:center;
+    overflow:hidden;
+    border:.13rem solid #f2bf75;
+    border-radius:7% / 10%;
+    background:#101421;
+  }
+  #continuity {
+    isolation:isolate;
+    box-shadow:0 0 0 .24rem #2d170e,0 0 0 .33rem #926f48,0 .6rem 1.4rem #0009;
+  }
+  #continuity video {
+    grid-area:1/1; width:100%; height:100%; min-height:0;
+    object-fit:contain; pointer-events:none;
+  }
+  #continuity span {
+    grid-area:2/1;
+    display:flex; align-items:center; justify-content:center;
+    width:100%; height:100%; gap:.75em;
+    background:linear-gradient(90deg,#231923,#492224,#231923);
+    border-top:1px solid #d59853;
+    color:#ffdfaa; text-transform:uppercase;
+    letter-spacing:.18em; font:bold min(1.75svh,1.3vw) Arial,sans-serif;
+  }
+  #continuity span::before, #continuity span::after {
+    content:""; width:12%; height:1px; background:#dda15e;
+  }
+  main:has(#continuity) #monitor {
+    z-index:1; opacity:0; pointer-events:none; box-shadow:none;
+  }
+  #continuity video + video { opacity:0 }
+  main:has(#continuity) #monitor:has(video.live), #continuity video.live { opacity:1 }
+  main:has(.crowd) #monitor :is(.reaction,.subtitle) { font-size:2.25svh }
+  main:has(#continuity) .crowd aside {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:.8em;
+  }
+  main:has(#continuity) .crowd aside small { grid-column:1/-1 }
+  main:has(#continuity) .crowd .player { min-width:0; gap:.28em; font-size:clamp(12px,1.72svh,21px) }
+  @media (prefers-reduced-motion:no-preference) {
+    main:has(#continuity) #monitor, #continuity video + video { transition:opacity .18s ease }
+    #continuity { transition:box-shadow .45s }
+    :root[data-studio-phase="reveal"] #continuity,
+    :root[data-studio-phase="result"] #continuity {
+      box-shadow:0 0 0 .25rem #472111,0 0 0 .35rem #ffd289,0 0 3rem #ff922b88;
+    }
+  }
+}

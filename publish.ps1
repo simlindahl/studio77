@@ -12,6 +12,7 @@ try {
     dotnet publish src/Studio77.Client -p:CompressionEnabled=false -c Release -o artifacts/client
     New-Item -ItemType Directory -Force artifacts/show/wwwroot | Out-Null
     Copy-Item artifacts/client/wwwroot/* artifacts/show/wwwroot -Recurse -Force
+    Copy-Item media/vila.webp, media/vila.webm, media/blick.webm, media/nick.webm, media/blink.webm artifacts/show/wwwroot
     Copy-Item media/rune.webm, media/bulle.webm, media/klipp.webm, media/tack.webm artifacts/show/wwwroot
     Copy-Item media/jubel.webm, media/lika.webm, media/vandning.webm, media/retur.webm artifacts/show/wwwroot
     Copy-Item packaging/start.ps1 artifacts/show/start.ps1

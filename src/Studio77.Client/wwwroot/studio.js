@@ -167,6 +167,72 @@ window.studio = (() => {
         document.querySelectorAll("#monitor video, #prize").forEach(media => media.muted = value);
     }
 
+    // The muted wide shot stays behind speech. No timers drive the game clock.
+    function floorDirector(stage) {
+        const idle = stage.querySelector("video");
+        idle.muted = true;
+        const motion = matchMedia("(prefers-reduced-motion: reduce)");
+        let insert, timer, visible;
+        const lifecycle = new AbortController();
+        const signal = lifecycle.signal;
+
+        function reset() {
+            clearTimeout(timer);
+            if (!insert) return;
+            insert.pause();
+            insert.remove();
+            insert = null;
+        }
+
+        function resume() {
+            visible = !!stage.offsetWidth && !document.hidden && !motion.matches;
+            if (!stage.isConnected) {
+                resize.disconnect();
+                lifecycle.abort();
+            }
+            if (!visible) {
+                idle.pause();
+                reset();
+                return;
+            }
+            if (!idle.src) idle.src = "vila.webm";
+            idle.play().catch(() => {});
+        }
+
+        function gesture(name) {
+            if (!visible || !stage.isConnected) return;
+            const take = document.createElement("video");
+            insert = take;
+            take.muted = take.playsInline = true;
+            take.src = name + ".webm";
+            take.onplaying = () => take.classList.add("live");
+            take.ontimeupdate = () => {
+                if (take.duration - take.currentTime < .32) take.classList.remove("live");
+            };
+            take.onended = take.onerror = () => { if (take === insert) reset(); };
+            stage.append(take);
+            take.play().catch(take.onerror);
+        }
+
+        const resize = new ResizeObserver(resume);
+        resize.observe(stage);
+        motion.addEventListener("change", resume, {signal});
+        document.addEventListener("visibilitychange", resume, {signal});
+        resume();
+        return (phase, number, speaking, rewarded) => {
+            reset();
+            idle.playbackRate = phase === "interval" ? .86 : phase === "reveal" ? 1 : .76;
+            if (!visible || speaking || phase === "welcome") return;
+            if (phase === "interval" || phase === "result" || phase === "lobby") gesture("blink");
+            else if (phase === "reveal") {
+                // Look at the answer instead of celebrating a miss.
+                gesture(rewarded === 0 ? "blick" : rewarded > 1 ? "blink" : "nick");
+            } else if (phase !== "intro" && phase !== "five" && number % 3 !== 0) {
+                timer = setTimeout(() => gesture("blick"), 550);
+            }
+        };
+    }
+
     function attachCaption(video, text, className) {
         const line = document.createElement("span");
         line.className = className;
@@ -203,6 +269,11 @@ window.studio = (() => {
         video.muted = muted;
         video.setAttribute("aria-label", kind === "greeting" ? "Rune hälsar välkommen" : "Rune kommenterar");
         video.onended = video.onerror = () => video.remove();
+        video.addEventListener("playing", () => video.classList.add("live"));
+        video.addEventListener("timeupdate", () => {
+            if (video.duration - video.currentTime < .34 && !welcoming)
+                video.classList.remove("live");
+        });
         monitor.replaceChildren(video);
         if (subtitles.has(file)) attachCaption(video, subtitles.get(file), "subtitle");
         return video;
@@ -247,7 +318,7 @@ window.studio = (() => {
         greeting.play().catch(() => greeting.remove());
     }, true);
 
-    function direct(phase, number, silent, reaction, deadline, questionSeconds, actNumber = 0, questionId = null) {
+    function direct(phase, number, silent, reaction, deadline, questionSeconds, actNumber = 0, questionId = null, rewarded = 0) {
         muted = silent;
         currentAct = actNumber;
         document.documentElement.dataset.studioPhase = phase;
@@ -290,6 +361,11 @@ window.studio = (() => {
         const aside = reaction === "bulle" || reaction === "klipp";
         const hasClip = !!monitor.offsetWidth &&
             ((!actNumber && (number === 5 || number === 9)) || aside || reactions.has(reaction));
+        const stage = document.getElementById("continuity");
+        if (stage) {
+            stage.director ??= floorDirector(stage);
+            stage.director(phase, number, phase === "reveal" && hasClip, rewarded);
+        }
         sound?.direct(phase, number, deadline, questionSeconds, hasClip, silent);
 
         function cutaway(file, caption) {
