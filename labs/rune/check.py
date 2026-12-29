@@ -13,7 +13,7 @@ for name, scenes in shots.items():
         "-of", "json", path]))
     video, audio = check["streams"]
     assert video["codec_type"] == "video" and audio["codec_type"] == "audio", name
-    assert (video["width"], video["height"]) == (640, 540), name
+    assert (video["width"], video["height"]) == (640, 360), name
     assert int(video["nb_read_packets"]) == 96 * len(scenes), name
     assert abs(float(check["format"]["duration"]) - 4*len(scenes)) < .06, name
     data = sp.check_output(["ffmpeg", "-v", "error", "-i", path, "-vn",
