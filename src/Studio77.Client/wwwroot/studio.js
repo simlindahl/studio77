@@ -13,6 +13,7 @@ window.studio = (() => {
         ["tack.webm", { opening: "Tack för ikväll.", punchline: "Och god natt.", at: 2.42 }]
     ]);
     const reactions = new Map([
+        ["retur", { opening: "Du igen?", punchline: "Välkommen tillbaka!", at: 1.83 }],
         ["jubel", { opening: "Båda rätt!", punchline: "Dubbel konfetti.", at: 1.80 }],
         ["lika", { opening: "Lika nära.", punchline: "Jag har mätt.", at: 2.11 }],
         ["vandning", { opening: "Ny ledare!", punchline: "Jag blinkade ju bara.", at: 1.91 }]

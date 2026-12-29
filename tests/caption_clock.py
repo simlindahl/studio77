@@ -7,6 +7,8 @@ script = Path("src/Studio77.Client/wwwroot/studio.js").resolve()
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM"))
     page = browser.new_page()
+    page.route("http://localhost/retur.webm", lambda route: route.fulfill(
+        path=Path("media/retur.webm"), content_type="video/webm"))
     page.route("http://localhost/jubel.webm", lambda route: route.fulfill(
         path=Path("media/jubel.webm"), content_type="video/webm"))
     page.set_content("""<base href="http://localhost/">
@@ -33,5 +35,11 @@ with sync_playwright() as pw:
     assert clock >= 1.80
     print("Pause and muted retry OK, punchline visible at", clock)
     page.evaluate("studio.direct('picture',2,false,null)")
+    assert page.locator("video, .reaction").count() == 0
+    page.evaluate("studio.direct('reveal', 8, true, 'retur', null, 0, 4)")
+    page.get_by_text("Du igen?", exact=True).wait_for(timeout=3000)
+    page.get_by_text("Välkommen tillbaka!", exact=True).wait_for(timeout=4000)
+    assert page.locator("video").evaluate("v => v.muted && v.currentTime >= 1.83")
+    page.evaluate("studio.direct('risk', 9, true, null, null, 0, 4)")
     assert page.locator("video, .reaction").count() == 0
     browser.close()
