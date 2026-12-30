@@ -174,12 +174,17 @@ window.studio = (() => {
         const idle = stage.querySelector("video");
         idle.muted = true;
         const motion = matchMedia("(prefers-reduced-motion: reduce)");
-        let insert, timer, visible;
+        let insert, timer, visible, light;
         const lifecycle = new AbortController();
         const signal = lifecycle.signal;
 
-        function reset() {
+        function reset(keepGesture = false) {
             clearTimeout(timer);
+            light?.cancel();
+            if (!keepGesture) clearGesture();
+        }
+
+        function clearGesture() {
             if (!insert) return;
             insert.pause();
             insert.remove();
@@ -211,7 +216,7 @@ window.studio = (() => {
             take.ontimeupdate = () => {
                 if (take.duration - take.currentTime < .32) take.classList.remove("live");
             };
-            take.onended = take.onerror = () => { if (take === insert) reset(); };
+            take.onended = take.onerror = () => { if (take === insert) clearGesture(); };
             stage.append(take);
             take.play().catch(take.onerror);
         }
@@ -221,13 +226,42 @@ window.studio = (() => {
         motion.addEventListener("change", resume, {signal});
         document.addEventListener("visibilitychange", resume, {signal});
         resume();
-        return (phase, number, speaking, rewarded) => {
-            reset();
+        return (phase, number, speaking, rewarded, deadline) => {
+            const followThrough = phase === "reveal" && insert?.dataset.card === "reading"
+                && insert?.classList.contains("live") && insert.currentTime >= 1.5;
+            reset(followThrough && !speaking);
             if (!visible || speaking || phase === "welcome") return;
             if (phase === "interval" || phase === "result" || phase === "lobby") gesture("blink");
             else if (phase === "reveal") {
                 // Look at the answer instead of celebrating a miss.
-                gesture(rewarded === 0 ? "blick" : rewarded > 1 ? "blink" : "nick");
+                const response = rewarded === 0 ? "blick" : rewarded > 1 ? "blink" : "nick";
+                if (!followThrough) gesture(response);
+                else if (rewarded > 0) {
+                    timer = setTimeout(() => {
+                        clearGesture();
+                        gesture(response);
+                    }, 1500);
+                }
+                stage.closest("main")?.querySelector(".solution")?.animate([
+                    { textShadow: "0 0 .45em #ffae5180" },
+                    { textShadow: "0 0 .45em transparent" }
+                ], 850);
+            } else if (["risk", "duel", "last", "bluff", "majority", "room", "timeline", "connection", "closest", "final"].includes(phase)) {
+                // Let Rune look up from his card as the answer appears. Skip late arrivals.
+                const end = Date.parse(deadline);
+                const lead = 2000;
+                if (end - Date.now() >= lead) {
+                    timer = setTimeout(() => {
+                        if (!visible || !stage.isConnected || end - Date.now() < lead - 200) return;
+                        gesture("blick");
+                        insert.dataset.card = "reading";
+                        light = stage.animate([
+                            { filter: "brightness(1)" },
+                            { filter: "brightness(.74)", offset: .62 },
+                            { filter: "brightness(.74)" }
+                        ], { duration: lead, fill: "forwards", easing: "ease-in-out" });
+                    }, end - Date.now() - lead);
+                }
             } else if (phase !== "intro" && phase !== "five" && number % 3 !== 0) {
                 timer = setTimeout(() => gesture("blick"), 550);
             }
@@ -368,7 +402,7 @@ window.studio = (() => {
         const stage = document.getElementById("continuity");
         if (stage) {
             stage.director ??= floorDirector(stage);
-            stage.director(phase, number, phase === "reveal" && hasClip, rewarded);
+            stage.director(phase, number, phase === "reveal" && hasClip, rewarded, deadline);
         }
         sound?.direct(phase, number, deadline, questionSeconds, hasClip, silent);
 
