@@ -19,7 +19,7 @@
     {
         <div class="logo" aria-hidden="true">77</div>
         <h1>Välkommen till studion</h1>
-        <p>@(rehearsal > 0 ? $"En TV, {(rehearsal >= 3 ? "2–16 mobiler" : "två mobiler")} och 15 minuter med Rune." : hasShow != false ? "Skapa ett tiominutersspel för två eller välj en helkväll." : "En TV, två mobiler och Rune.")</p>
+        <p>@(rehearsal > 0 ? $"En TV, {(rehearsal >= 3 ? "2–16 mobiler" : "två mobiler")} och 15 minuter med Rune." : hasShow != false ? "Skapa spel för två på 10 minuter eller välj en helkväll." : "En TV, två mobiler och Rune.")</p>
         <button disabled="@(!online || busy)" @onclick="Create">@(rehearsal > 0 ? $"Repetera akt {rehearsal}" : "Skapa spel")</button>
         <button class="ghost" @onclick="() => joining = true">Gå med på mobilen</button>
         @* Reserve the normal menu height while SignalR checks availability. *@
