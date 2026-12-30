@@ -858,3 +858,75 @@ main[data-theme="midnight"] .reel .past { background:#e9af63 }
   header:has(#midnight) .dial { display:none }
   header:has(#midnight) :is(#sound,#midnight) { font-size:.65rem; padding-inline:.25em }
 }
+
+@media(min-width:960px) and (min-height:540px){
+ main:has(.intro .logo), main:has(#continuity){
+   background:var(--s77-set);border-color:#d29558;
+   box-shadow:0 0 0 4px #211319,0 0 0 6px #9f7045,0 1rem 2rem #1009,inset 0 0 3rem #0009;
+ }
+ .intro:has(.logo){position:relative;padding-left:52%}
+ .intro:has(.logo) .logo{position:absolute;inset:0 auto 0 0;margin:auto;width:49%;aspect-ratio:16/9;
+   display:grid;place-items:end start;font-size:clamp(36px,4.6vw,92px);
+   background:linear-gradient(20deg,#12091dbb,transparent 35%),url(../vila.webp) center/cover;
+   border-radius:var(--s77-lens);box-shadow:0 0 0 3px #efa951,0 0 0 8px #2c1815,0 1rem 2rem #0008;
+   padding:.27em;letter-spacing:-.08em}
+ .intro:has(.logo) h1{font-size:min(3.3vw,6svh);margin:.12em auto}
+ .intro:has(.logo) p{max-width:29em;margin:.55em auto;font-size:.93rem}
+ #continuity,main:has(#continuity) #monitor{border-radius:var(--s77-lens)}
+ #continuity span{background:var(--s77-plate)}
+ main:has(#continuity) aside{background:var(--s77-plate);box-shadow:0 .32rem .55rem #0006,inset 0 1px #ffda9980}
+ main:has(#continuity) section:has(.cue){position:relative;min-width:0}
+ main:has(#continuity) .stage:not(.crowd) .player strong{font-variant-numeric:tabular-nums;letter-spacing:.07em;color:#ffdd96;text-shadow:0 0 .4em #ef762c73}
+}
+:root{--s77-lens:48% 48% 5% 5% / 28% 28% 6% 6%;--s77-plate:linear-gradient(#252236,#100e1e);--s77-set:radial-gradient(ellipse at 74% 0%,#c16f3977,transparent 47%),radial-gradient(ellipse at 24% 45%,#253859,#101325 67%)}
+@media(min-width:960px) and (min-height:540px){
+ main:has(#continuity) section:has(.cue):not(:has(.slide,.votes,.memory))::after{
+ content:"";display:block;width:38%;height:.48rem;margin:.75rem auto 0;opacity:.35;background:radial-gradient(circle,#ffe49f 16%,#fa903f 24%,transparent 42%) center/1rem .5rem;filter:drop-shadow(0 0 5px #ff9a37)}
+}
+/* Kontrollbordet */
+.choices button:enabled,.guess button[type=submit]:enabled{
+ background:linear-gradient(#ffda98,#ffad55 60%,#ff9137);
+ box-shadow:inset 0 2px #fff3,0 3px #8c3719,0 5px 6px #0006;
+}
+.choices button span{
+ background:radial-gradient(circle at 50% 20%,#663924,#281522);
+ color:#fff1cf;box-shadow:0 0 0 2px #d77932,inset 0 2px 3px #0007;
+}
+@media(min-width:960px) and (min-height:540px){
+ main:has(#continuity) section:has(.solution)::after{opacity:.9}
+ main:has(#continuity) .player strong{
+  background:linear-gradient(#100e18 48%,#05050b 49% 52%,#201e2b 53%);
+  border-radius:.18em;padding-inline:.18em;box-shadow:0 1px #ffdb9c66;
+  font-variant-numeric:tabular-nums;
+ }
+ main:has(#start) .player:not(:has(.release-seat,.offline)) strong::before{
+  content:"";display:inline-block;width:.44em;height:.44em;border-radius:50%;
+  margin-right:.42em;background:#b4ffbc;box-shadow:0 0 .45em #83ff98;
+ }
+ :root:is([data-studio-phase="final"],[data-studio-phase="duel"]) main:has(#continuity){
+  background:radial-gradient(ellipse at 22% 0%,#632838,transparent 58%),
+   radial-gradient(ellipse at 80% 0%,#164369,#080a19 71%);
+ }
+ main:has(#continuity) .stage:not(.crowd) .winner{color:#ffe19a;text-shadow:0 0 .6em #ff9a3e80}
+ #continuity video{transform-origin:50% 40%}
+ #continuity span{z-index:1}
+}
+@media(prefers-reduced-motion:no-preference) and (min-width:960px) and (min-height:540px){
+ main:has(#continuity) .award{animation:scoreDrum .32s ease-out}
+ main:has(#start) .player{animation:guestLamp .42s ease-out}
+ main:has(#continuity) section:has(.cue)::after{transition:opacity .36s}
+ #continuity video,#continuity video + video{transition:opacity .18s ease,transform .85s ease-in-out}
+ :root:is([data-studio-phase="welcome"],[data-studio-phase="result"]) #continuity video{transform:scale(1.075)}
+ :root[data-studio-phase="reveal"] #continuity video{transform:scale(1.04)}
+ main:has(#continuity) .winner{animation:scoreDrum .55s ease-out}
+}
+@keyframes scoreDrum{from{transform:perspective(10em) rotateX(-45deg);filter:brightness(1.5)}}
+@keyframes guestLamp{from{background:#ffdf8252}}
+@media(min-width:960px) and (min-height:540px){
+ main:has(#continuity) .crowd section:has(.winner:only-of-type) .winner{
+   color:#ffe19a;font-size:min(4vw,6svh);line-height:1.12;
+ }
+ :root[data-studio-phase="result"] main:has(#continuity){
+   background:radial-gradient(ellipse at 24% 0%,#824522,transparent 58%),var(--s77-set);
+ }
+}
