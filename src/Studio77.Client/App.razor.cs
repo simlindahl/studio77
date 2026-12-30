@@ -13,11 +13,13 @@ public partial class App : IAsyncDisposable
 
     private record Player(Guid Id, string Name, string Avatar, int Score, bool Connected, int? Award);
     private record Receipt(int Answer, bool Doubled = false);
+    private record ProgramInfo(string Id, string Title, string Theme, string[] Acts);
+    private ProgramInfo[] specials = [];
     private record View(string Code, string Phase, Player[] Players, Guid? Me, bool Host,
         Guid? QuestionId, string? Kind, DateTimeOffset? Deadline, Receipt? Receipt,
         int? CorrectAnswer, Guid[] Winners, int Number, int Count, string Prompt, string[] Options,
         string? Image, int QuestionSeconds, string? Explanation, string? Reaction, string? NextKind,
-        string? Memory, int ActNumber, int[]? Votes, bool FullShow);
+        string? Memory, int ActNumber, int[]? Votes, bool FullShow, ProgramInfo? Special = null);
     private record Session(string Code, string Key, View State);
     private record Ticket(string Code, string Key);
 
@@ -174,6 +176,11 @@ public partial class App : IAsyncDisposable
                 {
                     try { hasShow = await hub.InvokeAsync<bool>("HasShow", lifetime.Token); }
                     catch (Microsoft.AspNetCore.SignalR.HubException) { hasShow = false; }
+                    if (hasShow == true)
+                    {
+                        try { specials = await hub.InvokeAsync<ProgramInfo[]>("Specials", lifetime.Token); }
+                        catch (Microsoft.AspNetCore.SignalR.HubException) { specials = []; }
+                    }
                 }
                 if (ticket is not null)
                     await Enter(await hub.InvokeAsync<Session>("Resume", ticket.Code, ticket.Key));
@@ -256,6 +263,9 @@ public partial class App : IAsyncDisposable
         4 => "CreateFourthAct",
         _ => "Create"
     })));
+    private Task CreateSpecial(string id) =>
+        Run(async () => await Enter(await hub.InvokeAsync<Session>("CreateSpecial", id)));
+
     private Task CreateShow() => Run(async () => await Enter(await hub.InvokeAsync<Session>("CreateShow")));
     private Task CreateEncore() => Run(async () => await Enter(await hub.InvokeAsync<Session>("CreateEncore")));
     private void ClearError() => error = null;
@@ -298,7 +308,10 @@ public partial class App : IAsyncDisposable
 
     private static string FirstRound(View state) => RoundTitle(state.ActNumber switch { 1 => "five", 2 => "intro", 3 => "bluff", 4 => "risk", _ => "picture" });
 
-    private static string NextAct(int finished) => finished switch
+    private static string NextAct(View state) =>
+        state.Special is { } special && state.ActNumber is >= 1 and < 4
+            ? special.Acts[state.ActNumber]
+            : state.ActNumber switch
     {
         1 => "Minnesmaskinen",
         2 => "Vänner och fiender",
@@ -308,7 +321,7 @@ public partial class App : IAsyncDisposable
 
     private static string Announce(View state) => state.Phase switch
     {
-        "interval" => $"Paus. Nästa akt är {NextAct(state.ActNumber)}.",
+        "interval" => $"Paus. Nästa akt är {NextAct(state)}.",
         "welcome" => $"Rune hälsar välkommen. Först ut är {FirstRound(state)}.",
         "five" when state.Prompt.Length == 0 => state.Host ? "Kom ihåg det du ser på TV:n." : "Titta på TV:n.",
         "five" or "picture" or "intro" or "timeline" or "connection" or "bluff" or "majority" or "room" or "risk" or "duel" or "last" or "closest" or "final" =>

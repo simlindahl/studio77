@@ -1,0 +1,226 @@
+[
+  {
+    "kind": "Intro",
+    "prompt": "Vilket instrument öppnar nyårskonserten?",
+    "answer": 1,
+    "explanation": "Dragspelet andas in och ut när bälgen rör sig.",
+    "options": [
+      "Triangel",
+      "Dragspel",
+      "Fiol",
+      "Klarinett"
+    ]
+  },
+  {
+    "kind": "Intro",
+    "prompt": "Vem i orkestern spelar solo här?",
+    "answer": 1,
+    "explanation": "Det är en trumpet du hör.",
+    "options": [
+      "Trummisen",
+      "Trumpetaren",
+      "Pianisten",
+      "Violinisten"
+    ]
+  },
+  {
+    "kind": "Intro",
+    "prompt": "Vilket stränginstrument har Rune lånat?",
+    "answer": 2,
+    "explanation": "Gitarr. Jag har sex strängar och två ackord.",
+    "options": [
+      "Cembalo",
+      "Mandolin",
+      "Gitarr",
+      "Cello"
+    ]
+  },
+  {
+    "kind": "Intro",
+    "prompt": "Vad sitter musikern vid i vår nyårsstudio?",
+    "answer": 2,
+    "explanation": "Pianots hammare slår mot strängarna.",
+    "options": [
+      "Harpa",
+      "Dragspel",
+      "Piano",
+      "Trumset"
+    ]
+  },
+  {
+    "kind": "Intro",
+    "prompt": "Vilket instrument ur stråkfamiljen hör du?",
+    "answer": 3,
+    "explanation": "Fiol, även kallad violin.",
+    "options": [
+      "Altfiol",
+      "Cello",
+      "Kontrabas",
+      "Fiol"
+    ]
+  },
+  {
+    "kind": "Intro",
+    "prompt": "Vem går fram till mikrofonen sist i vår ljudparad?",
+    "answer": 2,
+    "explanation": "Saxofonen får sista ordet. Det trodde jag var mitt jobb.",
+    "options": [
+      "Flöjtisten",
+      "Klarinettisten",
+      "Saxofonisten",
+      "Trumpetaren"
+    ]
+  },
+  {
+    "kind": "Timeline",
+    "prompt": "Kom Frida Karlssons OS-guld i skiathlon före eller efter årets Vasalopp?",
+    "answer": 0,
+    "explanation": "OS-guld den 7 februari. Vasaloppet gick den 1 mars.",
+    "options": [
+      "Före",
+      "Efter"
+    ]
+  },
+  {
+    "kind": "Timeline",
+    "prompt": "Landade Artemis II i havet före eller efter kungens födelsedag?",
+    "answer": 0,
+    "explanation": "Kapseln landade den 10 april lokal tid. Kungen fyllde år den 30 april.",
+    "options": [
+      "Före",
+      "Efter"
+    ]
+  },
+  {
+    "kind": "Timeline",
+    "prompt": "Kom Eurovisionfinalen i Wien före eller efter OS-avslutningen?",
+    "answer": 1,
+    "explanation": "Eurovision i maj, vinter-OS i februari.",
+    "options": [
+      "Före",
+      "Efter"
+    ]
+  },
+  {
+    "kind": "Timeline",
+    "prompt": "Inföll midsommarafton före eller efter herrarnas VM-premiär i fotboll?",
+    "answer": 1,
+    "explanation": "VM började den 11 juni. Sillen kom den 19 juni.",
+    "options": [
+      "Före",
+      "Efter"
+    ]
+  },
+  {
+    "kind": "Timeline",
+    "prompt": "Började Stockholms filmfestival före eller efter riksdagsvalet?",
+    "answer": 1,
+    "explanation": "Val i september och filmfestival i november.",
+    "options": [
+      "Före",
+      "Efter"
+    ]
+  },
+  {
+    "kind": "Timeline",
+    "prompt": "Kom solförmörkelsen på Island före eller efter VM-finalen i fotboll?",
+    "answer": 1,
+    "explanation": "Final den 19 juli, förmörkelse den 12 augusti.",
+    "options": [
+      "Före",
+      "Efter"
+    ]
+  },
+  {
+    "kind": "Timeline",
+    "prompt": "Rune gömde en bulle vid valurnan. Var valdagen före eller efter kanelbullens dag den 4 oktober?",
+    "answer": 0,
+    "explanation": "Den 13 september. Bullen hade hunnit bli torr.",
+    "options": [
+      "Före",
+      "Efter"
+    ]
+  },
+  {
+    "kind": "Timeline",
+    "prompt": "Tillkännagavs Nobelpriset i litteratur före eller efter starten för Stockholms filmfestival?",
+    "answer": 0,
+    "explanation": "Besked den 8 oktober. Festivalstart den 11 november.",
+    "options": [
+      "Före",
+      "Efter"
+    ]
+  },
+  {
+    "kind": "Connection",
+    "prompt": "Orion, fyra besättningsmedlemmar och en tur runt månen. Vilket uppdrag?",
+    "answer": 0,
+    "explanation": "Artemis II flög runt månen och återvände i april.",
+    "options": [
+      "Artemis II",
+      "Voyager 1",
+      "Artemis I",
+      "Apollo 11"
+    ]
+  },
+  {
+    "kind": "Connection",
+    "prompt": "Felicia, en svensk final och en biljett till Wien. Vilken tävling vann hon?",
+    "answer": 2,
+    "explanation": "Felicia vann Melodifestivalen med My System.",
+    "options": [
+      "Talang",
+      "Idol",
+      "Melodifestivalen",
+      "Eurovision"
+    ]
+  },
+  {
+    "kind": "Connection",
+    "prompt": "En bur, önskelåtar och en insamling i Linköping. Vad följde vi?",
+    "answer": 2,
+    "explanation": "Musikhjälpen sände från Linköping.",
+    "options": [
+      "Idrottsgalan",
+      "På spåret",
+      "Musikhjälpen",
+      "Allsång på Skansen"
+    ]
+  },
+  {
+    "kind": "Connection",
+    "prompt": "Argentina, förlängning och ett mål av Ferran Torres. Vilket land vann finalen?",
+    "answer": 0,
+    "explanation": "Spanien vann med 1–0 i förlängningen.",
+    "options": [
+      "Spanien",
+      "Brasilien",
+      "Portugal",
+      "Frankrike"
+    ]
+  },
+  {
+    "kind": "Connection",
+    "prompt": "24 luckor, december och en motvillig huvudfigur. Vad hette SVT:s julkalender?",
+    "answer": 3,
+    "explanation": "Den ofrivillige tomten. Jag sökte rollen som skärm.",
+    "options": [
+      "Tjuvarnas jul",
+      "Trolltider",
+      "Panik i tomteverkstan",
+      "Den ofrivillige tomten"
+    ]
+  },
+  {
+    "kind": "Connection",
+    "prompt": "Gustaf Hammarsten, en dikt och ett tolvslag. Var i Stockholm står scenen?",
+    "answer": 3,
+    "explanation": "Skansen på Djurgården. Rune har redan ställt väckarklockan.",
+    "options": [
+      "Slottet",
+      "Stadshuset",
+      "Sergels torg",
+      "Skansen"
+    ]
+  }
+]

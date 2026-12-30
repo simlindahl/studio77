@@ -1,11 +1,17 @@
 <header><strong>STUDIO <b>77</b></strong>
 @if (view is { Host: true })
 {
+    if (view.Special?.Id == "nyar-2026")
+    {
+        <button id="midnight" class="ghost" aria-label="Tolvslaget" aria-haspopup="dialog">
+            <span class="dial" aria-hidden="true"></span>Tolvslaget
+        </button>
+    }
     <button id="sound" class="ghost" aria-label="Tyst läge" aria-pressed="@(muted ? "true" : "false")" @onclick="ToggleSound">@(muted ? "Ljud av" : "Ljud på")</button>
 }
 <small>@(online ? "● DIREKT" : "ANSLUTER …")</small></header>
 <div class="announcement" aria-live="polite" aria-atomic="true">@announcement</div>
-<main>
+<main data-program="@(view?.Special?.Id)" data-theme="@(view?.Special?.Theme)">
 @if (view == null)
 {
     <section class="intro">
@@ -22,6 +28,19 @@
             <button id="whole-show" style="@(hasShow is null ? "visibility:hidden" : null)" disabled="@(!online || busy || hasShow != true)" aria-label="Spela hela kvällen" aria-describedby="show-details" @onclick="CreateShow">
                 Spela hela kvällen <span id="show-details">2–16 spelare · 4 × 15 min</span>
             </button>
+        }
+        @if (rehearsal == 0 && hasShow != false)
+        {
+            if (hasShow == null)
+            {
+                <button class="special" style="visibility:hidden" disabled>Nyårsspecial 2026</button>
+            }
+            foreach (var program in specials)
+            {
+                <button class="special" aria-label="@program.Title" disabled="@(!online || busy)" @onclick="() => CreateSpecial(program.Id)">
+                    <span aria-hidden="true">✦</span> @program.Title <span aria-hidden="true">✦</span>
+                </button>
+            }
         }
         <button class="encore" disabled="@(!online || busy)" @onclick="CreateEncore">Spela extranumret</button>
     }
@@ -85,6 +104,10 @@ else
     <section>
     @if (state.FullShow)
     {
+        @if (state.Special is { } show)
+        {
+            <div class="edition">@(lobby ? show.Title : state.ActNumber is >= 1 and <= 4 ? show.Acts[state.ActNumber - 1] : show.Title)</div>
+        }
         <span class="act-label">AKT @state.ActNumber / 4</span>
     }
     @if (lobby)
@@ -129,7 +152,7 @@ else
     {
         <h1 class="interval">Paus</h1>
         <p>Härnäst</p>
-        <h2>@NextAct(state.ActNumber)</h2>
+        <h2>@NextAct(state)</h2>
         @if (state.Host)
         {
             var waiting = state.Players.Count(p => p.Connected) < 2;

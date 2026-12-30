@@ -756,3 +756,77 @@ main:has(.ident) p { margin: .4em auto }
   main:has(#continuity) .comment { font-size: 1.1rem; line-height: 1.25 }
   #continuity span { font-size: 2.1svh }
 }
+
+/* Nyårssändningen */
+.intro .special {
+  background: linear-gradient(110deg,#102846,#20385c 56%,#0a1a39);
+  color: #ffe4a6; border: 2px solid #efbf77; box-shadow: inset 0 0 0 .16em #13243e, inset 0 0 0 .2em #967146;
+  letter-spacing: .035em;
+}
+.special span { color: #ffc262; padding: 0 .18em }
+.intro .special:hover, #midnight:hover { color: white; border-color: white }
+@media (min-height:641px) {
+  .intro:has(.special) .logo { font-size: min(13svh, 8rem) }
+  .intro:has(.special) button { margin-block: .28rem; padding-block: .45em }
+}
+@media (max-width:740px) {
+  .intro .special { letter-spacing:0; padding-inline: .18em }
+  .intro .special span { display:none }
+}
+body:has(main[data-theme="midnight"]) {
+  background: radial-gradient(ellipse at 50% 5%,#34548a99,transparent 56%),
+    repeating-linear-gradient(90deg,#050c1a,#162950 4%,#0c1936 6.7%,#030714 7%);
+}
+main[data-theme="midnight"]:not(:has(.ident)), #twelve {
+  background:radial-gradient(ellipse at 76% 18%,#7e514237,transparent 34%),
+    radial-gradient(ellipse at 32% 40%,#203d58,#0a142a 72%);
+  border-color:#ffd08c;
+}
+.edition { color:#ffe2ab; font:italic bold .98rem Georgia,serif; margin-bottom:.2em }
+.edition::before, .edition::after { content:"✦"; margin:0 .6em; color:#ffbd58; font-style:normal }
+main[data-theme="midnight"] #continuity span { background:linear-gradient(90deg,#091933,#213d60,#091933) }
+main[data-theme="midnight"] .reel .past { background:#e9af63 }
+#midnight { margin:0 0 0 auto; display:flex; align-items:center; gap:.55em; width:auto; padding:.3em .7em; font-size:.8rem }
+#midnight + #sound { margin-left:0 }
+.dial, #twelve .face {
+  position:relative; border-radius:50%; border:.09em solid #ffc96f; width:1.55em; aspect-ratio:1;
+  background:repeating-conic-gradient(#e9bc83 0deg 1deg,transparent 1deg 30deg),#0b1936;
+}
+.dial::after,.dial::before,#twelve .face i {
+  content:""; position:absolute; bottom:50%; left:49%; height:43%; width:3%; background:#fff0c1; transform-origin:50% 100%;
+}
+.dial::after { height:32%; transform:rotate(-60deg) }
+#twelve {
+  width:min(94vw,100svh); padding:3svh; border-radius:2rem; text-align:center;
+  color:#fff1d2; overflow:auto; max-height:96svh;
+}
+#twelve::backdrop { background:#010819e8 }
+#twelve .face {
+  width:min(58vw,46svh); margin:3svh auto; border:.36rem double #e7b578;
+  background:radial-gradient(circle,#0c1a35 0 59%,transparent 60%),
+    repeating-conic-gradient(#efbf7b 0deg .7deg,transparent .7deg 6deg),#162643;
+  display:grid; place-items:center; box-shadow:0 0 3rem #dfa16144,inset 0 0 2rem #010616;
+}
+#twelve .face i { width:1%; height:48%; transform:rotate(var(--angle,-60deg)); background:#ff8a4c }
+#twelve output { position:relative; font:bold min(12svh,14vw) Georgia,serif; color:#ffdf99; text-shadow:0 3px 4px #010619 }
+#twelve button { margin:.4rem auto }
+#twelve button[hidden] { display:none }
+#twelve.celebrate p { font:italic bold 5svh Georgia; color:#ffce85; margin:.45em }
+#twelve.celebrate::before, #twelve.celebrate::after {
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:.72;
+  background:radial-gradient(ellipse at center,#ffda88 0 6%,transparent 7%) 0 0/11% 18%,
+    radial-gradient(ellipse at center,#65e6de 0 5%,transparent 6%) 0 0/16% 13%;
+  mask-image:linear-gradient(90deg,black,transparent 32% 68%,black);
+}
+#twelve.celebrate::after { transform:scaleX(-1); filter:hue-rotate(310deg) }
+@media (prefers-reduced-motion:no-preference) {
+  #twelve.celebrate::before, #twelve.celebrate::after { animation:confetti77 2.4s linear 3 }
+  #twelve.celebrate::after { animation-duration:1.9s }
+  #twelve .face i { transition:transform .1s }
+}
+@keyframes confetti77 { to { background-position:0 108%,0 117% } }
+@media(max-width:740px) {
+  header:has(#midnight) { gap:.28rem; font-size:.75rem; letter-spacing:0 }
+  header:has(#midnight) .dial { display:none }
+  header:has(#midnight) :is(#sound,#midnight) { font-size:.65rem; padding-inline:.25em }
+}

@@ -1,0 +1,137 @@
+[
+  {
+    "kind": "Bluff",
+    "prompt": "Herrarnas fotbolls-VM 2026. Vilket påstående är falskt?",
+    "answer": 0,
+    "explanation": "Tre länder stod värd. Kanada, Mexiko och USA.",
+    "options": [
+      "Det spelades i två länder",
+      "Mexiko var värdland",
+      "Det blev 104 matcher"
+    ]
+  },
+  {
+    "kind": "Bluff",
+    "prompt": "Artemis II. Vilken rubrik har Rune hittat på?",
+    "answer": 0,
+    "explanation": "De rundade månen. Kanadensaren Jeremy Hansen följde med.",
+    "options": [
+      "Besättningen gick på månen",
+      "En kanadensare var med",
+      "Orion landade i havet"
+    ]
+  },
+  {
+    "kind": "Bluff",
+    "prompt": "Vi spelar upp OS-finalen i herrhockey. Vad måste vi klippa bort?",
+    "answer": 2,
+    "explanation": "USA vann med 2–1. En tuff repris för Kanada.",
+    "options": [
+      "USA gör två mål",
+      "Kanada gör ett mål",
+      "Kanada lyfter guldet"
+    ]
+  },
+  {
+    "kind": "Bluff",
+    "prompt": "Vasaloppet 2026. Vad stämmer inte?",
+    "answer": 1,
+    "explanation": "Målet låg i Mora. I Sälen var man fortfarande pigg.",
+    "options": [
+      "Sträckan var nio mil",
+      "Målet låg i Sälen",
+      "Det fanns sju kontroller"
+    ]
+  },
+  {
+    "kind": "Bluff",
+    "prompt": "Rune granskar årets Eurovision. Hitta bluffen.",
+    "answer": 0,
+    "explanation": "Sverige fick 51 poäng. Vinnaren fick mer än tio gånger så många.",
+    "options": [
+      "Sverige fick över 100 poäng",
+      "Dara vann",
+      "Finalen hölls i Wien"
+    ]
+  },
+  {
+    "kind": "Majority",
+    "prompt": "Vad tar vi en omgång till av?",
+    "answer": 0,
+    "explanation": "Omröstningen avgör. Jag har redan hämtat en sked.",
+    "options": [
+      "Efterrätten",
+      "Spelet"
+    ]
+  },
+  {
+    "kind": "Majority",
+    "prompt": "Vilken detalj vill ni helst slippa i nyårsbilden?",
+    "answer": 0,
+    "explanation": "Den som håller kameran får sista skrattet.",
+    "options": [
+      "Röda ögon",
+      "Någons tumme"
+    ]
+  },
+  {
+    "kind": "Majority",
+    "prompt": "Om ni får spara en enda sak från 2026, vad väljer ni?",
+    "answer": 0,
+    "explanation": "Vilket arkiv vill rummet helst öppna igen?",
+    "options": [
+      "Alla bilder",
+      "Alla chattar"
+    ]
+  },
+  {
+    "kind": "Majority",
+    "prompt": "Vilken nyårstradition får gärna följa med till 2027?",
+    "answer": 0,
+    "explanation": "Vi får se om jag har jobb nästa år.",
+    "options": [
+      "Nyårslöften",
+      "Nyårsquiz"
+    ]
+  },
+  {
+    "kind": "Majority",
+    "prompt": "Vad vill ni helst hitta i kylen i morgon?",
+    "answer": 0,
+    "explanation": "Nu vet vi vad som riskerar att ta slut först.",
+    "options": [
+      "Pizza",
+      "Tårta"
+    ]
+  },
+  {
+    "kind": "Room",
+    "prompt": "Vem hade bäst kunnat leda en direktsänd valvaka?",
+    "answer": 0,
+    "explanation": "Jag kan låna ut kavajen."
+  },
+  {
+    "kind": "Room",
+    "prompt": "Vem skulle ta med sig mest onödigt handbagage runt månen?",
+    "answer": 0,
+    "explanation": "En hel resväska bara för mellanmålet."
+  },
+  {
+    "kind": "Room",
+    "prompt": "Vem i rummet får äran att välja första låten 2027?",
+    "answer": 0,
+    "explanation": "En hederstitel. Förhandlingarna börjar efter spelet."
+  },
+  {
+    "kind": "Room",
+    "prompt": "Vem skulle lyckas fånga fyrverkerierna med kameran i selfieläge?",
+    "answer": 0,
+    "explanation": "En strålande personlighet, helt enkelt."
+  },
+  {
+    "kind": "Room",
+    "prompt": "Vem skulle du helst ha som lagkamrat i nästa års nyårsquiz?",
+    "answer": 0,
+    "explanation": "Kom ihåg valet när det är dags att bilda lag."
+  }
+]

@@ -7,6 +7,8 @@ window.studio = (() => {
     let introId = null;
     let welcoming = false;
     const subtitles = new Map([
+        ["nyar-2026/start.webm", { opening: "Gott slut!", punchline: "Rune här, direkt från framtiden!", at: 1.52 }],
+        ["nyar-2026/slut.webm", { opening: "Gott nytt år!", punchline: "Nu kör vi!", at: 1.97 }],
         ["rune.webm", { opening: "God afton!", punchline: "Rune här. I färg.", at: 1.82 }],
         ["bulle.webm", { opening: "Bulle?", punchline: "Vilken bulle?", at: 2.17 }],
         ["klipp.webm", { opening: "Ja …", punchline: "det här klipper vi bort.", at: 1.25 }],
@@ -261,7 +263,10 @@ window.studio = (() => {
     function clip(monitor, file, kind) {
         const video = document.createElement("video");
         video.className = kind;
-        video.src = file;
+        const holiday = monitor.closest('main[data-program="nyar-2026"]');
+        const source = holiday && file === "rune.webm" ? "nyar-2026/start.webm"
+            : holiday && file === "tack.webm" ? "nyar-2026/slut.webm" : file;
+        video.src = source;
         video.preload = "auto";
         video.addEventListener("ended", () => band?.afterLine(file), { once: true });
         video.playsInline = true;
@@ -274,7 +279,7 @@ window.studio = (() => {
                 video.classList.remove("live");
         });
         monitor.replaceChildren(video);
-        if (subtitles.has(file)) attachCaption(video, subtitles.get(file), "subtitle");
+        if (subtitles.has(source)) attachCaption(video, subtitles.get(source), "subtitle");
         return video;
     }
 
@@ -403,3 +408,52 @@ window.studio = (() => {
 
     return { direct, mute };
 })();
+
+// A local broadcast insert. No game state, points or server deadlines are changed.
+document.addEventListener("click", event => {
+    const trigger = event.target.closest("#midnight");
+    if (!trigger || document.getElementById("twelve")) return;
+    const dialog = document.createElement("dialog");
+    dialog.id = "twelve";
+    dialog.setAttribute("aria-label", "Tolvslaget");
+    dialog.innerHTML = `<small>STUDIO 77　✦　NYÅRSAFTON</small>
+        <div class="face"><i></i><output aria-live="polite">2026</output></div>
+        <p>Starta tio sekunder före tolv. Spelet fortsätter i bakgrunden.</p>
+        <button class="go">Starta nedräkning</button><button class="ghost">Stäng</button>`;
+    document.body.append(dialog);
+    let timer;
+    const tick = new Audio("tick.mp3"), cheer = new Audio("publik.mp3");
+    const play = audio => {
+        if (document.getElementById("sound")?.getAttribute("aria-pressed") !== "false") return;
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+    };
+    dialog.querySelector(".ghost").onclick = () => dialog.close();
+    dialog.onclose = () => {
+        clearTimeout(timer);
+        tick.pause();
+        cheer.pause();
+        dialog.remove();
+        trigger.focus();
+    };
+    dialog.querySelector(".go").onclick = function () {
+        this.hidden = true;
+        const end = performance.now() + 10000;
+        const step = () => {
+            const ms = end - performance.now();
+            const left = Math.max(0, Math.ceil(ms / 1000));
+            dialog.querySelector("output").value = left || "2027";
+            dialog.style.setProperty("--angle", -left * 6 + "deg");
+            dialog.querySelector("p").textContent = left ? "Räkna med Rune!" : "Gott nytt år!";
+            if (left) {
+                play(tick);
+                timer = setTimeout(step, Math.max(10, ms - (left - 1) * 1000 + 1));
+            } else {
+                dialog.classList.add("celebrate");
+                play(cheer);
+            }
+        };
+        step();
+    };
+    dialog.showModal();
+});

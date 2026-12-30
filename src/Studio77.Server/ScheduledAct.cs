@@ -12,7 +12,9 @@ public sealed class ScheduledAct
     internal Question[] Questions { get; }
     internal Timing[] Timings { get; }
 
-    public static ScheduledAct Load(int actNumber)
+    public static ScheduledAct Load(int actNumber) => Load(actNumber, null);
+
+    internal static ScheduledAct Load(int actNumber, string? folder)
     {
         var episode = actNumber switch
         {
@@ -25,7 +27,7 @@ public sealed class ScheduledAct
 
         using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Episodes", "kvall.json"));
         var order = RunningOrder.Read(file, out _);
-        var questions = Episode.Read(episode, requireFinal: false);
+        var questions = Episode.Read(folder is null ? episode : Path.Combine(folder, episode), requireFinal: false);
         var act = order.Cues.Where(cue => cue.ActNumber == actNumber).ToArray();
         var opening = act[0];
         if (actNumber == 1 && (!opening.Welcome || opening.EndSecond != 5))

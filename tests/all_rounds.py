@@ -13,6 +13,7 @@ import feedback
 from contextlib import contextmanager
 from urllib.parse import urlparse
 
+year = os.getenv("NEW_YEAR") == "1"
 realtime = os.getenv("REALTIME") == "1"
 url = "http://127.0.0.1:5294"
 if realtime and os.getenv("STUDIO_TEST_URL"):
@@ -74,8 +75,17 @@ def play(server, pw):
         };
         """)
     tv.add_init_script("performance.setResourceTimingBufferSize(10000)")
+    if year:
+        tv.add_init_script("""
+        window.cues = {};
+        document.addEventListener("playing", e => {
+            if (e.target.tagName !== "VIDEO") return;
+            const key = e.target.currentSrc.split("/").pop();
+            cues[key] = (cues[key] || 0) + 1;
+        }, true);
+        """)
     tv.goto(url)
-    click(tv, "Spela hela kvällen")
+    click(tv, "Nyårsspecial 2026" if year else "Spela hela kvällen")
     tv.locator(".qr").wait_for()
     tv.wait_for_function("""() => {
         const idle = document.querySelector('#continuity video');
@@ -87,6 +97,11 @@ def play(server, pw):
         phone.get_by_label("Ditt namn").fill(name)
         click(phone, "Gå med")
         phone.get_by_text("Du är med!").wait_for()
+
+    if year:
+        for page in pages:
+            expect(page.locator("main")).to_have_attribute("data-program", "nyar-2026")
+        expect(a.locator("#midnight")).to_have_count(0)
 
     # Exercise the wide TV layout before starting the game clock.
     if not realtime:
@@ -121,7 +136,8 @@ def play(server, pw):
             page.evaluate("beginFrames()")
     timing_faults = []
     for act, prefix in enumerate(("first", "second", "third", "fourth"), 1):
-        questions = json.loads(Path(f"src/Studio77.Server/Episodes/{prefix}-act.json").read_text())
+        folder = Path("shows/nyar-2026" if year else "src/Studio77.Server/Episodes")
+        questions = json.loads((folder / f"{prefix}-act.json").read_text())
         timing = [s for s in plan[act-1]["segments"] for _ in range(s["rounds"])]
         click(tv, "Starta showen" if act == 1 else f"Starta akt {act}")
         started, skipped, elapsed = monotonic(), 0, 0
@@ -136,6 +152,13 @@ def play(server, pw):
                 expect(tv.locator(".memory")).to_have_text(item["memory"])
                 advance(elapsed + (10 if n == 1 else 5))
             expect(tv.locator("section h2")).to_have_text(item["prompt"])
+            if year and kind == "picture":
+                tv.wait_for_function("document.querySelector('.scene')?.naturalWidth > 0")
+            if year and realtime:
+                tv.wait_for_function("""() => {
+                    const v = document.querySelector('#continuity video');
+                    return v && !v.error && v.readyState >= 2;
+                }""", timeout=5000)
             for phone in (a, b):
                 if kind == "closest":
                     phone.get_by_label("Din gissning").fill(str(key if phone == a else key + 1))
@@ -228,6 +251,19 @@ def play(server, pw):
     if realtime:
         intros = tv.evaluate("completedIntros")
         assert len(intros) == len({row[0] for row in intros}) == 6
+    if year:
+        if realtime:
+            tv.wait_for_function("window.cues['slut.webm'] > 0", timeout=25000)
+            print("Rune videos", tv.evaluate("window.cues"))
+            assert tv.evaluate("window.cues['start.webm'] > 0")
+            sleep(5)
+        click(tv, "Tolvslaget")
+        click(tv, "Starta nedräkning")
+        expect(tv.locator("#twelve output")).to_have_text("2027", timeout=14000)
+        tv.screenshot(path=out / "midnight.png")
+        click(tv, "Stäng")
+        expect(tv.locator(".winner")).to_contain_text("Ada")
+        print("Countdown OK")
     assert not errors, errors
     assert not timing_faults, timing_faults
     if probe:

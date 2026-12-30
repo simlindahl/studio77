@@ -1,0 +1,246 @@
+[
+  {
+    "kind": "Five",
+    "prompt": "Vilken färg kom direkt efter blått?",
+    "answer": 3,
+    "explanation": "Silver. Titta på reprisen!",
+    "options": [
+      "Grönt",
+      "Guld",
+      "Rött",
+      "Silver"
+    ],
+    "memory": "Guld · Blått · Silver · Rött"
+  },
+  {
+    "kind": "Five",
+    "prompt": "Vilken våning skulle vi till?",
+    "answer": 3,
+    "explanation": "8. Titta på reprisen!",
+    "options": [
+      "4",
+      "7",
+      "5",
+      "8"
+    ],
+    "memory": "23.57 · Hiss 4 · Våning 8"
+  },
+  {
+    "kind": "Five",
+    "prompt": "Vem tog ljusen?",
+    "answer": 3,
+    "explanation": "Sam. Titta på reprisen!",
+    "options": [
+      "Lo",
+      "Karin",
+      "Rune",
+      "Sam"
+    ],
+    "memory": "Karin tar is. Sam tar ljus. Lo tar ost."
+  },
+  {
+    "kind": "Five",
+    "prompt": "Vilken symbol visades två gånger?",
+    "answer": 1,
+    "explanation": "★. Titta på reprisen!",
+    "options": [
+      "♥",
+      "★",
+      "♠",
+      "♦"
+    ],
+    "memory": "★ ♠ ♥ ★ ♦"
+  },
+  {
+    "kind": "Five",
+    "prompt": "Hur många druvor låg på fatet?",
+    "answer": 3,
+    "explanation": "Sju. Titta på reprisen!",
+    "options": [
+      "Tolv",
+      "Tre",
+      "Nio",
+      "Sju"
+    ],
+    "memory": "Tolv slag · Tre glas · Sju druvor"
+  },
+  {
+    "kind": "Five",
+    "prompt": "Vilken stad kom direkt före Rom?",
+    "answer": 1,
+    "explanation": "Lund. Titta på reprisen!",
+    "options": [
+      "Mora",
+      "Lund",
+      "Rom",
+      "Wien"
+    ],
+    "memory": "MORA → WIEN → LUND → ROM"
+  },
+  {
+    "kind": "Five",
+    "prompt": "Vilken siffra hörde till ljudet?",
+    "answer": 1,
+    "explanation": "6. Titta på reprisen!",
+    "options": [
+      "2",
+      "6",
+      "9",
+      "5"
+    ],
+    "memory": "Kamera 2 · Ljud 6 · Ljus 9"
+  },
+  {
+    "kind": "Five",
+    "prompt": "Vad serverades före midnatt?",
+    "answer": 0,
+    "explanation": "Te. Titta på reprisen!",
+    "options": [
+      "Te",
+      "Saft",
+      "Kaffe",
+      "Must"
+    ],
+    "memory": "Te före tolv. Kaffe efter tolv."
+  },
+  {
+    "kind": "Five",
+    "prompt": "Vilket plagg var gult?",
+    "answer": 1,
+    "explanation": "Slipsen. Titta på reprisen!",
+    "options": [
+      "Skon",
+      "Slipsen",
+      "Kavajen",
+      "Hatten"
+    ],
+    "memory": "Röd sko · Blå hatt · Gul slips"
+  },
+  {
+    "kind": "Five",
+    "prompt": "Vilken var sista siffran efter strecket?",
+    "answer": 0,
+    "explanation": "2. Titta på reprisen!",
+    "options": [
+      "2",
+      "6",
+      "7",
+      "0"
+    ],
+    "memory": "2 0 2 6   /   2 6 0 2"
+  },
+  {
+    "kind": "Picture",
+    "prompt": "Vilken gren har Rune ritat?",
+    "answer": 2,
+    "explanation": "Den långa staven avslöjar det. Duplantis satte världsrekord i Uppsala i mars.",
+    "options": [
+      "Diskus",
+      "Spjut",
+      "Stavhopp",
+      "Höjdhopp"
+    ],
+    "image": "nyar-2026/1.svg"
+  },
+  {
+    "kind": "Picture",
+    "prompt": "Vilken himlahändelse visar bilden?",
+    "answer": 3,
+    "explanation": "Månen täcker solen. Den 12 augusti syntes en total solförmörkelse bland annat på Island.",
+    "options": [
+      "Norrsken",
+      "Månförmörkelse",
+      "Meteorregn",
+      "Solförmörkelse"
+    ],
+    "image": "nyar-2026/2.svg"
+  },
+  {
+    "kind": "Picture",
+    "prompt": "Vilket lopp är vi på väg att gå i mål i?",
+    "answer": 3,
+    "explanation": "Skidor och Mora! Årets Vasalopp var det 102:a.",
+    "options": [
+      "Lidingöloppet",
+      "Vätternrundan",
+      "Göteborgsvarvet",
+      "Vasaloppet"
+    ],
+    "image": "nyar-2026/3.svg"
+  },
+  {
+    "kind": "Picture",
+    "prompt": "Vilket val gjorde rekvisitören en modell av?",
+    "answer": 1,
+    "explanation": "Tre valurnor för riksdag, region och kommun. Sverige gick till val den 13 september.",
+    "options": [
+      "En jury i Wien",
+      "Svenska valet",
+      "Melodifestivalen",
+      "Idrottsgalan"
+    ],
+    "image": "nyar-2026/4.svg"
+  },
+  {
+    "kind": "Picture",
+    "prompt": "Vilken sport döljer sig i rutan?",
+    "answer": 1,
+    "explanation": "Puck och klubba! På isen i OS-finalen möttes USA och Kanada.",
+    "options": [
+      "Konståkning",
+      "Ishockey",
+      "Curling",
+      "Bandy"
+    ],
+    "image": "nyar-2026/5.svg"
+  },
+  {
+    "kind": "Picture",
+    "prompt": "Vilket tv-ögonblick är det här?",
+    "answer": 2,
+    "explanation": "Carina Bergfeldt var SVT:s julvärd 2026.",
+    "options": [
+      "Skidstart",
+      "Valvaka",
+      "Julvärdens ljuständning",
+      "VM-avspark"
+    ],
+    "image": "nyar-2026/6.svg"
+  },
+  {
+    "kind": "Closest",
+    "prompt": "Hur många lag deltog i herrarnas fotbolls-VM 2026?",
+    "answer": 48,
+    "explanation": "48 landslag. Rune hade bara blandat saft till 32."
+  },
+  {
+    "kind": "Closest",
+    "prompt": "Hur många år fyllde kungen på valborg 2026?",
+    "answer": 80,
+    "explanation": "Den 30 april firade Carl XVI Gustaf sin 80-årsdag."
+  },
+  {
+    "kind": "Closest",
+    "prompt": "Hur högt hoppade Duplantis i Uppsala den 12 mars? Svara i centimeter.",
+    "answer": 631,
+    "explanation": "6,31 meter är 631 centimeter. Studion har för lågt i tak."
+  },
+  {
+    "kind": "Closest",
+    "prompt": "Hur många poäng fick vinnaren i Eurovision 2026?",
+    "answer": 516,
+    "explanation": "Dara fick 516 poäng. Min räknemaskin blev varm."
+  },
+  {
+    "kind": "Closest",
+    "prompt": "Hur många dagar var det från 1 januari till 31 december 2026 om båda räknas?",
+    "answer": 365,
+    "explanation": "2026 var inget skottår. Februari nöjde sig med 28 dagar."
+  },
+  {
+    "kind": "Closest",
+    "prompt": "Hur många minuter går det från 23.17 på nyårsafton till 00.26 på nyårsdagen?",
+    "answer": 69,
+    "explanation": "43 minuter fram till tolv och 26 till efteråt."
+  }
+]

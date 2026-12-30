@@ -7,6 +7,7 @@
   <ItemGroup>
     <Content Include="../../media/intro/*.mp3" Link="Intros/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="../../shows/kvall.json" Link="Episodes/kvall.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="../../shows/**/show.json;../../shows/**/*-act.json" Link="Episodes/Shows/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Update="Episodes/*.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <ProjectReference Include="../Studio77.Domain/Studio77.Domain.csproj" />
   </ItemGroup>

@@ -9,7 +9,7 @@ public sealed record Player(Guid Id, string Name, string Avatar, int Score, bool
 public sealed record State(string Code, string Phase, Player[] Players, Guid? Me, bool Host, Guid? QuestionId,
     string? Kind, DateTimeOffset? Deadline, AnswerReceipt? Receipt, int? CorrectAnswer, Guid[] Winners,
     int Number, int Count, string Prompt, string[] Options, string? Image, int QuestionSeconds, string? Explanation,
-    string? Reaction, string? NextKind = null, string? Memory = null, int ActNumber = 0, int[]? Votes = null, bool FullShow = false);
+    string? Reaction, string? NextKind = null, string? Memory = null, int ActNumber = 0, int[]? Votes = null, bool FullShow = false, ShowInfo? Special = null);
 public sealed record Session(string Code, string Key, State State);
 
 public sealed class Rooms(TimeProvider clock, Timing timing, Question[] questions, Question[]? encore = null,
@@ -30,6 +30,16 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
             return _rooms.Values.FirstOrDefault(room =>
                 room.QuestionId == questionId && room.Deadline > now)?.IntroNumber;
         }
+    }
+
+    public Special[] Specials { get; init; } = [];
+
+    public Session CreateSpecial(string connection, string id)
+    {
+        var show = Specials.SingleOrDefault(x => x.Info.Id == id)
+            ?? throw new HubException("Programmet finns inte.");
+        var first = show.Acts[0];
+        return CreateRoom(connection, first.Questions, first, show.Acts[1..], show.Info);
     }
 
     public bool HasShow => firstAct is not null && secondAct is not null && thirdAct is not null && fourthAct is not null;
@@ -61,7 +71,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
         CreateRoom(connection, encore ?? throw new HubException("Extranumret är inte tillgängligt."));
 
     private Session CreateRoom(string connection, Question[] episode, ScheduledAct? schedule = null,
-        ScheduledAct[]? remaining = null)
+        ScheduledAct[]? remaining = null, ShowInfo? special = null)
     {
         EnsureFree(connection);
         // ShowHub.Run holds the room lock from Tick through admission and registration.
@@ -83,7 +93,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
             code = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
         } while (_rooms.ContainsKey(code));
 
-        var room = new Room(code, episode, timing, schedule, remaining);
+        var room = new Room(code, episode, timing, schedule, remaining, special);
         _rooms.Add(code, room);
         var session = Connect(connection, new Member(room, null, "", ""));
         if (Cloud) _created.Enqueue(clock.GetUtcNow());
@@ -264,7 +274,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
         public AnswerReceipt? Receipt { get; set; }
     }
 
-    private sealed class Room(string code, Question[] initial, Timing fallback, ScheduledAct? first, ScheduledAct[]? remaining)
+    private sealed class Room(string code, Question[] initial, Timing fallback, ScheduledAct? first, ScheduledAct[]? remaining, ShowInfo? special)
     {
         private readonly Queue<ScheduledAct> _remaining = new(remaining ?? []);
         private readonly bool _fullShow = remaining is not null;
@@ -385,7 +395,7 @@ public sealed class Rooms(TimeProvider clock, Timing timing, Question[] question
                     ? _questions[_index + 1].Kind.ToString().ToLowerInvariant()
                     : null,
                 (_phase == "reveal" || (Memorizing && member.Id is null)) ? question?.Memory : null,
-                _schedule?.Number ?? 0, votes?.Counts, _fullShow);
+                _schedule?.Number ?? 0, votes?.Counts, _fullShow, special);
         }
     }
 }

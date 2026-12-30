@@ -8,7 +8,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,6 +62,7 @@ jobs:
           python -m pip install -r tests/screens-requirements.txt
           python -m playwright install chromium --only-shell
           timeout 180 python -u tests/all_rounds.py
+          NEW_YEAR=1 timeout 210 python -u tests/all_rounds.py
       - name: Prova orkestern med verkliga ljudfiler
         run: timeout 70 python -u tests/band.py
       - name: Kontrollera Runes återkomst och textning
