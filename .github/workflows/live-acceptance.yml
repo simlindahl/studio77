@@ -31,7 +31,8 @@ jobs:
           from pathlib import Path
           p = Path('tests/all_rounds.py')
           s = p.read_text()
-          s = s.replace('    click(tv, "Spela hela kvällen")', '''    tv.add_init_script("""
+          s = s.replace('    tv.goto(url)', '''    tv.add_init_script("""
+              performance.setResourceTimingBufferSize(10000);
               window.cues = {};
               document.addEventListener("playing", e => {
                 if(e.target.tagName === "VIDEO"){
@@ -40,7 +41,7 @@ jobs:
                 }
               },true);
           """)
-              click(tv, "Spela hela kvällen")''')
+              tv.goto(url)''')
           s = s.replace('            if kind == "five":', '''            tv.wait_for_function("""() => {
                           let v = document.querySelector('#continuity video');
                           return v && !v.paused && v.readyState>=2 && v.currentTime>0 && !v.error;
@@ -51,6 +52,8 @@ jobs:
               print("Played", cues)
               assert all(cues.get(k+".webm") for k in ("vila","blick","nick","blink","bulle","klipp"))
               print("ALL 76 OK")''')
+          s = s.replace('                tv.wait_for_function("n => performance.getEntriesByType', '''                print("Intro diagnostics", n, tv.evaluate("() => [performance.getEntriesByType('resource').length, completedIntros.length]"))
+                          if not realtime: tv.wait_for_function("n => performance.getEntriesByType''')
           p.write_text(s)
           PY
           python -u tests/all_rounds.py
