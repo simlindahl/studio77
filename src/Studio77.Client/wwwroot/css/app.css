@@ -941,3 +941,18 @@ main[data-theme="midnight"] .reel .past { background:#e9af63 }
  }
  main:has(#continuity) .crowd section:has(.winner:nth-of-type(9)) > :not(.winner){grid-column:1/-1}
 }
+@media(min-width:960px) and (min-height:540px){
+ main:has(#continuity) section:has(.winner:only-of-type) h1{
+  font-size:min(2.4vw,4svh);font-weight:normal;letter-spacing:0;
+ }
+ main:has(#continuity) .stage:not(.crowd) .winner:only-of-type{
+  font-size:min(5vw,8svh);text-wrap:balance;
+ }
+ main:has(#continuity) .winner ~ button{
+  background:#161526;color:#ffdd9e;border-color:#976941;box-shadow:none;
+  width:fit-content;padding:.45em 1.4em;
+ }
+}
+@media(min-width:960px) and (min-height:540px){
+ main:has(#continuity):has(.crowd .player:nth-child(14)):has(.award){--camera:32svh}
+}
