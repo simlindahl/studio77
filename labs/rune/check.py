@@ -9,11 +9,12 @@ shots = json.loads(Path("labs/rune/shots.json").read_text())
 for name, scenes in shots.items():
     path = Path("prelude" if name == "kontroll" else "media") / (name + ".webm")
     check = json.loads(sp.check_output(["ffprobe", "-v", "error", "-count_packets",
-        "-show_entries", "stream=codec_type,width,height,nb_read_packets:format=duration",
+        "-show_entries", "stream=codec_type,width,height,r_frame_rate,nb_read_packets:format=duration",
         "-of", "json", path]))
     video, audio = check["streams"]
     assert video["codec_type"] == "video" and audio["codec_type"] == "audio", name
-    assert (video["width"], video["height"]) == (640, 360), name
+    assert (video["width"], video["height"]) == ((640, 360) if name == "kontroll" else (1280, 720)), name
+    assert video["r_frame_rate"] == "24/1", name
     assert int(video["nb_read_packets"]) == 96 * len(scenes), name
     assert abs(float(check["format"]["duration"]) - 4*len(scenes)) < .06, name
     data = sp.check_output(["ffmpeg", "-v", "error", "-i", path, "-vn",
@@ -33,3 +34,13 @@ for name, scenes in shots.items():
         assert any(a[1] == b[1] == "_" and a[0] <= pause <= b[0] for a,b in zip(cue, cue[1:])), name
         assert energy[pause-3:pause+3].max() < .12*energy.max(), (name, part)
         print(name, part, delta, "cs")
+
+for name, frames in {"vila": 144, "blick": 84, "nick": 60, "blink": 60}.items():
+    path = Path("media") / (name + ".webm")
+    video, = json.loads(sp.check_output(["ffprobe", "-v", "error", "-count_frames",
+        "-show_entries", "stream=codec_type,width,height,r_frame_rate,nb_read_frames",
+        "-of", "json", path]))["streams"]
+    assert video["codec_type"] == "video" and video["r_frame_rate"] == "24/1", name
+    assert (video["width"], video["height"]) == (1280, 720), name
+    assert int(video["nb_read_frames"]) == frames, name
+    print(name, frames, "frames")

@@ -731,3 +731,28 @@ main:has(.ident) p { margin: .4em auto }
     }
   }
 }
+
+/* Vardagsrummet – bara värdens TV. Skala också över 1080p. */
+@media (min-width: 1200px) and (min-height: 675px) and (min-aspect-ratio: 3/2) {
+  :root:has(#continuity) { font-size: min(1.55vw, 2.65svh) }
+  #app:has(#continuity) { max-width: 164svh }
+  main:has(#continuity) {
+    --camera: 60svh;
+    min-height: 82svh;
+    padding: 2.5svh 3vw;
+    column-gap: 3vw;
+  }
+  main:has(#continuity):has(.crowd) { --camera: 45svh }
+  main:has(#continuity) .stage:not(.crowd) aside { max-width: 27rem }
+  main:has(#continuity) :is(.act-label, small) { font-size: .84rem; letter-spacing: .11em }
+  main:has(#continuity) .player { font-size: 1.14rem; font-variant-numeric: tabular-nums }
+  main:has(#continuity) .crowd .player { font-size: min(1.21vw, 2.14svh) }
+  main:has(#continuity) .player:has(.award) { grid-template-columns: minmax(0, 1fr) 3em max-content }
+  main:has(#continuity) .player span:first-child { min-width: 0 }
+  main:has(#continuity) .stage:not(.crowd) .player { padding-top: .24em; margin-top: .24em }
+  main:has(#continuity) section:not(:has(.votes, .winner)) h2:not(.memory) { font-size: min(3vw, 5.34svh) }
+  main:has(#continuity) .cue strong { font-size: 1.2rem }
+  main:has(#continuity) .solution { font-size: 1.85rem }
+  main:has(#continuity) .comment { font-size: 1.1rem; line-height: 1.25 }
+  #continuity span { font-size: 2.1svh }
+}

@@ -73,6 +73,7 @@ def play(server, pw):
             }
         };
         """)
+    tv.add_init_script("performance.setResourceTimingBufferSize(10000)")
     tv.goto(url)
     click(tv, "Spela hela kvällen")
     tv.locator(".qr").wait_for()
@@ -86,6 +87,21 @@ def play(server, pw):
         phone.get_by_label("Ditt namn").fill(name)
         click(phone, "Gå med")
         phone.get_by_text("Du är med!").wait_for()
+
+    # Exercise the wide TV layout before starting the game clock.
+    if not realtime:
+        tv.set_viewport_size({"width": 3840, "height": 2160})
+        expect(tv.locator(".player")).to_have_count(2)
+        assert tv.evaluate("""() => {
+            const screen = document.querySelector('#continuity');
+            const video = screen.querySelector('video');
+            const row = document.querySelector('.player');
+            return video.videoWidth === 1280 && video.videoHeight === 720 &&
+                screen.offsetWidth >= 1200 && parseFloat(getComputedStyle(row).fontSize) >= 56 &&
+                document.documentElement.scrollWidth <= innerWidth &&
+                document.documentElement.scrollHeight <= innerHeight;
+        }""")
+        tv.set_viewport_size({"width": 1280, "height": 720})
 
     def advance(target):
         nonlocal skipped
