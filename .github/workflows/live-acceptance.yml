@@ -1,0 +1,65 @@
+name: Studio 77 live acceptance
+on:
+  push:
+    branches: [verify/facit-d8cc52e]
+    paths: [.github/workflows/live-acceptance.yml]
+permissions:
+  contents: read
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          python -m pip install -r tests/screens-requirements.txt
+          python -m playwright install chromium --only-shell
+      - name: Twelve live questions and reveal cues
+        shell: python -u {0}
+        run: |
+          from playwright.sync_api import sync_playwright,expect
+          from pathlib import Path
+          import time
+          url='https://studio77-beta.ambitiousmushroom-b60a2653.swedencentral.azurecontainerapps.io'
+          with sync_playwright() as pw:
+           b=pw.chromium.launch()
+           tv,a,c=[b.new_page(viewport=dict(width=w,height=h)) for w,h in [(1920,1080),(390,844),(360,740)]]
+           for p in (tv,a,c):p.set_default_timeout(65000)
+           tv.goto(url,timeout=120000)
+           def click(p,n):p.get_by_role('button',name=n,exact=True).click()
+           click(tv,'Skapa spel')
+           tv.locator('.qr').wait_for()
+           code=tv.locator('main h1').inner_text()
+           for p,name in [(a,'Ada'),(c,'Bo')]:
+            p.goto(url+'/?rum='+code)
+            p.get_by_label('Ditt namn').fill(name)
+            click(p,'Gå med')
+           click(tv,'Starta showen')
+           print('Two separate players connected')
+           hits=[]; glows=[]; errors=[]
+           tv.on('pageerror',lambda e: errors.append(str(e)))
+           for n,key in enumerate([2,0,3,1,2,365,31,77,144,60,24,1977],1):
+            expect(tv.locator('.cue small')).to_have_text(f'FRÅGA {n} / 12',timeout=65000)
+            for p,delta in [(a,0),(c,1)]:
+             if n<=5:p.locator('.choices button').nth((key+delta)%4).click()
+             else:
+              p.get_by_label('Din gissning').fill(str(key+delta))
+              click(p,'Lås svar')
+             p.locator('.locked').wait_for()
+            if n>=6:
+             tv.wait_for_function("document.querySelector('.cue strong').innerText.trim().startsWith('2 ') || document.querySelector('.solution')",timeout=45000)
+             tv.wait_for_timeout(1200)
+             state=tv.evaluate("""()=>{let s=document.querySelector('#continuity'),v=s.querySelector('video.live');return [getComputedStyle(s).filter,v?.getAttribute('src'),v?.currentTime, v?.dataset.card,document.querySelector('.cue strong').innerText]}""")
+             print(n,'before',state)
+             if state[0]!='none' and state[3]=='reading' and state[2]>0:hits.append(n)
+            tv.locator('.solution').wait_for()
+            after=tv.evaluate("""()=>[getComputedStyle(document.querySelector('#continuity')).filter,getComputedStyle(document.querySelector('.solution')).textShadow,document.querySelector('#monitor video')?.getAttribute('src')]""")
+            if after[0]=='none' and after[1]!='none':glows.append(n)
+            for p in (a,c):p.locator('.solution').wait_for()
+            print(n,'two receipts, three reveals',after)
+           tv.locator('.winner').first.wait_for()
+           print('Winner',tv.locator('.winner').all_inner_texts(),'card',hits,'glow',glows,'errors',errors)
+           assert len(hits)>=5 and len(set(glows)&set(hits))>=3 and not errors
+           b.close()
