@@ -20,6 +20,7 @@ builder.Services.AddSingleton(new Rooms(TimeProvider.System, timing, original, e
     smoke ? null : ScheduledAct.Load(1), smoke ? null : ScheduledAct.Load(2), smoke ? null : ScheduledAct.Load(3),
     smoke ? null : ScheduledAct.Load(4))
 {
+    Specials = smoke ? [] : ShowCatalog.Load(),
     Cloud = builder.Configuration.GetValue<bool>("Show:Cloud")
 });
 builder.Services.AddHostedService<ShowClock>();

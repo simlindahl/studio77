@@ -43,4 +43,8 @@ if __name__ == "__main__":
     files = [Path("media") / name for name in MEDIA]
     files += sorted(Path("src/Studio77.Client/wwwroot").glob("*.js"))
     verify(os.environ["STUDIO_TEST_URL"].rstrip("/"), files)
+    web = Path("src/Studio77.Client/wwwroot")
+    origin = os.environ["STUDIO_TEST_URL"].rstrip("/")
+    verify(origin + "/nyar-2026", sorted((web / "nyar-2026").glob("*")))
+    verify(origin + "/css", [web / "css/app.css"])
     print(f"Assets verified in {monotonic() - start:.1f} seconds")

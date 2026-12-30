@@ -76,7 +76,12 @@ def check_episodes(root, web):
     schedules = ("first-act.json", "second-act.json", "third-act.json", "fourth-act.json")
     for filename in ("pilot.json", "encore.json", "smoke.json", *schedules):
         required(episodes, filename)
-    for path in episodes.glob("*.json"):
+    special = episodes / "Shows" / "nyar-2026"
+    info = load(required(special, "show.json"))
+    require(info["id"] == special.name and len(info["acts"]) == 4, "Invalid special")
+    for clip in ("start", "slut"):
+        required(web, f"{special.name}/{clip}.webm")
+    for path in [*episodes.glob("*.json"), *(required(special, f) for f in schedules)]:
         if path == plan:
             continue
         images = []

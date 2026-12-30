@@ -5,6 +5,10 @@ namespace Studio77.Server;
 
 public sealed class ShowHub(Rooms rooms) : Hub
 {
+    public ShowInfo[] Specials() => rooms.Specials.Select(show => show.Info).ToArray();
+
+    public Session CreateSpecial(string id) => Run(connection => rooms.CreateSpecial(connection, id));
+
     public bool HasShow() => rooms.HasShow;
 
     public long ServerTime() => rooms.ServerTime();

@@ -1,0 +1,214 @@
+[
+  {
+    "kind": "Risk",
+    "prompt": "Vilken stad stod värd för Melodifestivalens final 2026?",
+    "answer": 1,
+    "explanation": "Finalen hölls på Strawberry Arena i Solna den 7 mars.",
+    "options": [
+      "Linköping",
+      "Solna",
+      "Göteborg",
+      "Malmö"
+    ]
+  },
+  {
+    "kind": "Risk",
+    "prompt": "Vilken författare fick Nobelpriset i litteratur 2026?",
+    "answer": 0,
+    "explanation": "Kanadensiska Anne Carson fick priset.",
+    "options": [
+      "Anne Carson",
+      "Margaret Atwood",
+      "Haruki Murakami",
+      "Joyce Carol Oates"
+    ]
+  },
+  {
+    "kind": "Risk",
+    "prompt": "Vad hette maskoten för Paralympics i Milano Cortina?",
+    "answer": 2,
+    "explanation": "Milo är bror till OS-maskoten Tina.",
+    "options": [
+      "Enzo",
+      "Tina",
+      "Milo",
+      "Luna"
+    ]
+  },
+  {
+    "kind": "Risk",
+    "prompt": "I vilken minut avgjorde Ferran Torres herrarnas VM-final enligt FIFA?",
+    "answer": 3,
+    "explanation": "Spanien gjorde matchens enda mål i den 106:e minuten.",
+    "options": [
+      "92:a",
+      "89:e",
+      "119:e",
+      "106:e"
+    ]
+  },
+  {
+    "kind": "Risk",
+    "prompt": "Vilket av dessa teman fick ett eget internationellt år av FN 2026?",
+    "answer": 2,
+    "explanation": "FN uppmärksammade världens betesmarker och människor som lever av betesdrift.",
+    "options": [
+      "Kaffebönor",
+      "Surfing",
+      "Betesmarker och herdefolk",
+      "Tunnelbanor"
+    ]
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vilken stad låg i totalitetens bana den 12 augusti?",
+    "answer": 0,
+    "explanation": "I Reykjavík täcktes hela solskivan.",
+    "options": [
+      "Reykjavík",
+      "Stockholm"
+    ]
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vilken månad öppnade Paralympiska vinterspelen i Verona?",
+    "answer": 0,
+    "explanation": "Invigningen var den 6 mars.",
+    "options": [
+      "Mars",
+      "Februari"
+    ]
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Hur många värdstäder hade herrarnas fotbolls-VM 2026?",
+    "answer": 1,
+    "explanation": "FIFA räknar 16 värdstäder i de tre länderna.",
+    "options": [
+      "18",
+      "16"
+    ]
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vilket land representerade årets Eurovisionvinnare?",
+    "answer": 1,
+    "explanation": "Dara tävlade för Bulgarien.",
+    "options": [
+      "Rumänien",
+      "Bulgarien"
+    ]
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vilket hav tog emot Orion efter månresan?",
+    "answer": 1,
+    "explanation": "Kapseln landade utanför Kalifornien.",
+    "options": [
+      "Atlanten",
+      "Stilla havet"
+    ]
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vilket utsåg HUI till Årets julklapp 2026?",
+    "answer": 1,
+    "explanation": "Startnumret – en plats i ett motionslopp.",
+    "options": [
+      "Stegräknaren",
+      "Startnumret"
+    ]
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vilket av datumen var en fredag den trettonde 2026?",
+    "answer": 0,
+    "explanation": "Den 13 december var en söndag.",
+    "options": [
+      "13 november",
+      "13 december"
+    ]
+  },
+  {
+    "kind": "Duel",
+    "prompt": "Vilken vecka tillhör nyårsafton 2026 enligt svensk veckonumrering?",
+    "answer": 0,
+    "explanation": "Torsdag den 31 december ligger i vecka 53.",
+    "options": [
+      "Vecka 53",
+      "Vecka 52"
+    ]
+  },
+  {
+    "kind": "Last",
+    "prompt": "Vad blir ett ord efter både nyårs… och jul… om vi vill höra någon prata?",
+    "answer": 1,
+    "explanation": "Nyårstal och jultal. Håll dem gärna korta.",
+    "options": [
+      "eld",
+      "tal",
+      "gran",
+      "snö"
+    ]
+  },
+  {
+    "kind": "Last",
+    "prompt": "I årets värdstad för Eurovision gömmer sig början på ett bakverk. Vilket?",
+    "answer": 0,
+    "explanation": "Wien är de fyra första bokstäverna i wienerbröd.",
+    "options": [
+      "Wienerbröd",
+      "Budapestbakelse",
+      "Toscakaka",
+      "Napoleonbakelse"
+    ]
+  },
+  {
+    "kind": "Last",
+    "prompt": "Ta första bokstaven i Medalj, Orion, Rune och Applåd. Var hamnar vi?",
+    "answer": 3,
+    "explanation": "M, O, R, A. I mål igen.",
+    "options": [
+      "Rom",
+      "Oslo",
+      "Malmö",
+      "Mora"
+    ]
+  },
+  {
+    "kind": "Last",
+    "prompt": "Jag kan slå tolv utan att ha händer. Jag har ett ansikte med visare. Vad är jag?",
+    "answer": 0,
+    "explanation": "En klocka har en urtavla och kan slå tolv.",
+    "options": [
+      "Klocka",
+      "Gonggong",
+      "Metronom",
+      "Trumma"
+    ]
+  },
+  {
+    "kind": "Last",
+    "prompt": "Vad heter dikten som Gustaf Hammarsten fått i uppdrag att läsa på Skansen?",
+    "answer": 1,
+    "explanation": "Nyårsklockan. Nu är vi nära.",
+    "options": [
+      "Vintergatan",
+      "Nyårsklockan",
+      "Tomten",
+      "Ringdans"
+    ]
+  },
+  {
+    "kind": "Last",
+    "prompt": "Vilket ord saknas i både skott… och ny…?",
+    "answer": 2,
+    "explanation": "Skottår och nyår. Och från oss alla i studion – gott nytt år!",
+    "options": [
+      "ljus",
+      "slut",
+      "år",
+      "nytt"
+    ]
+  }
+]

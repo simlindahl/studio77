@@ -10,7 +10,7 @@ var clock = new StageClock();
 builder.Logging.ClearProviders();
 builder.Services.AddSignalR();
 builder.Services.AddSingleton(new Rooms(clock, new Timing(), Episode.Load(true), null, ScheduledAct.Load(1),
-    ScheduledAct.Load(2), ScheduledAct.Load(3), ScheduledAct.Load(4)));
+    ScheduledAct.Load(2), ScheduledAct.Load(3), ScheduledAct.Load(4)) { Specials = ShowCatalog.Load() });
 builder.Services.AddHostedService<ShowClock>();
 var app = builder.Build();
 app.UseDefaultFiles();
