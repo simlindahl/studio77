@@ -221,7 +221,6 @@ window.studio = (() => {
         resume();
         return (phase, number, speaking, rewarded) => {
             reset();
-            idle.playbackRate = phase === "interval" ? .86 : phase === "reveal" ? 1 : .76;
             if (!visible || speaking || phase === "welcome") return;
             if (phase === "interval" || phase === "result" || phase === "lobby") gesture("blink");
             else if (phase === "reveal") {
