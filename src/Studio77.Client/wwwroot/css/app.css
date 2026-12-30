@@ -930,3 +930,14 @@ main[data-theme="midnight"] .reel .past { background:#e9af63 }
    background:radial-gradient(ellipse at 24% 0%,#824522,transparent 58%),var(--s77-set);
  }
 }
+/* Långa röstlistor och delad seger på värdens TV. */
+@media(min-width:960px) and (min-height:540px){
+ main:has(#continuity) .crowd .votes:has(li:nth-child(9)){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.8em;
+ }
+ main:has(#continuity) .crowd .votes li{padding-inline:0;gap:.32em}
+ main:has(#continuity) .crowd section:has(.winner:nth-of-type(9)){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.5em;
+ }
+ main:has(#continuity) .crowd section:has(.winner:nth-of-type(9)) > :not(.winner){grid-column:1/-1}
+}
