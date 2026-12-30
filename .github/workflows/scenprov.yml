@@ -1,0 +1,30 @@
+name: Studio 77 scenprov
+on:
+  push:
+    branches: [verify/scen-81dd1dc]
+    paths: [.github/workflows/scenprov.yml]
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: |
+          dotnet build tests/Studio77.Stage -c Release
+          pwsh -NoProfile -File publish.ps1
+          python -m pip install -r tests/requirements.txt -r tests/screens-requirements.txt
+          python -m playwright install chromium --only-shell
+      - name: 16 spelare i tredje akten
+        run: python -u tests/third_act.py
+      - name: 16 spelare på 4K
+        if: always()
+        run: |
+          sed -i 's/(1280, 720)/(3840, 2160)/' tests/third_act.py
+          python -u tests/third_act.py
