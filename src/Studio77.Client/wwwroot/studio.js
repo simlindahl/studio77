@@ -169,6 +169,29 @@ window.studio = (() => {
         document.querySelectorAll("#monitor video, #prize").forEach(media => media.muted = value);
     }
 
+    // A single burst in the wings. Leave the names and captions clear.
+    function confetti(stage) {
+        const main = stage.closest("main");
+        if (!main?.querySelector(".winner")) return;
+        const wings = document.createElement("div");
+        wings.setAttribute("aria-hidden", "true");
+        wings.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit";
+        main.append(wings);
+        const colors = ["#ffbc62", "#fff1bd", "#ec7755", "#75ccc2"];
+        const falls = Array.from({length: 32}, (_, i) => {
+            const paper = document.createElement("i");
+            const side = i % 2 ? "right" : "left";
+            paper.style.cssText = `position:absolute;top:-2%;${side}:${1 + (i*7%11)}%;width:.25rem;height:.53rem;background:${colors[i%4]}`;
+            wings.append(paper);
+            return paper.animate([
+                { transform: "translate(0,0)" },
+                { transform: "translate(2vw,33svh) rotateX(300deg) rotate(140deg)", offset: .46 },
+                { transform: "translate(-1vw,105svh) rotateX(760deg) rotate(370deg)" }
+            ], {duration: 1600 + i%5*170, delay: i*26, easing: "ease-in"}).finished;
+        });
+        Promise.allSettled(falls).then(() => wings.remove());
+    }
+
     // The muted wide shot stays behind speech. No timers drive the game clock.
     function floorDirector(stage) {
         const idle = stage.querySelector("video");
@@ -231,7 +254,10 @@ window.studio = (() => {
                 && insert?.classList.contains("live") && insert.currentTime >= 1.5;
             reset(followThrough && !speaking);
             if (!visible || speaking || phase === "welcome") return;
-            if (phase === "interval" || phase === "result" || phase === "lobby") gesture("blink");
+            if (phase === "result") {
+                gesture("nick");
+                confetti(stage);
+            } else if (phase === "interval" || phase === "lobby") gesture("blink");
             else if (phase === "reveal") {
                 // Look at the answer instead of celebrating a miss.
                 const response = rewarded === 0 ? "blick" : rewarded > 1 ? "blink" : "nick";
