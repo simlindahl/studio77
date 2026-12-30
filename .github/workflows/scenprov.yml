@@ -1,0 +1,58 @@
+name: Studio 77 scenprov
+on:
+  push:
+    branches: [verify/scen-77b58be]
+    paths: [.github/workflows/scenprov.yml]
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: |
+          dotnet build tests/Studio77.Stage -c Release
+          pwsh -NoProfile -File publish.ps1
+          python -m pip install -r tests/requirements.txt -r tests/screens-requirements.txt
+          python -m playwright install chromium --only-shell
+      - name: 16 spelare i tredje akten
+        run: python -u tests/third_act.py
+      - name: 16 spelare på 4K
+        if: always()
+        run: |
+          sed -i 's/(1280, 720)/(3840, 2160)/' tests/third_act.py
+          python -u tests/third_act.py
+      - name: Helkväll med sexton deltagare
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          s=Path("tests/all_rounds.py").read_text()
+          s=s.replace("with stage() as host,", "from contextlib import ExitStack\nfrom live import Client\nwith ExitStack() as stack, stage() as host,")
+          s=s.replace('    def advance(target):','''    extras=[]
+              for i in range(14):
+                  extra=Client(stack,"ws://127.0.0.1:5294/show")
+                  extra.call("Join",code,f"Lag {i+1}","★")
+                  extras.append(extra)
+              expect(tv.locator(".player")).to_have_count(16)
+              tv.set_viewport_size(dict(width=1920,height=1080))
+              def check_layout(label):
+                  dims=tv.evaluate("[document.documentElement.scrollWidth,document.documentElement.scrollHeight]")
+                  if dims != [1920,1080]: print("OVERFLOW",label,dims)
+              def advance(target):''')
+          s=s.replace('            drop_tv =', '''            check_layout((act,n,"question"))
+                      for extra in extras:
+                          state=extra.call("Read")
+                          guess=state["options"].index("Ada") if kind=="room" else key+2 if kind=="closest" else key if kind=="majority" else (key+1)%len(item["options"])
+                          assert extra.call("Submit",state["questionId"],guess)
+                      drop_tv =''')
+          s=s.replace('            print(act, n, kind, expected)','            check_layout((act,n,"reveal"))\n            print(act,n,kind,expected)')
+          s=s.replace('        expect(page.locator(".player strong")).to_have_text(["9500", "1000"])','        if page==tv: expect(page.locator(".player strong")).to_have_count(16)')
+          Path("tests/scen16.py").write_text(s)
+          PY
+          python -u tests/scen16.py
