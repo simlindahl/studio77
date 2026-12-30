@@ -19,7 +19,7 @@ jobs:
       - run: |
           dotnet build tests/Studio77.Stage -c Release
           pwsh -NoProfile -File publish.ps1
-          python -m pip install -r tests/requirements.txt tests/screens-requirements.txt
+          python -m pip install -r tests/requirements.txt -r tests/screens-requirements.txt
           python -m playwright install chromium --only-shell
       - name: 16 spelare i tredje akten
         run: python -u tests/third_act.py
